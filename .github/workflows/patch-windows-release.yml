@@ -74,7 +74,7 @@ jobs:
       - name: Align package versions to release version
         run: node scripts/update-release-package-versions.ts "${{ steps.release_meta.outputs.version }}"
 
-      - name: Build Windows desktop artifact
+      - name: Build Windows desktop artifacts
         shell: bash
         env:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -85,14 +85,6 @@ jobs:
           AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME }}
           AZURE_TRUSTED_SIGNING_PUBLISHER_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_PUBLISHER_NAME }}
         run: |
-          args=(
-            --platform win
-            --target nsis
-            --arch x64
-            --build-version "${{ steps.release_meta.outputs.version }}"
-            --verbose
-          )
-
           has_all() {
             for value in "$@"; do
               if [[ -z "$value" ]]; then
@@ -111,12 +103,27 @@ jobs:
             "$AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME" \
             "$AZURE_TRUSTED_SIGNING_PUBLISHER_NAME"; then
             echo "Windows signing enabled (Azure Trusted Signing)."
-            args+=(--signed)
+            signed_flag=--signed
           else
             echo "Windows signing disabled (missing one or more Azure Trusted Signing secrets)."
+            signed_flag=
           fi
 
-          bun run dist:desktop:artifact -- "${args[@]}"
+          for target in nsis zip; do
+            args=(
+              --platform win
+              --target "$target"
+              --arch x64
+              --build-version "${{ steps.release_meta.outputs.version }}"
+              --verbose
+            )
+
+            if [[ -n "$signed_flag" ]]; then
+              args+=("$signed_flag")
+            fi
+
+            bun run dist:desktop:artifact -- "${args[@]}"
+          done
 
       - name: Collect patched Windows release assets
         shell: bash
