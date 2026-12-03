@@ -99,6 +99,8 @@ catalog:
   unified: 11.0.5
 
 overrides:
+  # Match the Cloudflare preset peer on fresh release lockfile generation.
+  "@alchemy.run/cloudflare-runtime@2.0.0-beta.85>unenv": 2.0.0-rc.24
   # Pin every patched package, including transitive dependencies, so lockfile-free
   # release installs cannot drift past the patch. Update these with patchedDependencies.
   react-native-image-viewing: 0.2.2

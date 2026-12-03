@@ -1108,6 +1108,7 @@ export default {
     { path: "kodo/", why: "Overlay manifest and Kodo asset sources" },
     { path: "scripts/kodo/", why: "Overlay tooling" },
     { path: "docs/kodo-upstream-sync.md", why: "Overlay tooling guide" },
+    { path: ".github/workflows/kodo-release.yml", why: "Kodo desktop release workflow" },
     { path: "docs/upstream-sync-log.md", why: "Kodo's own sync log" },
     { path: "apps/server/src/kodo/", why: "Interaction mode policy" },
     { path: "apps/web/src/kodo/", why: "Interaction mode UI logic" },
