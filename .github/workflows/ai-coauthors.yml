@@ -26,27 +26,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-        run: |
-          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Could not determine the commit range to check."
-            exit 1
-          fi
+        run: node scripts/ai-coauthors.mjs check "$BASE_SHA" "$HEAD_SHA"
 
-          # Parse Git trailers, not mentions in the subject or body.
-          git log --format='%H%n%(trailers:key=Co-authored-by,valueonly,unfold=true)' "$BASE_SHA..$HEAD_SHA" |
-            awk '
-              /^[0-9a-f]+$/ && length($0) == 40 { sha = $0; next }
-              {
-                identity = tolower($0)
-                sub(/^[[:space:]]+/, "", identity)
-                if (identity ~ /^(claude([ -]code)?|cursor([ -](agent|ai))?|((openai|chatgpt) )?codex([ -](agent|cli))?|copilot|github[ -]copilot|gemini([ -]cli)?|amazon q( developer)?|windsurf|devin|aider|cline|roo code)(\[bot\])?[[:space:]]*</ ||
-                    identity ~ /<(noreply|no-reply|bot|agent|cursoragent|claude|codex)@([a-z0-9-]+\.)*(anthropic\.com|cursor\.com|cursor\.sh|openai\.com|devin\.ai|windsurf\.com|codeium\.com)>[[:space:]]*$/ ||
-                    identity ~ /<(.*\+)?(claude|claude-code|cursor|cursoragent|codex|openai-codex|copilot|github-copilot|gemini-code-assist|devin-ai)(\[bot\])?@users\.noreply\.github\.com>[[:space:]]*$/) {
-                  if (!reported[sha]++) {
-                    print "::error::Commit " sha " declares a blocked AI co-author."
-                  }
-                  failed = 1
-                }
-              }
-              END { exit failed }
-            '
+      - name: Test trailer repair
+        run: node --test scripts/ai-coauthors.test.mjs
