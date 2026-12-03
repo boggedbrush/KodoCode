@@ -26,6 +26,14 @@ Kodo tracks upstream's **stable releases**, not `main`. A Kodo update ships only
 
 It warns, without failing, when files other than the base file and the sync log changed after the marked commit; re-run `pnpm kodo:verify` before shipping. `kodo:verify` runs the check and the verification commands on the working tree, writes the marker on a full pass, and removes a stale one on a failure. The marker names HEAD, so it refuses to mark a tree with uncommitted changes. Order: commit the work, run `pnpm kodo:verify`, then commit only `kodo/upstream-base.txt` (and the sync log, if it changed). A commit that touches anything else after that makes the gate warn. Use it to bless a branch you fixed forward after a failed sync.
 
+## Publishing Kodo Desktop
+
+Push a Kodo version tag such as `v0.0.2` on a verified commit already on `main`.
+The [Kodo desktop workflow](../.github/workflows/kodo-release.yml) packages Linux x64,
+macOS arm64 and x64, and Windows x64. It publishes to KodoCode's GitHub Releases only,
+after the release checks and all installer builds pass. Kodo version tags are independent
+of the upstream release recorded in `kodo/upstream-base.txt`.
+
 ## Verification
 
 The manifest's `verify` section runs after `check` in `sync` and in `kodo:verify`: `vp test run <testFiles>`, a typecheck per package, and extra commands.
