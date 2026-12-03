@@ -44,3 +44,12 @@ default branch with blocked trailers and posts a comment asking for human review
 the PR commits but runs only the policy code from the target branch. If scanning
 fails for a reason other than a blocked trailer, the bot leaves the PR open and
 the merge check reports the error.
+
+## Clean future commit messages
+
+Enable the optional local hook with `git config --local core.hooksPath .githooks`
+if you do not already have a hooks path configured. If you already use a
+`commit-msg` hook, add a call to
+`node scripts/ai-coauthors.mjs clean-message "$1"` to it instead. The hook
+removes matching trailers before Git writes the commit. It does not replace
+human review.
