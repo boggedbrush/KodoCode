@@ -161,11 +161,12 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
       const eventKeys = resolveEventKeys(event);
       const isFindShortcut =
         eventKeys.has("f") && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey;
-      // Shift is allowed only when the layout types "/" with it (German Shift+7); Shift on
-      // the physical Slash key types "?" or "," instead.
+      // Settings search also uses the unshifted physical Slash key on layouts that type
+      // another character there. Unlike modified shortcuts, this is a navigation key.
+      // Shift is allowed only when the layout actually types "/" (German Shift+7).
+      // KODO: settings-physical-slash
       const isSlashShortcut =
-        eventKeys.has("/") &&
-        (event.key === "/" || !event.shiftKey) &&
+        (event.key === "/" || (event.code === "Slash" && !event.shiftKey)) &&
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey;
