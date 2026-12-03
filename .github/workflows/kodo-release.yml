@@ -4,12 +4,18 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Kodo release tag to build
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: kodo-release-${{ github.ref }}
+  group: kodo-release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -19,17 +25,25 @@ jobs:
     timeout-minutes: 20
     outputs:
       version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      source: ${{ steps.version.outputs.source }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - name: Verify release tag and upstream base
         id: version
         shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          GIT_TERMINAL_PROMPT: "0"
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # The vendored reference tree contains gitlinks without submodule URLs.
+          # Fetch this public repository directly, without submodule cleanup or credentials.
+          git init .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags origin "refs/heads/main:refs/remotes/origin/main" "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          git sparse-checkout set --no-cone '/*' '!/.repos/'
+          git checkout --detach "refs/tags/$RELEASE_TAG"
           git merge-base --is-ancestor HEAD origin/main
           base_tag=$(sed -n 's/^tag: //p' kodo/upstream-base.txt)
           base_sha=$(sed -n 's/^commit: //p' kodo/upstream-base.txt)
@@ -37,7 +51,9 @@ jobs:
           git fetch --no-tags https://github.com/pingdotgg/t3code.git "refs/tags/$base_tag:refs/upstream-tags/$base_tag"
           test "$(git rev-parse "refs/upstream-tags/$base_tag^{commit}")" = "$base_sha"
           git merge-base --is-ancestor "$base_sha" HEAD
-          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup-ci-deps
       - name: Verify Kodo overlay and release metadata
         run: |
@@ -58,9 +74,16 @@ jobs:
           - { platform: mac, arch: x64, runner: macos-15-intel, target: dmg }
           - { platform: win, arch: x64, runner: windows-2022, target: nsis }
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+      - name: Checkout verified source
+        shell: bash
+        env:
+          SOURCE: ${{ needs.preflight.outputs.source }}
+        run: |
+          git init .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          git sparse-checkout set --no-cone '/*' '!/.repos/'
+          git checkout --detach FETCH_HEAD
       - uses: ./.github/actions/setup-ci-deps
       - uses: dtolnay/rust-toolchain@stable
       - name: Install Linux packaging dependencies
@@ -168,9 +191,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+      - name: Checkout verified source
+        shell: bash
+        env:
+          SOURCE: ${{ needs.preflight.outputs.source }}
+        run: |
+          git init .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          git sparse-checkout set --no-cone '/*' '!/.repos/'
+          git checkout --detach FETCH_HEAD
       - uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --filter=@t3tools/scripts...
@@ -184,6 +214,10 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          SOURCE: ${{ needs.preflight.outputs.source }}
         run: |
           set -euo pipefail
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Kodo Code $GITHUB_REF_NAME" --generate-notes --latest release-assets/*
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$SOURCE"
+          gh release create "$RELEASE_TAG" --verify-tag --title "Kodo Code $RELEASE_TAG" --generate-notes --latest release-assets/*
