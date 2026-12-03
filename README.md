@@ -230,9 +230,18 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) before reporting a bug or opening a PR
 
 Kodo Code tracks T3 Code's stable releases (`vX.Y.Z` tags, never `main`) and merges each one after it ships. See [docs/kodo-upstream-sync.md](./docs/kodo-upstream-sync.md) for the policy and tooling. Each sync is recorded in [docs/upstream-sync-log.md](./docs/upstream-sync-log.md).
 
+## Kodo Code contributors
+
+- [boggedbrush](https://github.com/boggedbrush) and CJ Lees — Kodo Code development and releases.
+- [Mohamad Salah](https://github.com/Mo999salah) — right-to-left chat and Arabic typography ([PR #6](https://github.com/boggedbrush/KodoCode/pull/6)).
+
+GitHub's Contributors sidebar also counts commits inherited from T3 Code. Kodo Code keeps that history for upstream syncs.
+
 ## Acknowledgments
 
 Kodo Code builds on [T3 Code](https://github.com/pingdotgg/t3code), created by [Theo Browne](https://github.com/t3dotgg), [Julius Marminge](https://github.com/juliusmarminge), and the T3 Tools team. Their work made this project possible.
+
+See [T3 Code's contributors](https://github.com/pingdotgg/t3code/graphs/contributors) for upstream contributions.
 
 ## License
 
