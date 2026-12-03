@@ -29,4 +29,4 @@ jobs:
         run: node scripts/ai-coauthors.mjs check "$BASE_SHA" "$HEAD_SHA"
 
       - name: Test trailer repair
-        run: node --test scripts/ai-coauthors.test.mjs
+        run: node --test scripts/ai-coauthors-smoke.mjs
