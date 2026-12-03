@@ -1,0 +1,40 @@
+name: AI co-author policy
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+jobs:
+  no-ai-coauthors:
+    name: No AI co-authors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch commit history without checking out submodules
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: |
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --filter=blob:none --no-tags origin "$BASE_SHA" "$HEAD_SHA" "$GITHUB_SHA"
+          mkdir -p scripts
+          git show "$GITHUB_SHA:scripts/ai-coauthors.mjs" > scripts/ai-coauthors.mjs
+          git show "$GITHUB_SHA:scripts/ai-coauthors-smoke.mjs" > scripts/ai-coauthors-smoke.mjs
+
+      - name: Check commit trailers
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node scripts/ai-coauthors.mjs check "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Test trailer repair
+        run: node --test scripts/ai-coauthors-smoke.mjs
