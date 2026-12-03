@@ -1,5 +1,43 @@
 # Upstream Sync Log
 
+## 2026-11-12
+
+- Fork branch: `release/kodo-0.0.2`; the layer was re-based on `rebase-v0.1.9`.
+- Previous fork base: `boggedbrush/KodoCode@1cab00de94` (preserved as git tag `kodo-legacy-2026-05`)
+- Upstream adopted: stable release `v0.1.9` (`pingdotgg/t3code@24e77473ec`). The layer was first developed against upstream `main` at `3a30b011c3` (2026-11-11), which is 382 commits past the release, and then re-based onto `v0.1.9` as a single squashed layer commit (`e3d1a1ba29`). Kodo tracks stable releases only, so `main` is never merged.
+- Strategy change: cherry-picking upstream commits is replaced by adopting upstream wholesale. A merge commit takes the release tree and records upstream as a merge parent, so future syncs are `pnpm kodo:sync` to the next stable tag.
+- Kodo layer: branding and visual design (GNOME-styled default theme), the ask, plan, code, and review interaction modes with read-only enforcement, and the prompt Enhance button, re-applied on top of the release tree. The legacy tree is at `/home/user/kodo-legacy` for reference.
+- Toolchain: moved from bun/turbo to pnpm 12.14.0, Node 26.12.1, and `vp` (Vite+) 1.4.0; the release pins the same versions.
+- Kodo-only features not yet re-ported:
+  - swarm mode
+  - provider usage/quota polling
+  - `/init`
+  - in-app project folder browser
+  - per-mode model/effort settings
+  - review setup dialog and report card
+  - Kodo desktop release/patch workflows
+
+### Re-base onto v0.1.9: dropped or changed
+
+Layer edits that sat on code that exists only on upstream `main` (after `v0.1.9`) were dropped or re-fitted:
+
+- `apps/desktop/src/backend/DesktopHomeOwner.ts` does not exist in the release, so its brand edit is dropped. The equivalent "Another T3 Code server ..." message lives in `DesktopBackendPool.ts` in the release and is rewritten there by the brand codemod.
+- `apps/server/src/project/AgentSessionImporter.ts`: the `mode-resolver` edit lived inside `importNativeHistory`, which the release does not have (native history import of ACP sessions is a later upstream feature). The file is the release's, unchanged, and the hook is removed from the manifest. Imported threads are created with the legacy `"default"` mode, which reads as Code.
+- `apps/server/src/mcp/McpToolAccess.ts`: the `afterForwarding` wrapper (with its read-only guard) is dropped; the release has no `afterForwarding`.
+- `apps/web`: the release has no `resolveHostedAppChannelLabel`/`resolveWebAppStageLabel` helpers or the title-stamping Vite plugin. The Alpha stage label moved to `branding.ts` (hook `stable-build`), `index.html` carries the static title `Kodo Code (Alpha)`, the `brand-name-define` hook is dropped, and `branding.logic.ts` is the release's file.
+- `apps/web/src/components/ChatView.tsx`, `chat/ChatComposer.tsx`: the release's composer has no `canSteer` prop (it derives it from `isCompacting`), so the rule that a mode picked mid-turn must not steer into the running turn is applied inside `ChatComposer` through the mode status context. The mode slash command is handled before the send guards and, as on `main`, an open question still takes the text as its answer.
+- `apps/web/src/components/chat/useComposerSend.ts`: `linkCheckoutPullRequest` does not exist in the release and is not carried.
+- `apps/web/src/components/AppSidebarLayout.tsx`: `useMobileSidebarSheetMounted` is `main` only and is not carried.
+- `apps/web/src/components/settings/ProjectSettingsPanel.logic.test.ts`: the `scopeProjectSettingsGroup` tests belong to a later upstream fix and are not carried.
+- `apps/mobile/src/state/thread-outbox-model.ts` and its test: re-fitted to the release, which has no implicit-Fast model selection; the send keeps the thread's own mode (`mode-preserve`).
+- `apps/desktop/src/app/DesktopPreReadyPlatform.test.ts`: the release copies the icon out of the app bundle; the later byte-write fix is not carried.
+- `scripts/build-desktop-artifact.ts`: the release's `StartupWMClass` is `t3code`; Kodo keeps its own value (the app id), which matches what Electron reports for the desktop name and is also what upstream later changed to for its own id. The window-class test was added back with the Kodo package identity assertions.
+
+### Checks
+
+- Re-base verification: typecheck of contracts, shared, provider-core, the provider packages, client-runtime, server, web, desktop, mobile, scripts and evals; format, lint, `kodo:check`, `kodo:apply` (no-op); tests for contracts, shared, client-runtime, provider-core and provider packages, desktop, mobile, scripts, evals, and the server `kodo`, `mcp`, `peer`, `project`, `provider`, `telemetry` and `orchestration-v2` suites; the web unit project. Known environmental failures: `browser-secret-native.test.mjs` (libsecret), two `RepositoryIdentityResolver` tests (git URL rewrite), and 5 s timeouts in three scripts tests that pass with a longer timeout. Web browser-project tests were not run (no headless Chromium shell on this machine).
+- Run `pnpm kodo:status --record` after committing to write `kodo/upstream-base.txt`.
+
 ## 2026-04-28
 
 - Fork branch: `sync/upstream-2026-04-28`
