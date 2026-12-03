@@ -1725,7 +1725,12 @@ it("keeps concurrent approvals actionable outside collapsed work and restores se
   await expect
     .element(screen.getByRole("group", { name: "App permission approval" }))
     .toBeVisible();
-  await expect.element(screen.getByText(approvals[0]!.detail!, { exact: true })).toBeVisible();
+  // KODO: approval-detail-browser - long requests show a preview until expanded.
+  const commandDetail = screen.getByLabelText("Command", { exact: true });
+  await expect.element(commandDetail).toHaveAttribute("data-approval-detail", "collapsed");
+  await screen.getByRole("button", { name: /^Show all/ }).click();
+  await expect.element(commandDetail).toHaveTextContent(approvals[0]!.detail!);
+  await screen.getByRole("button", { name: "Show less" }).click();
   await expect.element(screen.getByText("Needs permission to run the command")).toBeVisible();
   await vi.waitFor(() => {
     expect(
