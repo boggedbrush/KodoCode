@@ -1,9 +1,14 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
 
 const env = { ...process.env, GIT_NO_REPLACE_OBJECTS: "1" };
 const git = (args, input) =>
-  execFileSync("git", args, { env, input, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  NodeChildProcess.execFileSync("git", args, {
+    env,
+    input,
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+  });
 
 const blocked = [
   /^(claude([ -]code)?|cursor([ -](agent|ai))?|((openai|chatgpt) )?codex([ -](agent|cli))?|copilot|github[ -]copilot|gemini([ -]cli)?|amazon q( developer)?|windsurf|devin|aider|cline|roo code)(\[bot\])?\s*</i,
@@ -45,7 +50,7 @@ function main() {
   const [mode, base, head, branch] = process.argv.slice(2);
   if (mode === "clean-message") {
     if (!base) throw new Error("Provide a commit message file.");
-    const message = readFileSync(base, "utf8");
+    const message = NodeFS.readFileSync(base, "utf8");
     const original = trailers(message);
     if (original.some(blockedTrailer)) {
       // Git's editor may leave a help footer in the commit message file.
@@ -57,7 +62,7 @@ function main() {
       const body = lines.slice(0, end).join("\n");
       const suffix = lines.slice(end).join("\n");
       const result = clean(body, original) + (end < lines.length ? "\n" + suffix : "");
-      writeFileSync(base, result);
+      NodeFS.writeFileSync(base, result);
       console.log("Removed blocked AI co-author trailers from the commit message.");
     }
     return;
