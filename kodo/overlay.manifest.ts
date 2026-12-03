@@ -527,6 +527,7 @@ export default {
     { file: "apps/desktop/src/app/DesktopStatePaths.ts", hooks: ["brand-default-home"] },
     { file: "apps/desktop/src/app/DesktopUserData.ts", hooks: ["brand-profile-directory"] },
     { file: "apps/desktop/src/compileCache.ts", hooks: ["brand-cache-directory"] },
+    { file: "apps/desktop/vite.config.ts", hooks: ["bundle-boot-brand"] },
     {
       file: "apps/desktop/src/snapShot/GnomeCaptureSetup.ts",
       hooks: ["brand-snapshot-data-directory"],

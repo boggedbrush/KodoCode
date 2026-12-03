@@ -102,6 +102,8 @@ export default defineConfig({
       entry: ["src/boot.ts", "src/compileCache.ts", "src/serverCompileCache.ts"],
       clean: false,
       deps: {
+        // KODO: bundle-boot-brand - the packaged cache preload has no workspace packages.
+        alwaysBundle: (id) => id === "@t3tools/shared/appBrand",
         neverBundle: (id) => id === "./main.cjs" || id === "./compileCache.cjs",
       },
     },
