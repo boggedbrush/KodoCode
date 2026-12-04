@@ -20,12 +20,16 @@ const gitEnvironment = (): NodeJS.ProcessEnv => ({
   LC_ALL: "C",
 });
 
-export const git = (root: string, args: ReadonlyArray<string>): GitResult => {
+export const git = (
+  root: string,
+  args: ReadonlyArray<string>,
+  overrides?: NodeJS.ProcessEnv,
+): GitResult => {
   const result = NodeChildProcess.spawnSync("git", ["-c", "core.quotepath=false", ...args], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 512 * 1024 * 1024,
-    env: gitEnvironment(),
+    env: { ...gitEnvironment(), ...overrides },
   });
   return {
     status: result.status ?? 1,
@@ -47,8 +51,12 @@ export class GitCommandError {
 }
 
 // Throws GitCommandError on a non-zero exit; returns stdout otherwise.
-export const gitOrThrow = (root: string, args: ReadonlyArray<string>): string => {
-  const result = git(root, args);
+export const gitOrThrow = (
+  root: string,
+  args: ReadonlyArray<string>,
+  overrides?: NodeJS.ProcessEnv,
+): string => {
+  const result = git(root, args, overrides);
   if (result.status !== 0) throw new GitCommandError(args, result);
   return result.stdout;
 };
@@ -62,6 +70,9 @@ export const gitNulList = (root: string, args: ReadonlyArray<string>): string[] 
   gitOrThrow(root, args)
     .split("\0")
     .filter((entry) => entry !== "");
+
+export const isAncestor = (root: string, ancestor: string, descendant: string): boolean =>
+  git(root, ["merge-base", "--is-ancestor", ancestor, descendant]).status === 0;
 
 // A file-backed OverlayIo over a git working tree. The listing is every
 // tracked or untracked-but-not-ignored file that still exists on disk.

@@ -1,27 +1,27 @@
 # Kodo upstream sync
 
-Kodo is upstream T3 Code plus a small overlay. The overlay is described in `kodo/overlay.manifest.ts`; `scripts/kodo` merges upstream and puts it back.
+Kodo is upstream T3 Code plus a small overlay. The overlay is described in `kodo/overlay.manifest.ts`. The sync tool merges a snapshot of the upstream source tree and reapplies the overlay. Snapshots record the original source SHA for attribution without linking to new T3 Code commits. A snapshot descends from the previous Kodo snapshot or, on a checkout from before the history cleanup, the existing shared base.
 
 ## Release policy
 
 Kodo tracks upstream's **stable releases**, not `main`. A Kodo update ships only after T3 Code publishes a stable `vX.Y.Z`; Kodo's own features can ship in between on the same upstream base.
 
-- Sync to stable release tags only (plain `vX.Y.Z`; previews `-preview.*` and nightlies `-nightly.*` do not count). **Never merge `upstream/main`.**
+- Sync to stable release tags only (plain `vX.Y.Z`; previews `-preview.*` and nightlies `-nightly.*` do not count). **Never merge an upstream tag or branch directly.**
 - Upstream's tags are fetched into their own namespace, `refs/upstream-tags/*` (forced and pruned), and releases are resolved only from there. A `vX.Y.Z` in `refs/tags`, such as a Kodo release tag with the same name, is never taken for upstream's and cannot collide with the fetch.
 - Before merging, the tool compares the tag with `git ls-remote --tags <upstream remote>` and requires the same commit. A mismatch, a tag the remote does not advertise, or an unreachable remote refuses the sync; `--allow-unverified` accepts the fetched tag anyway (offline use). Dry-run and `status` report the same, without refusing.
-- `pnpm kodo:sync` with no `--ref` fetches the tags and targets the newest stable tag (highest semver, so `v0.1.10` beats `v0.1.9`). If HEAD already contains it, it says "Already on the latest stable release" and does nothing.
+- `pnpm kodo:sync` with no `--ref` fetches the tags and targets the newest stable tag (highest semver, so `v0.1.10` beats `v0.1.9`). If Kodo already includes that source release, it says "Already on the latest stable release" and does nothing.
 - `--ref` accepts a stable upstream tag. A branch, preview or nightly tag, a raw commit, or a tag that exists only in `refs/tags` is refused unless you pass `--allow-unreleased`. Dry-run always reports.
-- Hotfix cherry-picks from upstream are allowed between releases, but each one must be recorded in `docs/upstream-sync-log.md` (commit, why it cannot wait). They are not a reason to merge `main`.
-- `kodo/upstream-base.txt` records the release the fork is on (tag, commit, date synced) and, only after a full pass, a `verified` marker. `sync` writes it; `pnpm kodo:status --record` writes it from history once the base is a stable tag with no unreleased upstream commits in it.
+- For an upstream hotfix between releases, apply the patch without the upstream commit (`git cherry-pick -n`). Credit the upstream author and source SHA in the new commit message and record the SHA and reason in `docs/upstream-sync-log.md`.
+- `kodo/upstream-base.txt` records the upstream tag and SHA, the Kodo snapshot SHA and sync date, and a `verified` marker after a full pass. Older records omit the snapshot SHA and use the original merge base. `pnpm kodo:status --record` keeps an existing snapshot record intact.
 - `pnpm kodo:status` (read-only) answers "is there anything to update to?": the current base release, whether it is verified, the newest stable release (checked against the remote), the commits and Kodo touchpoints (hooks, replacements, assets, lockfile) between them, the "needs a human look" items below, and prereleases beyond it.
-- `pnpm kodo:check` warns when history holds upstream commits beyond the newest stable release it contains (an unreleased base). It is a warning, not a failure.
+- `pnpm kodo:check` warns if the recorded snapshot is based on commits beyond the newest stable release. It fails if the snapshot is missing from Kodo's history or doesn't match the recorded source.
 
 ## Release gate
 
 `pnpm kodo:check --release` is the gate before shipping a Kodo release. On top of the plain check (overlay applied, required hooks present, leak checks clean, every layer test verified) it fails unless all of these hold:
 
-1. HEAD is on a stable upstream release: no upstream commits beyond the newest release it contains.
-2. `kodo/upstream-base.txt` exists and records a stable tag, not an unreleased commit.
+1. `kodo/upstream-base.txt` records a stable upstream tag, not an unreleased commit.
+2. HEAD contains the recorded Kodo snapshot (or the merge base for an older release). The release workflow checks the tag against T3 Code and compares the source and snapshot trees.
 3. It carries the `verified` marker, and the marked commit is in HEAD's history. The marker is written only by a `sync` or `kodo:verify` run in which the check and every verification command passed. A sync whose check or verification failed, or that ran with `--no-verify`, has none, so its branch cannot pass the gate.
 
 It warns, without failing, when files other than the base file and the sync log changed after the marked commit; re-run `pnpm kodo:verify` before shipping. `kodo:verify` runs the check and the verification commands on the working tree, writes the marker on a full pass, and removes a stale one on a failure. The marker names HEAD, so it refuses to mark a tree with uncommitted changes. Order: commit the work, run `pnpm kodo:verify`, then commit only `kodo/upstream-base.txt` (and the sync log, if it changed). A commit that touches anything else after that makes the gate warn. Use it to bless a branch you fixed forward after a failed sync.
@@ -53,16 +53,20 @@ A clean merge can drop a guarantee without a conflict. `sync --dry-run`, `status
 
 ## Happy path
 
+If your checkout has no `upstream` remote, add it with `git remote add upstream https://github.com/pingdotgg/t3code.git`.
+
 ```sh
 pnpm kodo:status           # is there a newer stable release? what would it touch?
 pnpm kodo:sync --dry-run   # optional: size the sync first, changes nothing
-pnpm kodo:sync             # merge the newest stable tag, re-apply, check, verify, log
+pnpm kodo:sync             # merge a snapshot of the newest stable tag and re-apply the overlay
 pnpm kodo:check --release  # on the sync branch: the release gate
 ```
 
-Then read the new entry at the top of `docs/upstream-sync-log.md` (its first line says Ready or NOT READY), run `vp i` if it says dependencies changed, and open a PR from the `sync/upstream-vX.Y.Z` branch. The script never pushes.
+Then read the new entry at the top of `docs/upstream-sync-log.md` (its first line says Ready or NOT READY), run `vp i` if it says dependencies changed, and open a PR from the `sync/upstream-vX.Y.Z` branch. Use a merge commit for sync PRs so the recorded snapshot stays reachable. The script never pushes. CI catches disconnected Git histories introduced by a PR or regular push to `main`. Bring work from old branches over as patches rather than merging the old branch.
 
-`sync` refuses a dirty tree. It fetches `upstream` and its tags (into `refs/upstream-tags/*`), verifies the target tag against the remote, creates `sync/upstream-<release>` from the current branch and merges the release tag (`--ref vX.Y.Z` to pick another stable tag; `--no-fetch` to work offline). On a clean merge it adds three commits: the merge, `kodo: re-apply overlay after upstream sync` (only if `apply` changed anything), and the log entry. It then runs `check` and the manifest's verification commands. The commits are made first and stay on the local branch for inspection, so a branch existing does not mean it is good: on any check or verification failure the summary says `NOT READY ... Do not release or merge it.`, the exit code is 1, the log entry starts with `Result: NOT READY` and lists the failures, and `upstream-base.txt` gets no `verified` marker, so `kodo:check --release` fails. Fix forward, then run `pnpm kodo:verify`. `DONE` is printed only when everything passed.
+For the same GitHub attribution on future Kodo commits, use your GitHub handle as the Git author name and an email linked to that account. You can set both for this checkout with `git config --local user.name` and `git config --local user.email`.
+
+`sync` refuses a dirty tree. It fetches `upstream` and its tags (into `refs/upstream-tags/*`), verifies the target tag, and merges the snapshot on a new `sync/upstream-<release>` branch. Select another stable tag with `--ref vX.Y.Z` or work offline with `--no-fetch`. After merging and reapplying the overlay, it runs the checks and commits the result in the sync log. If any check fails, the branch stays local for inspection, the log starts with `Result: NOT READY`, and the base file gets no `verified` marker. Fix the branch and run `pnpm kodo:verify` before merging it. `DONE` is printed only when everything passed.
 
 ## Conflict policy
 

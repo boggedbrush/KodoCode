@@ -36,6 +36,27 @@ jobs:
       release_smoke: ${{ steps.detect.outputs.release_smoke }}
       mobile_native: ${{ steps.detect.outputs.mobile_native }}
     steps:
+      # KODO: contributor-history
+      - name: Keep upstream commit history out of Kodo
+        if: github.repository == 'boggedbrush/KodoCode' && (github.event_name == 'pull_request' || !github.event.forced)
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ "$BASE_SHA" == "0000000000000000000000000000000000000000" ]]; then
+            exit 0
+          fi
+          git init -q "$RUNNER_TEMP/kodo-commit-graph"
+          cd "$RUNNER_TEMP/kodo-commit-graph"
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --no-tags --filter=tree:0 origin "$BASE_SHA" "$HEAD_SHA"
+          new_roots=$(git rev-list --max-parents=0 "$HEAD_SHA" --not "$BASE_SHA")
+          if [[ -n "$new_roots" ]]; then
+            printf 'Change adds a separate Git history. Use a Kodo snapshot or rebase on main.\n%s\n' "$new_roots" >&2
+            exit 1
+          fi
+
       # Only the package manifests the script reads to build the dependency graph.
       # Depth 2 brings the base commit the change is diffed against.
       - name: Checkout
