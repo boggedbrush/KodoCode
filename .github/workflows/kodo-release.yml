@@ -47,10 +47,17 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           base_tag=$(sed -n 's/^tag: //p' kodo/upstream-base.txt)
           base_sha=$(sed -n 's/^commit: //p' kodo/upstream-base.txt)
+          snapshot_sha=$(sed -n 's/^snapshot: //p' kodo/upstream-base.txt)
           [[ "$base_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git fetch --no-tags https://github.com/pingdotgg/t3code.git "refs/tags/$base_tag:refs/upstream-tags/$base_tag"
           test "$(git rev-parse "refs/upstream-tags/$base_tag^{commit}")" = "$base_sha"
-          git merge-base --is-ancestor "$base_sha" HEAD
+          if [[ -n "$snapshot_sha" ]]; then
+            [[ "$snapshot_sha" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$snapshot_sha" HEAD
+            test "$(git rev-parse "$snapshot_sha^{tree}")" = "$(git rev-parse "$base_sha^{tree}")"
+          else
+            git merge-base --is-ancestor "$base_sha" HEAD
+          fi
           echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

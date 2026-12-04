@@ -389,6 +389,7 @@ export default {
   // are stable kebab-case hook names; the text after the name is free.
   // `kodo:check` warns about files with a marker that is not listed here.
   hooks: [
+    { file: ".github/workflows/ci.yml", hooks: ["contributor-history"] },
     {
       file: "apps/server/src/orchestration-v2/ProjectionStore.test.ts",
       hooks: ["start-request-state"],
@@ -1118,6 +1119,7 @@ export default {
     { path: "scripts/kodo/", why: "Overlay tooling" },
     { path: "docs/kodo-upstream-sync.md", why: "Overlay tooling guide" },
     { path: ".github/workflows/kodo-release.yml", why: "Kodo desktop release workflow" },
+    { path: ".github/VOUCHED.td", why: "Kodo's own contributor trust list", upstreamHasIt: true },
     { path: "docs/upstream-sync-log.md", why: "Kodo's own sync log" },
     { path: "apps/server/src/kodo/", why: "Interaction mode policy" },
     { path: "apps/web/src/kodo/", why: "Interaction mode UI logic" },
