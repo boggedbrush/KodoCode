@@ -112,6 +112,17 @@ import { toastManager } from "../ui/toast";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { cn } from "../../lib/utils";
 import { formatRelativeTime } from "../../timestampFormat";
+import { KodoWelcomeHero } from "../../kodo/KodoWelcomeHero"; // KODO: welcome-hero
+import { KodoProjectsInvite } from "../../kodo/KodoProjectsInvite"; // KODO: projects-invite
+import { KodoWelcomeSectionNote, kodoWelcomeSectionTitle } from "../../kodo/KodoWelcomeSectionNote"; // KODO: welcome-section-note
+import { KodoAgentCarousel } from "../../kodo/KodoAgentCarousel"; // KODO: agent-carousel
+import {
+  KODO_MORE_AGENTS_LABEL,
+  KodoRegistryAgents,
+  KodoRegistryLogoStack,
+  useKodoRegistryAgents,
+} from "../../kodo/KodoMoreAgents"; // KODO: more-agents
+import { KodoActionLabel, KodoBrowseLabel, KodoStartLabel } from "../../kodo/KodoWelcomeActions"; // KODO: welcome-button-icons
 
 const AGENT_ONBOARDING_THREAD_ID = ThreadId.make("onboarding-agent-setup");
 const SCAN_LIMIT_MESSAGE = "Scan limit reached. Some projects or conversations may be missing.";
@@ -269,13 +280,9 @@ export function WelcomePage({
         {isElectron ? <WorkspacePageHeader electron /> : null}
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
           <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-20">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              Welcome to T3 Code
-            </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Setting up <span className="text-foreground">{label}</span>.
-            </p>
-            <div className="mt-10 border-t border-border/60">
+            {/* KODO: welcome-hero - Kodo emblem and modes; kodo-welcome.css styles the sections */}
+            <KodoWelcomeHero label={label} />
+            <div data-kodo-welcome-sections className="mt-10 border-t border-border/60">
               <AgentsSection
                 environmentId={environmentId}
                 label={label}
@@ -294,7 +301,10 @@ export function WelcomePage({
                 <span />
               ) : (
                 <Button variant="ghost-muted" disabled={isImporting} onClick={start}>
-                  Start without an agent
+                  {/* KODO: welcome-button-icons - an arrow says "go" faster than the words */}
+                  <KodoStartLabel busy={false} importing={false}>
+                    Start without an agent
+                  </KodoStartLabel>
                 </Button>
               )}
               <div className="flex items-center gap-3">
@@ -302,15 +312,18 @@ export function WelcomePage({
                   <span className="text-xs text-muted-foreground">Set up one agent to start.</span>
                 )}
                 <Button disabled={!agentReady || isImporting} onClick={start}>
-                  {isImporting
-                    ? selected.length > 0
-                      ? "Importing…"
-                      : "Starting…"
-                    : newCount > 0
-                      ? `Import ${newCount} ${newCount === 1 ? "project" : "projects"} and start`
-                      : selected.length > 0
-                        ? "Import threads and start"
-                        : "Start"}
+                  {/* KODO: welcome-button-icons - spinner while busy, folder when importing, arrow */}
+                  <KodoStartLabel busy={isImporting} importing={selected.length > 0}>
+                    {isImporting
+                      ? selected.length > 0
+                        ? "Importing…"
+                        : "Starting…"
+                      : newCount > 0
+                        ? `Import ${newCount} ${newCount === 1 ? "project" : "projects"} and start`
+                        : selected.length > 0
+                          ? "Import threads and start"
+                          : "Start"}
+                  </KodoStartLabel>
                 </Button>
               </div>
             </div>
@@ -324,11 +337,13 @@ export function WelcomePage({
 
 function TelemetryNotice({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const telemetryOff = managedTelemetryOffMessage(useManagedPolicy(environmentId));
+  // KODO: telemetry-copy - Kodo ships no telemetry endpoint, so only a managed policy's notice
+  // shows. If Kodo adds telemetry, show a line again that says what is collected, with a
+  // "More info" button that opens the details.
+  if (telemetryOff === undefined) return null;
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {/* KODO: telemetry-copy - telemetry is off unless this build has an endpoint; the web cannot tell which */}
-      {telemetryOff ??
-        "Usage data is only sent when this build is configured with a telemetry endpoint."}
+      {telemetryOff}
     </p>
   );
 }
@@ -343,7 +358,9 @@ function WelcomeSection({
 }) {
   return (
     <section className="grid gap-x-10 border-b border-border/60 py-4 sm:grid-cols-[6rem_minmax(0,1fr)]">
-      <h2 className="text-sm leading-10 text-muted-foreground">{title}</h2>
+      <h2 className="text-sm leading-10 text-muted-foreground">{kodoWelcomeSectionTitle(title)}</h2>
+      {/* KODO: welcome-section-note - one line under the group title (Kodo theme only) */}
+      <KodoWelcomeSectionNote title={title} />
       <div className="min-w-0">{children}</div>
     </section>
   );
@@ -428,6 +445,12 @@ function AgentsSection({
   if (moreOpen === null && !checking && found.length === 0) setMoreOpen(true);
   const showMore = moreOpen ?? false;
   const acpAllowed = isManagedDriverAllowed(serverConfig?.managedPolicy, ACP_REGISTRY_DRIVER_KIND);
+  // KODO: more-agents - the carousel shows every agent above, so "Add more" offers registry ones
+  const registryAgents = useKodoRegistryAgents(
+    environmentId,
+    acpAllowed,
+    serverConfig?.settings.providerInstances,
+  );
   const stateOf = (provider: ServerProvider) => welcomeAgentState(provider, serverConfig?.settings);
   const needsInstallOrSignIn = (provider: ServerProvider) => {
     const state = stateOf(provider);
@@ -493,7 +516,8 @@ function AgentsSection({
     if (cliStep === "open") openTerminal(cliProvider);
   }
 
-  const turnOn = async (provider: ServerProvider) => {
+  // KODO: agent-turn-off - `on: false` is the spotlight's Turn off; Turn on reverses it
+  const turnOn = async (provider: ServerProvider, on = true) => {
     if (serverConfig === null) return;
     const instance = serverConfig.settings.providerInstances[provider.instanceId] ?? {
       driver: provider.driver,
@@ -501,21 +525,21 @@ function AgentsSection({
     const result = await persistProviderInstance({
       operation: "upsert",
       instanceId: provider.instanceId,
-      instance: turnedOnInstance(instance),
+      instance: on ? turnedOnInstance(instance) : { ...instance, enabled: false },
     });
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const cause = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: `Could not turn on ${agentName(provider)}`,
+          title: `Could not turn ${on ? "on" : "off"} ${agentName(provider)}`,
           ...(cause instanceof Error ? { description: cause.message } : {}),
         });
       }
       return;
     }
     void refreshProviders({ environmentId, input: { instanceId: provider.instanceId } });
-    if (isImportSource(provider.driver)) onImportSourceEnabled();
+    if (on && isImportSource(provider.driver)) onImportSourceEnabled();
   };
 
   // One action per agent, the same in the list and in the grid.
@@ -534,7 +558,8 @@ function AgentsSection({
           />
         }
       >
-        {actionLabel}
+        {/* KODO: welcome-button-icons */}
+        <KodoActionLabel label={actionLabel} />
       </Button>
     );
     if (state === "disabled") {
@@ -546,7 +571,22 @@ function AgentsSection({
           disabled={!canManageProviders || serverConfig === null}
           onClick={() => void turnOn(provider)}
         >
-          Turn on
+          {/* KODO: welcome-button-icons */}
+          <KodoActionLabel label="Turn on" />
+        </Button>
+      );
+    }
+    // KODO: agent-turn-off - a ready agent's spotlight offers the way back out
+    if (state === "ready") {
+      return (
+        <Button
+          size="xs"
+          variant="outline"
+          aria-label={`Turn off: ${name}`}
+          disabled={!canManageProviders || serverConfig === null}
+          onClick={() => void turnOn(provider, false)}
+        >
+          <KodoActionLabel label="Turn off" />
         </Button>
       );
     }
@@ -562,7 +602,8 @@ function AgentsSection({
           aria-expanded={open}
           onClick={() => setCodexSetupId(open ? null : provider.instanceId)}
         >
-          Set up
+          {/* KODO: welcome-button-icons */}
+          <KodoActionLabel label="Set up" />
         </Button>
       );
     }
@@ -605,14 +646,17 @@ function AgentsSection({
 
   return (
     <WelcomeSection title="Agents">
-      {found.map((provider) => (
-        <AgentRow
-          key={provider.instanceId}
-          provider={provider}
-          state={stateOf(provider)}
-          action={actionFor(provider)}
-        />
-      ))}
+      {/* KODO: agent-carousel - every agent's logo streams past; one opens up with its action */}
+      <KodoAgentCarousel
+        agents={[...found, ...available].map((provider) => ({
+          id: provider.instanceId,
+          driver: provider.driver,
+          name: agentName(provider),
+          state: stateOf(provider),
+          action: actionFor(provider),
+        }))}
+      />
+      {/* KODO: agent-carousel - found agents live in the carousel, so their rows are not listed */}
       {checking && found.length === 0 ? (
         <p className="text-sm leading-10 text-muted-foreground">Checking {label}…</p>
       ) : null}
@@ -632,23 +676,43 @@ function AgentsSection({
               found.length > 0 ? "text-muted-foreground" : "text-foreground",
             )}
           >
-            {found.length > 0 ? "Add more agents" : "Set up an agent"}
+            {/* KODO: more-agents - the fold holds agents the carousel does not have */}
+            {acpAllowed
+              ? KODO_MORE_AGENTS_LABEL
+              : found.length > 0
+                ? "Add more agents"
+                : "Set up an agent"}
           </span>
-          {showMore ? null : <AgentLogoStack providers={available} acp={acpAllowed} />}
+          {/* KODO: more-agents - registry logos, none of which are in the carousel */}
+          {showMore ? null : acpAllowed ? (
+            <KodoRegistryLogoStack agents={registryAgents.agents} />
+          ) : (
+            <AgentLogoStack providers={available} acp={acpAllowed} />
+          )}
           <ChevronDownIcon className="ml-auto size-4 text-muted-foreground group-data-panel-open:rotate-180" />
         </CollapsibleTrigger>
         <CollapsiblePanel>
-          <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-            {available.map((provider) => (
-              <AgentRow
-                key={provider.instanceId}
-                provider={provider}
-                state={stateOf(provider)}
-                compact
-                action={actionFor(provider)}
-              />
-            ))}
-          </div>
+          {/* KODO: more-agents - registry agents to add; the built-in ones are in the carousel */}
+          {acpAllowed ? (
+            <KodoRegistryAgents
+              agents={registryAgents.agents}
+              loading={registryAgents.loading}
+              disabled={!canManageProviders}
+              onAdd={() => setAddingProvider(true)}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+              {available.map((provider) => (
+                <AgentRow
+                  key={provider.instanceId}
+                  provider={provider}
+                  state={stateOf(provider)}
+                  compact
+                  action={actionFor(provider)}
+                />
+              ))}
+            </div>
+          )}
           {acpAllowed ? (
             <div className="flex min-h-9 items-center gap-3">
               <RowIcon>
@@ -663,7 +727,8 @@ function AgentsSection({
                 disabled={!canManageProviders}
                 onClick={() => setAddingProvider(true)}
               >
-                Browse
+                {/* KODO: welcome-button-icons */}
+                <KodoBrowseLabel />
               </Button>
             </div>
           ) : null}
@@ -816,16 +881,23 @@ function ProjectsSection({
               }
             />
           </RowIcon>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-foreground">
-              {canWrite && selected.length > 0
-                ? `Import ${selected.length} ${selected.length === 1 ? "project" : "projects"} and their threads`
-                : "Import projects and their threads"}
+          {/* KODO: projects-invite - names the suggested projects */}
+          {canWrite ? (
+            <KodoProjectsInvite
+              suggested={candidates.filter((candidate) => defaultKeys.includes(candidate.key))}
+              selectedCount={selected.length}
+              sourcesLabel={IMPORT_SOURCES_LABEL}
+            />
+          ) : (
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-foreground">
+                Import projects and their threads
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                From your {IMPORT_SOURCES_LABEL} history
+              </span>
             </span>
-            <span className="block text-xs text-muted-foreground">
-              From your {IMPORT_SOURCES_LABEL} history
-            </span>
-          </span>
+          )}
         </label>
         {canWrite ? (
           <Button

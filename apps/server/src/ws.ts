@@ -3164,6 +3164,11 @@ export const layerWsRpc = (
                   ),
                 );
               if (Option.isNone(project)) {
+                // KODO: scanned-project-favicons - a folder the session scan found is not a
+                // project yet, but the welcome page shows its icon next to the import offer.
+                if (yield* agentSessionScanner.isScannedProject(input.resource.cwd)) {
+                  return yield* issueAssetUrl({ resource: input.resource });
+                }
                 return yield* new AssetWorkspaceContextNotFoundError({
                   resource: input.resource,
                 });

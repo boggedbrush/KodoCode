@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { APP_BASE_NAME } from "../../branding";
 import { isElectron } from "../../env";
 import {
   setFollowSystemAccent,
@@ -39,7 +40,7 @@ export function KodoLinuxDesktopSettings() {
     <>
       <SettingsRow
         {...searchableSetting("system-title-bar")}
-        description="Use your desktop's own window frame and title bar. Off, Kodo Code draws the window buttons in its header bar on GNOME, and Chromium draws them elsewhere. Applies at next start."
+        description={`Use your desktop's own window frame and title bar. Off, ${APP_BASE_NAME} draws the window buttons in its header bar on GNOME, and Chromium draws them elsewhere. Applies at next start.`}
         control={
           <Switch
             checked={useSystemTitleBar === true}
