@@ -1291,6 +1291,7 @@ export default {
     { path: "apps/web/src/components/sidebar/SidebarBrandToggleButton.tsx" },
     { path: "apps/desktop/src/app/KodoProfileNames.ts", why: "Kodo profile directory names" },
     { path: "README.md", why: "Kodo's README", upstreamHasIt: true },
+    { path: "assets/readme/", why: "Illustrations and screenshot for Kodo's README" },
     {
       path: "apps/web/src/components/T3Wordmark.tsx",
       why: "Kodo emblem drawn under upstream's component name",
