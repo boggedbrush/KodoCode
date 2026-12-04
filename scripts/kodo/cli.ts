@@ -109,7 +109,7 @@ const syncCommand = Command.make(
     manifest: manifestFlag,
     ref: Flag.String("ref").pipe(
       Flag.withDescription(
-        "Upstream release tag to merge. Defaults to the newest stable vX.Y.Z tag.",
+        "Upstream release tag to import as a snapshot. Defaults to the newest stable vX.Y.Z tag.",
       ),
       Flag.optional,
     ),
@@ -162,7 +162,7 @@ const syncCommand = Command.make(
     ),
 ).pipe(
   Command.withDescription(
-    "Merge the newest stable upstream release onto a sync/upstream-<release> branch, re-apply the overlay, check, verify and log it. Never pushes.",
+    "Merge a snapshot of the newest stable upstream release onto a sync/upstream-<release> branch, re-apply the overlay, check, verify and log it. Never pushes.",
   ),
 );
 
