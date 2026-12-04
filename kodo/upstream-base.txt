@@ -2,6 +2,7 @@
 # `verified` appears only after check and every verification command passed; `kodo:check --release` requires it.
 tag: v0.1.9
 commit: 24e77473ecf41bc1f7142529c7911c1c1aae1d76
+snapshot: 7dfd96e62950b8213192dd230a181e5656304fb2
 synced: 2026-11-12
 verified: 2026-12-03
-verified-commit: 0cb6e3b034a545a3a5fdd8c6069ec28a00f8a8b3
+verified-commit: 3d303c4a03d272df7fd46b2c5fd71c2edc5146e9
