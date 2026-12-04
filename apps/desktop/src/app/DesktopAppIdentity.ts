@@ -7,6 +7,8 @@ import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 
+import { APP_FILE_NAME } from "@t3tools/shared/appBrand"; // KODO: ascii-runtime-name
+
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
@@ -93,7 +95,7 @@ export const make = Effect.gen(function* () {
     const commitHash = yield* resolveAboutCommitHash;
     // Electron strips spaces but keeps parentheses in its User-Agent token, breaking Turnstile in preview sessions.
     yield* electronApp.setName(
-      `${environment.branding.baseName} ${environment.branding.stageLabel}`,
+      `${APP_FILE_NAME} ${environment.branding.stageLabel}`, // KODO: ascii-runtime-name - in-app name has macrons
     );
     yield* electronApp.setAboutPanelOptions({
       applicationName: environment.displayName,

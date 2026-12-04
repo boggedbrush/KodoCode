@@ -1,4 +1,4 @@
-import { APP_BASE_NAME, APP_PACKAGE_NAME, APP_RELEASE_STAGE_LABEL } from "@t3tools/shared/appBrand";
+import { APP_FILE_NAME, APP_PACKAGE_NAME, APP_RELEASE_STAGE_LABEL } from "@t3tools/shared/appBrand";
 
 /**
  * Directories under the OS app-data folder that belong to this distribution.
@@ -7,8 +7,8 @@ import { APP_BASE_NAME, APP_PACKAGE_NAME, APP_RELEASE_STAGE_LABEL } from "@t3too
  */
 export const resolveProfileNames = (isDevelopment: boolean) =>
   isDevelopment
-    ? { current: `${APP_PACKAGE_NAME}-dev`, legacy: `${APP_BASE_NAME} (Dev)` }
-    : { current: APP_PACKAGE_NAME, legacy: `${APP_BASE_NAME} (${APP_RELEASE_STAGE_LABEL})` };
+    ? { current: `${APP_PACKAGE_NAME}-dev`, legacy: `${APP_FILE_NAME} (Dev)` }
+    : { current: APP_PACKAGE_NAME, legacy: `${APP_FILE_NAME} (${APP_RELEASE_STAGE_LABEL})` };
 
 /** Profiles written by earlier builds of this app, whose localStorage is imported once. */
 export const LEGACY_PROFILE_NAMES = [resolveProfileNames(false).legacy] as const;

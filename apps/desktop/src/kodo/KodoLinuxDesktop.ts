@@ -6,6 +6,7 @@ import * as NodePath from "node:path";
 import * as NodeUtil from "node:util";
 
 import type { KodoGnomeAccent, KodoWindowButton, KodoWindowChromeState } from "@t3tools/contracts";
+import { APP_BASE_NAME } from "@t3tools/shared/appBrand";
 import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -491,11 +492,11 @@ export class KodoLinuxDesktop {
       tracked.host
         .showMessageBox(window.isVisible() ? window : undefined, {
           type: "error",
-          title: "Kodo Code",
+          title: APP_BASE_NAME,
           message:
             kind === "unresponsive"
-              ? "Kodo Code is not responding"
-              : "Kodo Code could not show its window",
+              ? `${APP_BASE_NAME} is not responding`
+              : `${APP_BASE_NAME} could not show its window`,
           detail:
             "The window's buttons are drawn by the page, which is not available. You can reload it or close the window.",
           buttons: [...buttons],

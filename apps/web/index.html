@@ -781,7 +781,7 @@
         white-space: nowrap;
       }
     </style>
-    <title>Kodo Code (Alpha)</title>
+    <title>Kōdō Code (Alpha)</title>
     <!-- KODO: brand-title-and-splash - title, splash aria-label/alt, and manifest names changed from "T3 Code" -->
   </head>
   <body>
@@ -789,18 +789,18 @@
       <div id="boot-shell">
         <!-- KODO: startup-screen-markup - startup screen markup (glow, emblem, name, stage chip) -->
         <div id="boot-shell-glow"></div>
-        <div id="boot-shell-card" aria-label="Kodo Code splash screen">
+        <div id="boot-shell-card" aria-label="Kōdō Code splash screen">
           <div id="boot-shell-emblem">
-            <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="Kodo Code" />
+            <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="Kōdō Code" />
           </div>
           <div id="boot-shell-name">
-            <span>Kodo Code</span>
+            <span>Kōdō Code</span>
             <span id="boot-shell-stage"></span>
           </div>
         </div>
       </div>
       <script>
-        // The stage chip reads the stage from the title, e.g. "Kodo Code (Alpha)".
+        // The stage chip reads the stage from the title, e.g. "Kōdō Code (Alpha)".
         (() => {
           const stage = document.title.match(/\(([^)]+)\)\s*$/)?.[1];
           const chip = document.getElementById("boot-shell-stage");

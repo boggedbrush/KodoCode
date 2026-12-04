@@ -14,15 +14,20 @@ export const codemodInScope = (config: BrandCodemodConfig, path: string): boolea
 export const codemodKeepsFile = (config: BrandCodemodConfig, path: string): boolean =>
   config.keep.some((keep) => keep.text === undefined && matchesGlob(path, keep.file));
 
-export const codemodOptionsFor = (config: BrandCodemodConfig, path: string): CodemodOptions => ({
-  brand: config.brand,
-  expression: config.expression,
-  importName: config.importName,
-  importFrom: config.importFrom,
-  keepTexts: config.keep.flatMap((keep) =>
-    keep.text !== undefined && matchesGlob(path, keep.file) ? [keep.text] : [],
-  ),
-});
+export const codemodOptionsFor = (config: BrandCodemodConfig, path: string): CodemodOptions => {
+  const override = config.overrides?.find((candidate) =>
+    candidate.files.some((pattern) => matchesGlob(path, pattern)),
+  );
+  return {
+    brand: config.brand,
+    expression: override?.expression ?? config.expression,
+    importName: override?.importName ?? config.importName,
+    importFrom: config.importFrom,
+    keepTexts: config.keep.flatMap((keep) =>
+      keep.text !== undefined && matchesGlob(path, keep.file) ? [keep.text] : [],
+    ),
+  };
+};
 
 const decoder = new TextDecoder();
 
@@ -48,7 +53,8 @@ export const evaluateBrandCodemod = (
     if (bytes === undefined) continue;
     const source = decoder.decode(bytes);
     if (!source.includes(config.brand)) continue;
-    const result = transformBrandLiterals(source, path, codemodOptionsFor(config, path));
+    const options = codemodOptionsFor(config, path);
+    const result = transformBrandLiterals(source, path, options);
     const unsafe = result.reports.map(
       (report) =>
         `brandCodemod ${path}:${report.line}: ${report.reason}: ${report.text}. Rewrite it by hand or add a brandCodemod.keep entry with a reason.`,
@@ -62,7 +68,7 @@ export const evaluateBrandCodemod = (
       status,
       details: [
         ...(result.rewritten > 0
-          ? [`${result.rewritten} literal(s) rewritten to \${${config.expression}}`]
+          ? [`${result.rewritten} literal(s) rewritten to \${${options.expression}}`]
           : []),
         ...unsafe,
       ],

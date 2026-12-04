@@ -218,6 +218,8 @@ export class AgentSessionScanner extends Context.Service<
   AgentSessionScanner,
   {
     readonly scan: Effect.Effect<AgentSessionScanResult, AgentSessionScanError>;
+    // KODO: scanned-project-favicons - whether the last scan reported this folder as a project
+    readonly isScannedProject: (workspaceRoot: string) => Effect.Effect<boolean>;
     readonly recentThreads: (
       workspaceRoot: string,
       completedSources?: ReadonlyArray<AgentSessionImportSource>,
@@ -1589,6 +1591,11 @@ export const make = Effect.gen(function* () {
   });
 
   let cachedCandidates: ReadonlyArray<RawCandidate> | null = null;
+  // KODO: scanned-project-favicons - folders the last scan reported, so the welcome page can show
+  // their icons before they are imported
+  let scannedProjectPaths: ReadonlySet<string> = new Set();
+  const scannedProjectKey = (workspaceRoot: string) =>
+    normalizeProjectPathForComparison(path.resolve(expandHomePath(workspaceRoot, homeDir)));
 
   const scan: AgentSessionScanner["Service"]["scan"] = Effect.gen(function* () {
     const { candidates: raw, truncated } = yield* collectCandidates();
@@ -1714,6 +1721,7 @@ export const make = Effect.gen(function* () {
       return right.lastActiveAt.localeCompare(left.lastActiveAt);
     });
 
+    scannedProjectPaths = new Set(candidates.map((candidate) => scannedProjectKey(candidate.path))); // KODO: scanned-project-favicons
     return {
       candidates,
       scannedAt: DateTime.formatIso(yield* DateTime.now),
@@ -1942,7 +1950,16 @@ export const make = Effect.gen(function* () {
     completedSources = [],
   ) => Stream.unwrap(prepareRecentThreads(workspaceRoot, completedSources));
 
-  return AgentSessionScanner.of({ scan, recentThreads });
+  return AgentSessionScanner.of({
+    scan,
+    // KODO: scanned-project-favicons
+    isScannedProject: Effect.fn("AgentSessionScanner.isScannedProject")(function* (
+      workspaceRoot: string,
+    ) {
+      return scannedProjectPaths.has(scannedProjectKey(workspaceRoot));
+    }),
+    recentThreads,
+  });
 });
 
 export const layer = Layer.effect(AgentSessionScanner, make).pipe(

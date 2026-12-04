@@ -3,7 +3,13 @@
  * scripts read it from here so a rebrand is one file. Internal identifiers
  * (`@t3tools/*`, `T3CODE_*`, URL schemes, `t3.json`) stay as upstream names them.
  */
-export const APP_BASE_NAME = "Kodo Code";
+export const APP_BASE_NAME = "Kōdō Code";
+
+/**
+ * The name in ASCII, where the macrons break things: the executable, AppImage and app
+ * bundle, the User-Agent, OS integration entries, and names existing profiles were stored under.
+ */
+export const APP_FILE_NAME = "Kodo Code";
 
 /** Stage label of a stable (non-nightly, non-dev) build. */
 export const APP_RELEASE_STAGE_LABEL = "Alpha";

@@ -478,9 +478,18 @@ export default {
         "delegation-command",
         "delegation-usage-rpc",
         "orchestrator-rpc",
+        "scanned-project-favicons",
       ],
     },
     { file: "apps/server/src/ws.test.ts", hooks: ["loop-ledger-rpc"] },
+    {
+      file: "apps/server/src/project/AgentSessionScanner.ts",
+      hooks: ["scanned-project-favicons"],
+    },
+    {
+      file: "apps/server/src/project/AgentSessionScanner.test.ts",
+      hooks: ["scanned-project-favicons"],
+    },
     {
       file: "packages/client-runtime/src/state/models.ts",
       hooks: ["mode-models-state", "delegation-state", "start-request-state", "quiet-watch"],
@@ -498,7 +507,19 @@ export default {
         "compact-thread-list",
       ],
     },
-    { file: "apps/web/src/components/onboarding/WelcomePage.tsx", hooks: ["telemetry-copy"] },
+    {
+      file: "apps/web/src/components/onboarding/WelcomePage.tsx",
+      hooks: [
+        "telemetry-copy",
+        "welcome-hero",
+        "projects-invite",
+        "welcome-section-note",
+        "agent-carousel",
+        "more-agents",
+        "welcome-button-icons",
+        "agent-turn-off",
+      ],
+    },
     {
       file: "apps/web/src/components/settings/SettingsPanels.tsx",
       hooks: [
@@ -512,7 +533,11 @@ export default {
     },
     { file: "apps/desktop/resources/installer.nsh", hooks: ["brand-product-names"] },
     { file: "apps/desktop/scripts/electron-launcher.mjs", hooks: ["brand-launcher-identity"] },
-    { file: "apps/desktop/src/app/DesktopAppIdentity.test.ts", hooks: ["brand-profile-names"] },
+    { file: "apps/desktop/src/app/DesktopAppIdentity.ts", hooks: ["ascii-runtime-name"] },
+    {
+      file: "apps/desktop/src/app/DesktopAppIdentity.test.ts",
+      hooks: ["brand-profile-names", "ascii-runtime-name"],
+    },
     { file: "apps/desktop/src/app/DesktopCliShim.ts", hooks: ["keep-upstream-marker"] },
     { file: "apps/desktop/src/app/DesktopEarlyElectronStartup.ts", hooks: ["brand-desktop-entry"] },
     {
@@ -1408,9 +1433,9 @@ export default {
   ],
 
   // Brand codemod: literals in these files containing the upstream name become
-  // `${APP_BASE_NAME}` (import added), skipping comments, keys and types and reporting
-  // comparisons and tagged templates. A conflicted file that differs from upstream only
-  // by this rewrite takes upstream's version. `keep`: one literal (`text`) or a whole file.
+  // `${APP_BASE_NAME}` (import added; `overrides` picks another name per file), skipping
+  // comments, keys and types and reporting comparisons and tagged templates. A conflicted
+  // file that differs from upstream only by this rewrite takes upstream's version. `keep`: one literal (`text`) or a whole file.
   brandCodemod: {
     brand: "T3 Code",
     expression: "APP_BASE_NAME",
@@ -1418,6 +1443,14 @@ export default {
     importFrom: "@t3tools/shared/appBrand",
     files: ["apps/desktop/src/**/*.ts", "scripts/build-desktop-artifact.ts"],
     exclude: ["**/*.test.ts"],
+    overrides: [
+      {
+        files: ["scripts/build-desktop-artifact.ts"],
+        expression: "APP_FILE_NAME",
+        importName: "APP_FILE_NAME",
+        why: "Names the executable, AppImage and app bundle, which keep the name in ASCII",
+      },
+    ],
     keep: [
       {
         file: "apps/desktop/src/app/DesktopCliShim.ts",
@@ -1445,6 +1478,7 @@ export default {
   verify: {
     testFiles: [
       "apps/server/src/kodo/delegation/leadUsage.test.ts",
+      "apps/server/src/project/AgentSessionScanner.test.ts",
       "apps/server/src/kodo/delegation/usageLine.test.ts",
       "apps/server/src/kodo/delegation/leadSpendCache.test.ts",
       "apps/web/src/kodo/quietMinutes.logic.test.ts",
