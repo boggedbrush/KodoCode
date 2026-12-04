@@ -96,7 +96,7 @@ jobs:
         include:
           - { platform: linux, arch: x64, runner: ubuntu-24.04, target: AppImage }
           - { platform: mac, arch: arm64, runner: macos-15, target: dmg }
-          - { platform: mac, arch: x64, runner: macos-15, target: dmg }
+          - { platform: mac, arch: x64, runner: macos-15-intel, target: dmg }
           - { platform: win, arch: x64, runner: ubuntu-24.04, target: nsis }
     steps:
       - name: Checkout verified source
@@ -113,15 +113,6 @@ jobs:
         with:
           install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'mac' && matrix.arch == 'x64' && 'x86_64-apple-darwin' || '' }}
-      - name: Prepare macOS Intel compatibility
-        if: matrix.platform == 'mac' && matrix.arch == 'x64'
-        shell: bash
-        run: |
-          if [[ "$(uname -m)" == arm64 ]] && ! /usr/bin/arch -x86_64 /usr/bin/true; then
-            sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
-          fi
       - name: Download native Windows resource monitor
         if: matrix.platform == 'win'
         uses: actions/download-artifact@v8
