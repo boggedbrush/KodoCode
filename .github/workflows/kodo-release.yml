@@ -73,11 +73,12 @@ jobs:
           git init .
           git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
           git fetch --no-tags --depth=1 origin "$SOURCE"
-          git sparse-checkout set --no-cone '/native/'
+          git sparse-checkout set --cone native/resource-monitor
           git checkout --detach FETCH_HEAD
       - uses: dtolnay/rust-toolchain@stable
       - name: Build the native Windows resource monitor
-        run: cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target x86_64-pc-windows-msvc
+        working-directory: native/resource-monitor
+        run: cargo build --locked --release --target x86_64-pc-windows-msvc
       - uses: actions/upload-artifact@v7
         with:
           name: kodo-windows-resource-monitor
