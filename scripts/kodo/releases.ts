@@ -92,7 +92,7 @@ export const compareTagWithRemote = (input: {
 };
 
 export const RELEASE_POLICY_SUMMARY =
-  "Sync to stable release tags only and never merge upstream/main.";
+  "Sync snapshots of stable release tags only. Never merge the upstream history.";
 
 export const RELEASE_POLICY_MESSAGE =
   "Kodo follows upstream's stable releases (plain vX.Y.Z tags), never main, previews, nightlies or raw commits. Pass --allow-unreleased to override for this run.";
@@ -105,6 +105,8 @@ export interface UpstreamBase {
   // A stable tag, or undefined when the base is an unreleased upstream commit.
   readonly tag: string | undefined;
   readonly commit: string;
+  // The Kodo-owned snapshot of this source tree. Older bases merged the source commit directly.
+  readonly snapshot?: string;
   readonly synced: string;
   // Set only by a run in which `check` and every verification command passed; see `kodo:verify`.
   readonly verified?: { readonly date: string; readonly commit: string };
@@ -116,6 +118,7 @@ export const renderUpstreamBase = (base: UpstreamBase): string =>
     "# `verified` appears only after check and every verification command passed; `kodo:check --release` requires it.",
     `tag: ${base.tag ?? "none (unreleased upstream commit)"}`,
     `commit: ${base.commit}`,
+    ...(base.snapshot === undefined ? [] : [`snapshot: ${base.snapshot}`]),
     `synced: ${base.synced}`,
     ...(base.verified
       ? [`verified: ${base.verified.date}`, `verified-commit: ${base.verified.commit}`]
@@ -128,6 +131,7 @@ export const parseUpstreamBase = (text: string): UpstreamBase | undefined => {
     new RegExp(`^${name}:\\s*(.+)$`, "m").exec(text)?.[1]?.trim();
   const tag = field("tag");
   const commit = field("commit");
+  const snapshot = field("snapshot");
   const synced = field("synced");
   if (tag === undefined || commit === undefined || synced === undefined) return undefined;
   const verifiedDate = field("verified");
@@ -135,6 +139,7 @@ export const parseUpstreamBase = (text: string): UpstreamBase | undefined => {
   return {
     tag: isStableTag(tag) ? tag : undefined,
     commit,
+    ...(snapshot === undefined ? {} : { snapshot }),
     synced,
     ...(verifiedDate !== undefined && verifiedCommit !== undefined
       ? { verified: { date: verifiedDate, commit: verifiedCommit } }

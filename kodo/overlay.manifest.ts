@@ -394,6 +394,7 @@ export default {
   // are stable kebab-case hook names; the text after the name is free.
   // `kodo:check` warns about files with a marker that is not listed here.
   hooks: [
+    { file: ".github/workflows/ci.yml", hooks: ["contributor-history"] },
     {
       file: "apps/server/src/orchestration-v2/ProjectionStore.test.ts",
       hooks: ["start-request-state"],

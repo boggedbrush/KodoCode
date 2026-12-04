@@ -228,14 +228,12 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) before reporting a bug or opening a PR
 
 ## Syncing with upstream
 
-Kodo Code tracks T3 Code's stable releases (`vX.Y.Z` tags, never `main`) and merges each one after it ships. See [docs/kodo-upstream-sync.md](./docs/kodo-upstream-sync.md) for the policy and tooling. Each sync is recorded in [docs/upstream-sync-log.md](./docs/upstream-sync-log.md).
+Kodo Code imports source snapshots of T3 Code's stable releases (`vX.Y.Z` tags). Future syncs do not bring T3 Code's commit history into Kodo. See [docs/kodo-upstream-sync.md](./docs/kodo-upstream-sync.md) for the policy and [docs/upstream-sync-log.md](./docs/upstream-sync-log.md) for the source of each sync.
 
 ## Kodo Code contributors
 
 - [boggedbrush](https://github.com/boggedbrush) — Kodo Code maintainer.
 - [Mohamad Salah](https://github.com/Mo999salah) — right-to-left chat and Arabic typography ([PR #6](https://github.com/boggedbrush/KodoCode/pull/6)).
-
-GitHub's Contributors sidebar also counts commits inherited from T3 Code. Kodo Code keeps that history for upstream syncs.
 
 ## Acknowledgments
 
