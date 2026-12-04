@@ -63,7 +63,7 @@ Kodo Code tracks T3 Code's stable releases (`vX.Y.Z` tags, never `main`) and mer
 
 ## Kodo Code contributors
 
-- [boggedbrush](https://github.com/boggedbrush) and CJ Lees — Kodo Code development and releases.
+- [boggedbrush](https://github.com/boggedbrush) — Kodo Code maintainer.
 - [Mohamad Salah](https://github.com/Mo999salah) — right-to-left chat and Arabic typography ([PR #6](https://github.com/boggedbrush/KodoCode/pull/6)).
 
 GitHub's Contributors sidebar also counts commits inherited from T3 Code. Kodo Code keeps that history for upstream syncs.
