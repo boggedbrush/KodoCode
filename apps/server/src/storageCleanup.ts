@@ -619,6 +619,7 @@ const make = Effect.gen(function* () {
       if (result === null) return null;
       if (result.exitCode === 0 || result.exitCode === allowedExitCode) return result;
       const diagnostic = result.stderr.toLowerCase();
+      // KODO: invalid-git-worktree - treat broken worktree gitfiles as non-repos
       if (
         diagnostic.includes("not a git repository") ||
         diagnostic.includes("gitfile does not point to a valid repository")

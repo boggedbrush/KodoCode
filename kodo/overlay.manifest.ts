@@ -1111,6 +1111,7 @@ export default {
       file: "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts",
       hooks: ["swarm-guard"],
     },
+    { file: "apps/server/src/storageCleanup.ts", hooks: ["invalid-git-worktree"] },
   ],
 
   kodoOwned: [

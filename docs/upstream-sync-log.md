@@ -8,7 +8,7 @@
 - Strategy change: cherry-picking upstream commits is replaced by adopting upstream wholesale. A merge commit takes the release tree and records upstream as a merge parent, so future syncs are `pnpm kodo:sync` to the next stable tag.
 - Kodo layer: branding and visual design (GNOME-styled default theme), the ask, plan, code, and review interaction modes with read-only enforcement, and the prompt Enhance button, re-applied on top of the release tree. The legacy tree is at `/home/user/kodo-legacy` for reference.
 - Toolchain: moved from bun/turbo to pnpm 12.14.0, Node 26.12.1, and `vp` (Vite+) 1.4.0; the release pins the same versions.
-- Kodo-only features not yet re-ported:
+- Kodo-only features not yet re-ported at rebase time:
   - swarm mode
   - provider usage/quota polling
   - `/init`
@@ -16,6 +16,25 @@
   - per-mode model/effort settings
   - review setup dialog and report card
   - Kodo desktop release/patch workflows
+
+### Follow-up work landed in `v0.0.2`
+
+After the initial `v0.1.9` rebase, most of the items above shipped on `main` (or were already covered by upstream `v0.1.9`):
+
+- **Re-ported and shipped:**
+  - **Per-mode model and effort settings:** default model and trait/effort slots for Ask, Plan, Code, Review, Lead / Orchestrator, and Judge.
+  - **Review findings card:** structured findings card (`KodoFindingsCard`) with severity badges and "Fix in Code", plus a one-click Review action on changed-files cards.
+  - **Server-side Loop:** `/loop` runs Plan → Code → Review → Judge on the server with budgets, plan approval, summaries, and lifetime savings on the Usage page.
+  - **Sub-agents and pinned Orchestrator:** read-only sub-agent leads delegating to workers, a pinned cross-project Orchestrator with approval-gated `delegate_task`, Needs-you inbox, quiet-worker flag, and lead usage awareness (`t3_usage_status`).
+  - **Usage and limits:** at-a-glance sidebar limit meter and `/usage` slash command on top of upstream `v0.1.9`'s **Usage → Limits** view and `/usage-limits`.
+  - **GNOME and Adwaita desktop integration:** native GNOME header bar window buttons, system accent colour, Adwaita-styled dialogs, toasts, and settings lists, and the `Ctrl+/` (`Cmd+/`) shortcuts window.
+  - **Kodo desktop release workflow:** `.github/workflows/kodo-release.yml` for macOS (Apple Silicon and Intel), Windows (x64), and Linux (x64 AppImage and `.deb`).
+- **Covered by upstream `v0.1.9`:**
+  - **In-app project folder browser:** available via **Local folder** in the command palette on web/desktop and `FolderBrowser` on mobile.
+- **Still unported from legacy Kodo:**
+  - `/init` slash command.
+  - Pre-review setup dialog (only the Review findings card and quick Review trigger are ported).
+  - Standalone background quota polling (outside **Usage → Limits** refresh and turn-end readings) and legacy patch-only release workflows.
 
 ### Re-base onto v0.1.9: dropped or changed
 

@@ -98,6 +98,41 @@ Use **Enhance** in the composer to refine a draft for the active mode. The rewri
 ## Platform features
 
 <details>
+<summary><img src="./assets/readme/settings.svg" width="16" alt="" /> <b>Per-mode default models</b></summary>
+
+Assign a default model and reasoning effort to Ask, Plan, Code, Review, Lead / Orchestrator, and Judge in **Settings → Threads**. Threads fall back to their own model for any slot left unset.
+
+</details>
+
+<details>
+<summary><img src="./assets/readme/plan.svg" width="16" alt="" /> <b>Server-side Loop</b></summary>
+
+Run `/loop` to step through Plan, Code, Review, and Judge on the server with a configurable budget, optional plan approval, a structured summary, and lifetime savings tracked on the Usage page.
+
+</details>
+
+<details>
+<summary><img src="./assets/readme/mind.svg" width="16" alt="" /> <b>Sub-agents &amp; Orchestrator</b></summary>
+
+Turn on Sub-agents to let a read-only lead delegate tasks to workers on smaller models, or coordinate across every project from the pinned [Orchestrator](./docs/user/orchestrator.md) with approval-gated task starts and a Needs-you inbox.
+
+</details>
+
+<details>
+<summary><img src="./assets/readme/observability.svg" width="16" alt="" /> <b>Usage &amp; limits</b></summary>
+
+Track token usage, estimated cost, loop savings, and pooled subscription limits across providers with the sidebar limit meter, `/usage`, and the [Usage](./docs/user/usage.md) view.
+
+</details>
+
+<details>
+<summary><img src="./assets/readme/key.svg" width="16" alt="" /> <b>GNOME &amp; Adwaita desktop integration</b></summary>
+
+Enjoy Adwaita-styled dialogs, toasts, and settings lists across platforms, a `Ctrl+/` (`Cmd+/`) shortcuts window, and native GNOME header bar window buttons and system accent colour on Linux. See the [GNOME and shortcuts guide](./docs/user/gnome.md).
+
+</details>
+
+<details>
 <summary><img src="./assets/readme/dual.svg" width="16" alt="" /> <b>Provider choice</b></summary>
 
 Use the same workflow with the providers you've set up, including [Codex](./docs/user/providers-codex.md) and [Claude](./docs/user/providers-claude.md).
@@ -145,7 +180,7 @@ Send server diagnostics to your own OpenTelemetry receiver. See [telemetry setti
 
 Get the [latest Kodo Code release](https://github.com/boggedbrush/KodoCode/releases/latest) for macOS (Apple Silicon or Intel), Windows (x64), or Linux (x64 AppImage or `.deb`).
 
-Kodo Code is under active development on top of T3 Code's stable `v0.1.9` release. Some features from earlier Kodo builds have not been re-ported yet. See the [upstream sync log](./docs/upstream-sync-log.md) for what carried forward.
+Kodo Code builds on T3 Code's stable `v0.1.9` release and ships the four-mode workflow, per-mode default models, server-side Loop, Sub-agents, pinned Orchestrator, usage tracking, and GNOME/Adwaita desktop integration. See the [upstream sync log](./docs/upstream-sync-log.md) for release history and the few legacy items still unported.
 
 ## Development
 

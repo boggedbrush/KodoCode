@@ -113,6 +113,7 @@ jobs:
         with:
           install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
       - uses: dtolnay/rust-toolchain@stable
+        if: matrix.platform != 'win'
       - name: Download native Windows resource monitor
         if: matrix.platform == 'win'
         uses: actions/download-artifact@v8
@@ -296,7 +297,9 @@ jobs:
           merge-multiple: true
           path: release-assets
       - name: Merge macOS updater metadata
-        run: node scripts/merge-update-manifests.ts --platform mac release-assets/latest-mac.yml release-assets/latest-mac-x64.yml
+        run: |
+          node scripts/merge-update-manifests.ts --platform mac release-assets/latest-mac.yml release-assets/latest-mac-x64.yml
+          rm -f release-assets/latest-mac-x64.yml
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
