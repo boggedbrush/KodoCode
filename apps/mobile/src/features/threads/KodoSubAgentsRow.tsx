@@ -48,7 +48,7 @@ export function KodoSubAgentsRow(props: {
         creationSource: "mobile",
       },
     });
-    if (result._tag === "Failure") Dialog.alert("Could not change sub-agents");
+    if (result._tag === "Failure") Dialog.alert("Could not change Sub-agents");
   };
   return (
     <View className="mx-4 overflow-hidden rounded-2xl bg-grouped-card">
@@ -63,7 +63,7 @@ export function KodoSubAgentsRow(props: {
       </View>
       <Text className="px-4 pb-3 text-xs text-foreground-muted">
         {toggle.reason ??
-          "This thread plans and delegates to Code and Review workers on the models set for those modes."}
+          "This thread designs and delegates to Code and Review workers on the models set for those modes."}
       </Text>
     </View>
   );

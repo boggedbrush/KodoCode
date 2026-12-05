@@ -33,12 +33,12 @@ export function KodoOrchestratorRow() {
       isActive={orchestrator.active}
       disabled={orchestrator.opening}
       size="lg"
-      aria-label={`Orchestrator, ${label}${orchestrator.statusLine === label ? "" : `, ${orchestrator.statusLine}`}`}
+      aria-label={`Shō (将), ${label}${orchestrator.statusLine === label ? "" : `, ${orchestrator.statusLine}`}`}
       onClick={orchestrator.open}
     >
       <KodoOrchestratorDot state={orchestrator.state} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">Orchestrator</span>
+        <span className="truncate font-medium">Shō (将)</span>
         <span
           data-kodo-orchestrator-status
           className="truncate text-xs font-normal text-sidebar-muted-foreground"
@@ -96,7 +96,7 @@ export function KodoOrchestratorCollapsedDot() {
           <button
             type="button"
             data-kodo-orchestrator-collapsed
-            aria-label={`Open the Orchestrator, ${label}`}
+            aria-label={`Open Shō (将), ${label}`}
             disabled={orchestrator.opening}
             onClick={orchestrator.open}
             className="pointer-events-auto absolute bottom-0.5 left-[calc(var(--workspace-titlebar-control-size)-0.375rem)] flex size-4 items-center justify-center rounded-full bg-background outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]"
@@ -105,7 +105,7 @@ export function KodoOrchestratorCollapsedDot() {
       >
         <KodoOrchestratorDot state={orchestrator.state} />
       </TooltipTrigger>
-      <TooltipPopup side="bottom">Orchestrator, {label}</TooltipPopup>
+      <TooltipPopup side="bottom">Shō (将), your cross-project orchestrator ({label})</TooltipPopup>
     </Tooltip>
   );
 }

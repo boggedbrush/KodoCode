@@ -578,6 +578,10 @@
     "./kodoOrchestrator": {
       "types": "./src/kodoOrchestrator.ts",
       "import": "./src/kodoOrchestrator.ts"
+    },
+    "./kodoSwarmBoard": {
+      "types": "./src/kodoSwarmBoard.ts",
+      "import": "./src/kodoSwarmBoard.ts"
     }
   },
   "scripts": {

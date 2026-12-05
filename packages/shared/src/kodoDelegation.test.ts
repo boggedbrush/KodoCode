@@ -114,7 +114,7 @@ describe("the Orchestrator's switch and model slot", () => {
     ).toMatchObject({
       checked: false,
       disabled: true,
-      reason: "The Orchestrator is always read-only.",
+      reason: "Shō (将) is always read-only.",
     });
   });
 });

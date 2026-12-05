@@ -43,15 +43,15 @@ export function KodoSubAgentsSettings(props: { readonly isProjectScope: boolean 
         title="Delegate to sub-agents"
         description={
           (props.isProjectScope
-            ? "New threads in this project start with sub-agents on."
-            : "New threads start with sub-agents on. Projects can override it.") +
-          " A lead thread plans, delegates and verifies; its Code and Review workers run on the models set for those modes. A loop costs less for multi-round work, because it has no lead turns."
+            ? "New threads in this project start with Sub-agents on."
+            : "New threads start with Sub-agents on. Projects can override it.") +
+          " A lead thread designs, delegates and verifies; its Code and Review workers run on the models set for those modes. A loop costs less for multi-round work, because it has no lead turns."
         }
         resetAction={
           settings.kodoSubAgentsDefault ? (
             <SettingResetButton
-              label="sub-agents default"
-              tooltip="Reset sub-agents to off"
+              label="Sub-agents default"
+              tooltip="Reset Sub-agents to off"
               onClick={() => updateSettings({ kodoSubAgentsDefault: false })}
             />
           ) : null

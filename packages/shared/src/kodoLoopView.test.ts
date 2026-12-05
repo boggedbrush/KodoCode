@@ -72,7 +72,7 @@ describe("the mobile banner", () => {
   it("offers Approve plan only when held for approval, and only to someone who may operate", () => {
     const held = status({ status: "held", hold: "plan_approval", stage: "code" });
     expect(kodoLoopBanner(held, { canOperate: true })).toMatchObject({
-      title: "Loop · Round 2 of 3 · Code · Plan ready",
+      title: "Loop · Round 2 of 3 · Code · Design ready",
       approve: true,
       stop: true,
       tone: "held",
@@ -108,7 +108,7 @@ describe("stage lines", () => {
       record({ round: 1, stage: "plan", conclusion: "Guard inverted limits" }),
       "Guard inverted limits",
     ],
-    [record({ round: 1, stage: "plan", status: "failed" }), "No plan was produced."],
+    [record({ round: 1, stage: "plan", status: "failed" }), "No design was produced."],
     [record({ round: 1, stage: "code" }), "Coding finished."],
     [
       record({
@@ -301,7 +301,7 @@ describe("the loop summary", () => {
       }),
     );
     expect(summary.budgetNotes).toEqual([
-      "The cost cap counted only stages with a price. It could not count round 1 plan.",
+      "The cost cap counted only stages with a price. It could not count round 1 design.",
       "The token cap could not count round 1 code: the provider reported no usage.",
       "No recent usage-limit reading was available for Claude, so the limit setting could not stop this loop before 2 stages.",
     ]);

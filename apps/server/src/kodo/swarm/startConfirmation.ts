@@ -54,7 +54,7 @@ export function kodoStartRequestText(summary: KodoStartSummary): {
       `Mode: ${capitalize(summary.mode)}, on the ${capitalize(summary.mode)} model from Settings (the project's default model if that is not available)`,
       `Request: ${summary.request.trim()}`,
     ].join("\n"),
-    reason: "The Orchestrator wants to start this worker. Nothing starts until you approve.",
+    reason: "Shō (将) wants to start this worker. Nothing starts until you approve.",
   };
 }
 

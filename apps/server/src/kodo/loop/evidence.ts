@@ -56,7 +56,7 @@ const requestSection = (request: string) => `## Request\n\n${request.trim()}`;
 
 const planSection = (plan: string) => {
   const capped = capText(plan, LOOP_EVIDENCE_LIMITS.plan);
-  return `## Plan\n\n${capped.text}`;
+  return `## Design & Plan\n\n${capped.text}`;
 };
 
 function diffSection(diff: LoopDiffEvidence): string {
@@ -99,10 +99,7 @@ export interface LoopPlanPromptInput {
 }
 
 export function buildLoopPlanPrompt(input: LoopPlanPromptInput): string {
-  const sections = [
-    header("planning", input.round, input.maxRounds),
-    requestSection(input.request),
-  ];
+  const sections = [header("design", input.round, input.maxRounds), requestSection(input.request)];
   if (input.previous !== undefined) {
     const { verdict, history } = input.previous;
     sections.push(
@@ -120,10 +117,10 @@ export function buildLoopPlanPrompt(input: LoopPlanPromptInput): string {
   sections.push(
     [
       "## Your task",
-      "Investigate the code and write an implementation plan: the goal, the files and symbols involved, the ordered steps, and the risks. A coding stage will carry out exactly what you write and a reviewer will check the result against it, so be specific. Do not implement anything.",
+      "Inspect the project and produce a concise design scaled to the task: what to build, how it should behave, verified constraints vs. assumptions, key design decisions, concrete acceptance criteria, and an implementation plan (files, symbols, ordered steps, risks). A coding stage will carry out the design and a reviewer will verify the result against its decisions and acceptance criteria, so be specific. Do not implement anything.",
       input.previous === undefined
-        ? "Plan the whole request."
-        : "Plan only what is still undone; do not redo finished work.",
+        ? "Design the whole request."
+        : "Design only what is still undone; do not redo finished work.",
       READ_ONLY_RULE,
     ].join("\n\n"),
   );
@@ -155,7 +152,7 @@ export function buildLoopCodePrompt(input: LoopCodePromptInput): string {
   sections.push(
     [
       "## Your task",
-      "Implement the plan now; you may modify files. Keep to what the plan and the request ask for.",
+      "Implement the approved design and plan now; you may modify files. Honor its decisions, satisfy all acceptance criteria, and keep to what the request asks for.",
       "When you are done, end with a short report: what you changed, which checks you ran and what they showed, and anything you could not finish. Do not say a check passed unless you ran it.",
     ].join("\n\n"),
   );
@@ -182,7 +179,7 @@ export function buildLoopReviewPrompt(input: LoopReviewPromptInput): string {
     `## The coder's report\n\n${report.text.length === 0 ? "(The coding stage wrote no report.)" : report.text}`,
     [
       "## Your task",
-      "Review the changes against the request and the plan. Report what is wrong, not what is fine. End with the `kodo-review` block described in your instructions.",
+      "Review the changes against the request, the design decisions, and every acceptance criterion. Report what is wrong or missing, not what is fine. End with the `kodo-review` block described in your instructions.",
       READ_ONLY_RULE,
     ].join("\n\n"),
   ].join("\n\n");
@@ -235,7 +232,7 @@ export function buildLoopJudgePrompt(input: LoopJudgePromptInput): string {
     [
       "## Your task",
       "Decide, from this evidence alone:",
-      "1. Is the request complete?",
+      "1. Is the request complete and are all design decisions and acceptance criteria satisfied?",
       "2. If not, what is outstanding?",
       "3. If not, what approach should the next round take?",
       "Do not run any commands. You may read files in the workspace to check a claim.",

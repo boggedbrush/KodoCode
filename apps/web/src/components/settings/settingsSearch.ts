@@ -301,16 +301,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: "Models by mode",
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["ask plan code review default model per mode reasoning effort provider"],
+    searchTerms: ["ask design plan code review default model per mode reasoning effort provider"],
     environmentOnly: true,
   },
   // KODO: mode-models-search
   {
     id: "mode-model-roles",
-    title: "Orchestrator and Judge models",
+    title: "Shō (将) and Judge models",
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["orchestrator judge role review model assess complete swarm"],
+    searchTerms: ["sho shō 将 orchestrator lead judge role review model assess complete swarm"],
     environmentOnly: true,
   },
   // KODO: loop-settings-search
@@ -319,17 +319,19 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: "Loop",
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["loop rounds plan approval budget cost cap token cap usage limit savings judge"],
+    searchTerms: [
+      "loop rounds design plan approval budget cost cap token cap usage limit savings judge",
+    ],
     environmentOnly: true,
   },
   // KODO: orchestrator-search
   {
     id: "orchestrator",
-    title: "Orchestrator",
+    title: "Shō (将)",
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: [
-      "orchestrator swarm pinned conversation all projects status delegate model approve ask before start reset worker",
+      "sho shō 将 cross-project orchestrator swarm pinned conversation all projects status delegate model approve ask before start reset worker",
     ],
     environmentOnly: true,
   },

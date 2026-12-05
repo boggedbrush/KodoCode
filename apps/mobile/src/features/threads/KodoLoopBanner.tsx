@@ -78,7 +78,7 @@ export function KodoLoopBanner(props: {
         <View className="flex-row gap-2">
           {banner.approve ? (
             <Button
-              label="Approve plan"
+              label="Approve design"
               size="compact"
               tone="primary"
               disabled={busy}

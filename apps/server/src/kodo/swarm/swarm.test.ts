@@ -111,7 +111,7 @@ describe("ensuring the Orchestrator", () => {
             creationSource: "server",
             threadId: KODO_ORCHESTRATOR_THREAD_ID,
             projectId: KODO_ORCHESTRATOR_PROJECT_ID,
-            title: "Orchestrator",
+            title: "Shō (将)",
             kodoLead: { kind: "swarm" },
             runtimeMode: "approval-required",
             modelSelection: model,

@@ -137,9 +137,7 @@ describe("why the Orchestrator cannot open", () => {
         model,
         providers: [provider({ support: "none", reason: "No tools reach it." })],
       }),
-    ).toBe(
-      "The Orchestrator can't run on Some agent. No tools reach it. Change its model in Settings.",
-    );
+    ).toBe("Shō (将) can't run on Some agent. No tools reach it. Change its model in Settings.");
     expect(
       kodoOrchestratorUnavailableReason({ model, providers: [provider({ support: "full" })] }),
     ).toBeNull();
@@ -353,8 +351,8 @@ describe("the Needs you list", () => {
 
 describe("how a Needs you row reads", () => {
   it.each([
-    [{ kind: "start-approval", role: "orchestrator" }, "Start approval", "Orchestrator"],
-    [{ kind: "approval", role: "orchestrator-worker" }, "Approval", "Worker of the Orchestrator"],
+    [{ kind: "start-approval", role: "orchestrator" }, "Start approval", "Shō (将)"],
+    [{ kind: "approval", role: "orchestrator-worker" }, "Approval", "Worker of Shō (将)"],
     [{ kind: "question", role: "lead" }, "Question", "Leads sub-agents"],
     [
       { kind: "approval", role: "lead-worker", leadTitle: "Refactor auth" },

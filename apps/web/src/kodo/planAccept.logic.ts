@@ -192,16 +192,19 @@ export function shouldOfferPlanAcceptance(input: {
 }
 
 const PLAN_RESPONSE_IMPLEMENTATION_PROMPT =
-  "The plan you just presented is approved. Implement it now; you can modify the workspace.";
+  "The design you just presented is approved. Implement it now, honoring its decisions and satisfying all acceptance criteria; you can modify the workspace.";
 
-/** The turn that implements an approved plan: always Code, linked to the plan when there is one. */
+const DESIGN_ARTIFACT_HANDOFF_NOTE =
+  "Follow the design decisions and satisfy all acceptance criteria in the approved design below.\n\n";
+
+/** The turn that implements an approved design/plan: always Code, linked to the plan when there is one. */
 export function buildPlanAcceptanceTurn(input: {
   readonly threadId: ThreadId;
   readonly offer: KodoPlanOffer;
 }) {
   return input.offer.kind === "artifact"
     ? {
-        text: `${PLAN_IMPLEMENTATION_PROMPT_PREFIX}${input.offer.markdown.trim()}`,
+        text: `${PLAN_IMPLEMENTATION_PROMPT_PREFIX}${DESIGN_ARTIFACT_HANDOFF_NOTE}${input.offer.markdown.trim()}`,
         interactionMode: "code" as const,
         sourceProposedPlan: { threadId: input.threadId, planId: input.offer.id },
       }
@@ -243,7 +246,7 @@ export async function runKodoPlanAcceptance(deps: {
   readonly wording?: { readonly notStarted: string; readonly returnMode: string };
 }): Promise<PlanAcceptanceOutcome> {
   if (!deps.stillOffered()) return { status: "skipped" };
-  const wording = deps.wording ?? { notStarted: "The plan did not start.", returnMode: "Plan" };
+  const wording = deps.wording ?? { notStarted: "The design did not start.", returnMode: "Design" };
   const switched = await deps.switchToCode();
   if (!switched.ok) {
     return {

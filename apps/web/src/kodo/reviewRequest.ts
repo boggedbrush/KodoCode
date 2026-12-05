@@ -3,7 +3,8 @@
 // card asks through here, so it needs none of the thread's state. A person still presses send.
 
 /** What the composer is given: the request names the turn, so a later turn's review is not confused with it. */
-export const kodoReviewPrompt = (): string => "Review the changes from this turn.";
+export const kodoReviewPrompt = (): string =>
+  "Review the changes from this turn against any approved design, decisions, and acceptance criteria in this thread.";
 
 /** Whether the thread offers Review: not a worker or the Orchestrator, nothing running, and a thread a person can act on. */
 export function kodoReviewOffered(input: {

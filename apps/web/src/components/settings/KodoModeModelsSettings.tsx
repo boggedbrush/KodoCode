@@ -29,7 +29,11 @@ const MODE_SLOTS: ReadonlyArray<{
   readonly description: string;
 }> = [
   { slot: "ask", title: "Ask", description: "Questions about the code, without changes." },
-  { slot: "plan", title: "Plan", description: "Planning before any edits." },
+  {
+    slot: "plan",
+    title: "Design",
+    description: "Working out the design, decisions, and acceptance criteria before edits.",
+  },
   { slot: "code", title: "Code", description: "Writing the changes." },
   { slot: "review", title: "Review", description: "Reviewing the changes." },
 ];
@@ -41,9 +45,9 @@ const ROLE_SLOTS: ReadonlyArray<{
 }> = [
   {
     slot: "orchestrator",
-    title: "Lead / Orchestrator",
+    title: "Lead / Shō (将)",
     description:
-      "The model a thread runs on while Sub-agents is on, and the model of the Orchestrator conversation: it plans, delegates and verifies, and its workers use the Code and Review models. Follows the thread's own model until set.",
+      "The model a thread runs on while Sub-agents is on, and the model of Shō (将), your cross-project orchestrator: it designs, delegates and verifies, and its workers use the Code and Review models. Follows the thread's own model until set.",
   },
   {
     slot: "judge",

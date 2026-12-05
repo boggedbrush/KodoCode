@@ -41,7 +41,7 @@ export function kodoSubAgentsToggle(input: {
 }): KodoSubAgentsToggle {
   const checked = input.lead?.kind === "sub-agents";
   const refuse = (reason: string): KodoSubAgentsToggle => ({ checked, disabled: true, reason });
-  if (input.lead?.kind === "swarm") return refuse("The Orchestrator is always read-only.");
+  if (input.lead?.kind === "swarm") return refuse("Shō (将) is always read-only.");
   if (!input.canOperate) return refuse("You can't change this thread.");
   if (input.isWorker) return refuse("This thread is a worker, and workers can't lead workers.");
   if (input.busy) return refuse("Available when the current turn finishes.");

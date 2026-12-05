@@ -15,7 +15,7 @@ const MODE_RULES: Readonly<Record<KodoInteractionMode, ReadonlyArray<string>>> =
   ],
   plan: [
     "Rewrite the prompt for clarity.",
-    "The agent is in Plan mode: phrase the draft as a request for a plan, not as a request to make changes.",
+    "The agent is in Design mode (read-only): phrase the draft as a request to work out the design (what to build, how it should behave, key decisions, verified constraints, and acceptance criteria), not as a request to edit files or implement changes.",
   ],
   review: [
     "Rewrite the prompt for clarity.",

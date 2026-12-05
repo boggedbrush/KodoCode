@@ -22,8 +22,9 @@ export const KODO_INTERACTION_MODE_OPTIONS: ReadonlyArray<KodoInteractionModeOpt
   },
   {
     mode: "plan",
-    label: "Plan",
-    description: "Read-only. Produces a plan for you to approve before anything changes.",
+    label: "Design",
+    description:
+      "Read-only. Work out what to build, key decisions, and acceptance criteria before changing files.",
     readOnly: true,
   },
   {
@@ -88,7 +89,7 @@ export function kodoModeWaitsForNextTurn(input: {
   return input.activeRunId !== null && input.runStartedInMode !== input.displayedMode;
 }
 
-/** The next mode in Ask, Plan, Code, Review order, wrapping around. */
+/** The next mode in Ask, Design, Code, Review order, wrapping around. */
 export function cycleKodoInteractionMode(
   mode: KodoInteractionMode,
   direction: 1 | -1 = 1,
@@ -107,30 +108,56 @@ export function parseStoredInteractionMode(value: unknown): ThreadInteractionMod
     : null;
 }
 
-export type KodoModeSlashCommand = KodoInteractionMode;
+export type KodoModeSlashCommand = KodoInteractionMode | "design";
+
+const MODE_SLASH_COMMAND_MAP: Readonly<Record<KodoModeSlashCommand, KodoInteractionMode>> = {
+  ask: "ask",
+  design: "plan",
+  plan: "plan",
+  code: "code",
+  review: "review",
+};
 
 export function isKodoModeSlashCommand(command: string): command is KodoModeSlashCommand {
-  return KODO_INTERACTION_MODES.some((mode) => mode === command);
+  return command in MODE_SLASH_COMMAND_MAP;
+}
+
+export function kodoModeForSlashCommand(command: string): KodoInteractionMode | null {
+  return isKodoModeSlashCommand(command) ? MODE_SLASH_COMMAND_MAP[command] : null;
 }
 
 /**
  * Upstream's slash search also matches words in a command's description, so `/pl` would list
- * `/code` ("Implements"). Mode commands are four short names: only a typed name prefix matches.
+ * `/code` ("Implements"). Mode commands are short names: only a typed name prefix matches.
  */
 export function kodoModeSlashMatchesQuery(command: KodoModeSlashCommand, query: string): boolean {
   return command.startsWith(query.trim().replace(/^\/+/, "").toLowerCase());
 }
 
-export const KODO_MODE_SLASH_COMMAND_ITEMS = KODO_INTERACTION_MODE_OPTIONS.map((option) => ({
-  command: option.mode,
-  label: `/${option.mode}`,
-  description: `Switch to ${option.label} mode. ${option.description}`,
-}));
+export const KODO_MODE_SLASH_COMMAND_ITEMS: ReadonlyArray<{
+  readonly command: KodoModeSlashCommand;
+  readonly label: string;
+  readonly description: string;
+}> = [
+  ...KODO_INTERACTION_MODE_OPTIONS.map((option) => {
+    const command: KodoModeSlashCommand = option.mode === "plan" ? "design" : option.mode;
+    return {
+      command,
+      label: `/${command}`,
+      description: `Switch to ${option.label} mode. ${option.description}`,
+    };
+  }),
+  {
+    command: "plan",
+    label: "/plan",
+    description: "Alias for /design. Switch to Design mode.",
+  },
+];
 
-/** `/ask`, `/plan`, `/code` or `/review` alone in the prompt; anything else is a message. */
+/** `/ask`, `/design`, `/plan`, `/code` or `/review` alone in the prompt; anything else is a message. */
 export function parseKodoModeSlashCommand(prompt: string): KodoInteractionMode | null {
-  const match = /^\s*\/(ask|plan|code|review)\s*$/i.exec(prompt);
-  return match ? normalizeKodoInteractionMode(match[1]!.toLowerCase()) : null;
+  const match = /^\s*\/(ask|design|plan|code|review)\s*$/i.exec(prompt);
+  return match ? kodoModeForSlashCommand(match[1]!.toLowerCase()) : null;
 }
 
 /**

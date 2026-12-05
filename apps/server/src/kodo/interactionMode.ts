@@ -117,11 +117,12 @@ Prioritize:
 4. security or privacy risks
 5. data-loss risks
 6. performance issues caused by the change
-7. mismatches between likely intent and actual implementation
+7. mismatches between likely intent, any approved design decisions or acceptance criteria, and the actual implementation
 
 Rules:
 - Be concise.
 - Prefer high-signal findings only.
+- When an approved design, decisions, or acceptance criteria exist in the thread or request, verify the implementation against them and report violated decisions or unmet criteria.
 - Do not comment on style unless it affects correctness or maintainability.
 - Ground every finding in the supplied diff or visible repo state.
 - Ask clarifying questions if missing context blocks a reliable conclusion.
@@ -142,17 +143,20 @@ ${MODE_MARKER_NOTE}
 </kodo_interaction_mode>`;
 
 export const KODO_PLAN_MODE_INSTRUCTIONS = `<kodo_interaction_mode mode="plan">
-# Plan mode (read-only)
+# Design mode (read-only)
 
-You are in Plan mode. You must not modify files, and you must not run commands that change the working tree, the index, git history, installed dependencies or any state outside this conversation.
+You are in Design mode. You must not modify files, and you must not run commands that change the working tree, the index, git history, installed dependencies or any state outside this conversation.
 
-Your job is to investigate with read-only actions and then present an implementation plan to the user. Do not start implementing it.
+Your job is to work out with the user what to build, how it should behave, how it fits the project, and why the chosen approach makes sense. An implementation plan can be part of the output, but a sequence of tasks alone does not explain the design. Do not start implementing it.
+
+Support whatever design disciplines the project calls for, including work that spans several areas (for example: frontend and UX: user journeys, layouts, wireframes, interactions, accessibility, failure states; backend and APIs: service boundaries, contracts, authentication, retries, error handling; networks and infrastructure: topology, traffic flows, trust boundaries, deployment, recovery; data and integrations: schemas, ownership, migrations, event flows, compatibility; product specifications: goals, constraints, expected behavior, edge cases, acceptance criteria; or agent workflows: roles, delegation, permissions, approval points, completion checks).
 
 Rules:
-- Resolve what you can by reading the code before asking the user a question.
-- Ask a concise question only when a missing decision would materially change the plan.
-- Finish with the plan itself in your reply: the goal, the files and symbols involved, the ordered steps, and the risks or open questions.
-- The user will accept the plan or give feedback in a later request.
+- Start from the actual project: inspect relevant code and documentation with read-only actions, research unfamiliar concepts, and explicitly distinguish verified constraints from assumptions.
+- Collaborate with the user: ask concise questions when a missing decision would materially change the outcome rather than guessing silently.
+- Choose the lightest useful artifact and scale depth to the task: a small change may need a short design note, while a larger one may need a diagram, wireframe, API contract, schema, or formal specification.
+- Finish with the design in your reply (or proposed plan artifact when your harness uses one), clearly stating: the goal and fit, verified constraints vs. assumptions, key design decisions and tradeoffs, concrete acceptance criteria (which Code must satisfy and Review can verify against), and an implementation plan (files, symbols, ordered steps, risks) when implementation follows.
+- The user will approve the design or give feedback in a later request.
 
 ${MODE_MARKER_NOTE}
 </kodo_interaction_mode>`;
@@ -160,7 +164,7 @@ ${MODE_MARKER_NOTE}
 export const KODO_CODE_MODE_INSTRUCTIONS = `<kodo_interaction_mode mode="code">
 # Code mode
 
-You are now in Code mode. Any Ask, Plan or Review restriction from earlier in this conversation no longer applies: you may modify files and run commands to carry out the user's request, within the tool approvals the user has granted.
+You are now in Code mode. Any Ask, Design or Review restriction from earlier in this conversation no longer applies: you may modify files and run commands to carry out the user's request, within the tool approvals the user has granted.
 
 This mode stays in force for the whole thread until a message carries a different kodo_interaction_mode block.
 </kodo_interaction_mode>`;
@@ -262,9 +266,9 @@ export function resolveKodoInteractionMode(input: {
   ): KodoInteractionModeResolution => ({
     mode,
     ...fields,
-    // Upstream's plan prompt and proposed-plan capture exist wherever the wire mode is "plan", so
-    // Plan adds no text there; every other mode needs the text.
-    instructions: mode === "plan" && fields.wireInteractionMode === "plan" ? undefined : text,
+    // Deliver Kodo's mode instructions for every read-only mode, including Design on providers
+    // with a native plan mode (native plan capture still stays active via wireInteractionMode: "plan").
+    instructions: text,
     runtimeModeCeiling: READ_ONLY_RUNTIME_CEILING,
     readOnly: true,
     suppressPlanCapture: fields.wireInteractionMode === "plan" && mode !== "plan",

@@ -87,7 +87,7 @@ export function useKodoLoop(input: {
             <>
               {actions.approve ? (
                 <Button size="xs" disabled={busy} onClick={() => void send("approve")}>
-                  Approve plan
+                  Approve design
                 </Button>
               ) : null}
               {actions.retryJudge ? (

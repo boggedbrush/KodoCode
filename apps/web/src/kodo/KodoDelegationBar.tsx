@@ -16,6 +16,7 @@ import { Button } from "../components/ui/button";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useQuietThreadShell } from "../state/entities";
 import { serverEnvironment } from "../state/server";
+import { SwarmBadgeIcon } from "./swarm/SwarmIcons";
 import { useKodoQuietWorkerCount } from "./useKodoNeedsYou";
 import {
   describeKodoDelegationUsage,
@@ -30,7 +31,9 @@ const BAR_CLASS =
 function LeadUsageLine(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
+  readonly leadKind: KodoLead["kind"];
   readonly subagents: ReadonlyArray<OrchestrationV2Subagent> | null;
+  readonly onOpenSwarm?: (() => void) | undefined;
 }) {
   const atom = serverEnvironment.kodoDelegationUsage({
     environmentId: props.environmentId,
@@ -49,15 +52,21 @@ function LeadUsageLine(props: {
   const usage = AsyncResult.getOrElse(useAtomValue(atom), () => null);
   const quiet = useKodoQuietWorkerCount(props.environmentId, props.threadId);
   const view = usage === null ? null : describeKodoDelegationUsage(usage);
-  if (view === null && quiet === 0) return null;
+  if (view === null && quiet === 0 && !props.onOpenSwarm) return null;
   const parts = [view?.lead ?? null, view?.workers ?? null].filter(
     (part): part is string => part !== null,
   );
   return (
     <div data-kodo-delegation-bar data-kodo-lead-usage className={BAR_CLASS}>
-      <BotIcon aria-hidden className="size-3.5 shrink-0" />
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
-        {parts.length === 0 ? null : <span className="tabular-nums">{parts.join(" · ")}</span>}
+      <SwarmBadgeIcon className="size-3.5 shrink-0" />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
+        {parts.length === 0 ? (
+          <span>
+            {props.leadKind === "swarm" ? "Shō (将) · Cross-project orchestrator" : "Sub-agents"}
+          </span>
+        ) : (
+          <span className="tabular-nums">{parts.join(" · ")}</span>
+        )}
         {view?.savings == null ? null : (
           <span className="font-medium text-foreground">{view.savings}</span>
         )}
@@ -68,6 +77,12 @@ function LeadUsageLine(props: {
           </span>
         )}
       </div>
+      {props.onOpenSwarm ? (
+        <Button size="micro" variant="outline" onClick={props.onOpenSwarm}>
+          <SwarmBadgeIcon className="size-3" />
+          <span>Swarm</span>
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -110,18 +125,21 @@ export function KodoDelegationBar(props: {
   readonly mode: unknown;
   readonly modelLabel: string;
   readonly subagents: ReadonlyArray<OrchestrationV2Subagent> | null;
+  readonly onOpenSwarm?: (() => void) | undefined;
 }) {
   const worker = kodoWorkerOf({
     relationshipToParent: props.relationshipToParent,
     parent: props.parent,
   });
   if (worker === null) {
-    // KODO: swarm-delegate - the Orchestrator shows the same line: what it and its workers spent
+    // KODO: swarm-delegate - Shō (将) and Sub-agents leads show usage + Swarm panel button
     return props.lead != null && props.threadId !== null ? (
       <LeadUsageLine
         environmentId={props.environmentId}
         threadId={props.threadId}
+        leadKind={props.lead.kind}
         subagents={props.subagents}
+        onOpenSwarm={props.onOpenSwarm}
       />
     ) : null;
   }
@@ -146,6 +164,12 @@ export function KodoDelegationBar(props: {
         <span className="truncate">{props.modelLabel}</span>
         <WorkerQuiet environmentId={props.environmentId} threadId={props.threadId} />
       </div>
+      {props.onOpenSwarm ? (
+        <Button size="micro" variant="outline" onClick={props.onOpenSwarm}>
+          <SwarmBadgeIcon className="size-3" />
+          <span>Swarm</span>
+        </Button>
+      ) : null}
     </div>
   );
 }

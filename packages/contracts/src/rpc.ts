@@ -359,6 +359,15 @@ import { KodoLoopLedgerReadError, KodoLoopLedgerSummary } from "./kodoLoopLedger
 import { KodoDelegationUsage, KodoDelegationUsageReadError } from "./kodoDelegation.ts"; // KODO: delegation-usage-rpc
 import { KodoOrchestratorEnsureResult, KodoOrchestratorError } from "./kodoOrchestrator.ts"; // KODO: orchestrator-rpc
 import {
+  KodoSwarmBoardPost,
+  KodoSwarmError,
+  KodoSwarmPlan,
+  KodoSwarmPlanInput,
+  KodoSwarmPostInput,
+  KodoSwarmSnapshot,
+  KodoSwarmSnapshotInput,
+} from "./kodoSwarmBoard.ts"; // KODO: hachi-swarm-rpc
+import {
   StorageCleanupReport,
   DatabaseReclaimError,
   DatabaseStorageStatus,
@@ -554,6 +563,9 @@ export const WS_METHODS = {
   serverGetKodoDelegationUsage: "server.getKodoDelegationUsage", // KODO: delegation-usage-rpc
   serverEnsureKodoOrchestrator: "server.ensureKodoOrchestrator", // KODO: orchestrator-rpc
   serverResetKodoOrchestrator: "server.resetKodoOrchestrator", // KODO: orchestrator-rpc
+  serverGetKodoSwarmSnapshot: "server.getKodoSwarmSnapshot", // KODO: hachi-swarm-rpc
+  serverPostKodoSwarmMessage: "server.postKodoSwarmMessage", // KODO: hachi-swarm-rpc
+  serverUpdateKodoSwarmPlan: "server.updateKodoSwarmPlan", // KODO: hachi-swarm-rpc
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
@@ -1036,6 +1048,24 @@ const WsServerResetKodoOrchestratorRpc = Rpc.make(WS_METHODS.serverResetKodoOrch
   success: KodoOrchestratorEnsureResult,
   error: Schema.Union([EnvironmentAuthorizationError, KodoOrchestratorError]),
 }); // KODO: orchestrator-rpc
+
+const WsServerGetKodoSwarmSnapshotRpc = Rpc.make(WS_METHODS.serverGetKodoSwarmSnapshot, {
+  payload: KodoSwarmSnapshotInput,
+  success: KodoSwarmSnapshot,
+  error: Schema.Union([EnvironmentAuthorizationError, KodoSwarmError]),
+}); // KODO: hachi-swarm-rpc
+
+const WsServerPostKodoSwarmMessageRpc = Rpc.make(WS_METHODS.serverPostKodoSwarmMessage, {
+  payload: KodoSwarmPostInput,
+  success: KodoSwarmBoardPost,
+  error: Schema.Union([EnvironmentAuthorizationError, KodoSwarmError]),
+}); // KODO: hachi-swarm-rpc
+
+const WsServerUpdateKodoSwarmPlanRpc = Rpc.make(WS_METHODS.serverUpdateKodoSwarmPlan, {
+  payload: KodoSwarmPlanInput,
+  success: KodoSwarmPlan,
+  error: Schema.Union([EnvironmentAuthorizationError, KodoSwarmError]),
+}); // KODO: hachi-swarm-rpc
 
 const WsServerSignalProcessRpc = Rpc.make(WS_METHODS.serverSignalProcess, {
   payload: ServerSignalProcessInput,
@@ -2158,6 +2188,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetKodoDelegationUsageRpc, // KODO: delegation-usage-rpc
   WsServerEnsureKodoOrchestratorRpc, // KODO: orchestrator-rpc
   WsServerResetKodoOrchestratorRpc, // KODO: orchestrator-rpc
+  WsServerGetKodoSwarmSnapshotRpc, // KODO: hachi-swarm-rpc
+  WsServerPostKodoSwarmMessageRpc, // KODO: hachi-swarm-rpc
+  WsServerUpdateKodoSwarmPlanRpc, // KODO: hachi-swarm-rpc
   WsServerSignalProcessRpc,
   WsScheduledTasksSubscribeRpc,
   WsScheduledTasksUpsertRpc,

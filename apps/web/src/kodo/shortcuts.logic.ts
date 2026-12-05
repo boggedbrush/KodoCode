@@ -41,15 +41,16 @@ const KODO_COMMANDS: ReadonlyArray<KeybindingCommand> = [
 const KODO_FIXED_ENTRIES: ReadonlyArray<ShortcutEntry> = [
   {
     id: "kodo.cycleMode",
-    title: "Cycle interaction mode (Ask, Plan, Code, Review)",
+    title: "Cycle interaction mode (Ask, Design, Code, Review)",
     shortcuts: [{ key: "tab", shiftKey: true, ...NO_MODIFIERS }],
   },
 ];
 
 const KODO_TITLES: Partial<Record<KeybindingCommand, string>> = {
   "composer.subAgents": "Toggle sub-agents for this thread",
-  "orchestrator.open": "Open the Orchestrator",
+  "orchestrator.open": "Open Shō (将)",
   "orchestrator.needsYou": "Show what needs you",
+  "swarm.open": "Open Swarm panel",
   "shortcuts.open": "Show keyboard shortcuts",
 };
 

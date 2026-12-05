@@ -74,7 +74,7 @@ export function useKodoPlanAccept(input: {
       ...(turn.sourceProposedPlan ? { sourceProposedPlan: turn.sourceProposedPlan } : {}),
       stillOffered,
       returnTo: "plan",
-      failureMessage: "Failed to start the plan.",
+      failureMessage: "Failed to start implementing the design.",
     });
   });
 
@@ -84,12 +84,12 @@ export function useKodoPlanAccept(input: {
     id: "kodo-plan-ready",
     variant: "info",
     icon: <ListChecksIcon />,
-    title: offer.kind === "artifact" ? "Plan ready" : "Ready to implement?",
+    title: offer.kind === "artifact" ? "Design ready" : "Ready to implement?",
     description:
       offer.title ??
       (offer.kind === "artifact"
-        ? "Review the plan above, then implement it or reply to refine it."
-        : "Implement the plan above, or reply to keep planning."),
+        ? "Review the design above, then implement it in Code or reply to refine it."
+        : "Implement the design above, or reply to keep designing."),
     actions: (
       <>
         <KodoModeActionButton
@@ -98,7 +98,7 @@ export function useKodoPlanAccept(input: {
           disabled={accepting}
           onClick={() => setDismissedOfferKey(offer.key)}
         >
-          Keep planning
+          Keep designing
         </KodoModeActionButton>
         <Button size="xs" disabled={accepting || input.isSendBusy} onClick={() => void accept()}>
           <CodeXmlIcon aria-hidden />

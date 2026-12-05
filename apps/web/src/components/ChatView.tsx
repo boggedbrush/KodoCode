@@ -3513,6 +3513,11 @@ export default function ChatView(props: ChatViewProps) {
             mode={activeThread?.interactionMode}
             modelLabel={providerSubagentModelLabel}
             subagents={serverProjection?.subagents ?? null}
+            onOpenSwarm={
+              isServerThread && activeThreadRef
+                ? () => useRightPanelStore.getState().open(activeThreadRef, "swarm")
+                : undefined
+            }
           />
         )}
         <div className="relative flex min-h-0 min-w-0 flex-1">

@@ -114,13 +114,13 @@ const ENFORCEMENT_TABLE: Record<"ask" | "review" | "plan", Record<string, Cell>>
     undefined: cell("default", false, undefined, true),
   },
   plan: {
-    claudeAgent: cell("plan", false, "never", false),
-    codex: cell("plan", true, "never", false),
-    cursor: cell("plan", false, undefined, false),
-    opencode: cell("plan", true, "never", false),
-    acp: cell("plan", true, "never", false),
-    acpRegistry: cell("plan", true, "never", false),
-    grok: cell("plan", true, "never", false),
+    claudeAgent: cell("plan", false, "never", true),
+    codex: cell("plan", true, "never", true),
+    cursor: cell("plan", false, undefined, true),
+    opencode: cell("plan", true, "never", true),
+    acp: cell("plan", true, "never", true),
+    acpRegistry: cell("plan", true, "never", true),
+    grok: cell("plan", true, "never", true),
     kiro: cell("default", true, "never", true),
     fx: cell("default", true, "never", true),
     antigravity: cell("default", true, "never", true),
@@ -437,6 +437,7 @@ describe("runtime mode ceiling", () => {
       runtimeMode: "approval-required",
       interactionMode: "plan",
       approvalPolicy: "never",
+      modeInstructions: KODO_PLAN_MODE_INSTRUCTIONS,
       modeReadOnly: true,
     });
     expect(overlay("code")).toEqual({ runtimeMode: "auto", interactionMode: "default" });
@@ -484,7 +485,7 @@ describe("makeKodoModeAnnouncer", () => {
     send("first", "LEAD");
     for (let n = 0; n < 4096; n += 1) send(`other-${n}`, "LEAD");
     // The newest leading thread is still told when it stops leading; the forgotten one is not.
-    expect(send("other-4095", undefined)).toMatch(/Sub-agents are off/);
+    expect(send("other-4095", undefined)).toMatch(/Sub-agents is off/);
     expect(send("first", undefined)).toBe("go");
   });
 

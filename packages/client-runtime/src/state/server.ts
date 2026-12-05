@@ -1222,6 +1222,18 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.serverResetKodoOrchestrator,
       concurrency: { mode: "singleFlight", key: ({ environmentId }) => environmentId },
     }),
+    // KODO: hachi-swarm-rpc - post a message to the shared Hachi Swarm board
+    postKodoSwarmMessage: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:post-kodo-swarm-message",
+      tag: WS_METHODS.serverPostKodoSwarmMessage,
+      concurrency: { mode: "parallel" },
+    }),
+    // KODO: hachi-swarm-rpc - update the Hachi Swarm plan
+    updateKodoSwarmPlan: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:update-kodo-swarm-plan",
+      tag: WS_METHODS.serverUpdateKodoSwarmPlan,
+      concurrency: { mode: "singleFlight", key: ({ environmentId }) => environmentId },
+    }),
     prepareTriage: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:prepare-triage",
       tag: WS_METHODS.serverPrepareTriage,
@@ -1387,6 +1399,13 @@ export function createServerEnvironmentAtoms<R, E>(
     kodoDelegationUsage: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:kodo-delegation-usage",
       tag: WS_METHODS.serverGetKodoDelegationUsage,
+      staleTimeMs: 0,
+      idleTtlMs: 0,
+    }),
+    // KODO: hachi-swarm-rpc - live Hachi Swarm snapshot (Overview, Board, Members, Graph)
+    kodoSwarmSnapshot: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:kodo-swarm-snapshot",
+      tag: WS_METHODS.serverGetKodoSwarmSnapshot,
       staleTimeMs: 0,
       idleTtlMs: 0,
     }),

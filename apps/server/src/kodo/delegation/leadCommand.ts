@@ -71,7 +71,7 @@ export function kodoLeadProvidersRefusal(input: {
       : input.providers.find((provider) => provider.instanceId === slot.instanceId);
   return slotProvider !== undefined &&
     kodoSubAgentsSupportForDriver(slotProvider.driver).support === "none"
-    ? `The Orchestrator model runs on ${slotProvider.displayName ?? slotProvider.driver}, which cannot receive the delegation tools. Change the Orchestrator model in Settings first.`
+    ? `The Lead / Shō (将) model runs on ${slotProvider.displayName ?? slotProvider.driver}, which cannot receive the delegation tools. Change the Lead / Shō (将) model in Settings first.`
     : undefined;
 }
 

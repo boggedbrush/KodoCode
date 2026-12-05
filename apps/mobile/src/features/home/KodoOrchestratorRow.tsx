@@ -107,10 +107,7 @@ function EnvironmentOrchestratorRow(props: {
   const open = async () => {
     if (opening) return;
     if (!readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) {
-      Dialog.alert(
-        "The Orchestrator could not be opened",
-        "This connection cannot change threads.",
-      );
+      Dialog.alert("Shō (将) could not be opened", "This connection cannot change threads.");
       return;
     }
     setOpening(true);
@@ -119,14 +116,14 @@ function EnvironmentOrchestratorRow(props: {
     if (result._tag === "Success") {
       props.onOpen(environmentId, result.value.threadId);
       if (result.value.warning !== undefined) {
-        Dialog.alert("The Orchestrator will not run as it is", result.value.warning);
+        Dialog.alert("Shō (将) will not run as it is", result.value.warning);
       }
       return;
     }
     // The server's own reason: a missing default model, a provider that cannot receive the tools, a setting that is off.
     const error = result._tag === "Failure" ? squashAtomCommandFailure(result) : undefined;
     Dialog.alert(
-      "The Orchestrator could not be opened",
+      "Shō (将) could not be opened",
       error instanceof Error && error.message.length > 0 ? error.message : "Try again in a moment.",
     );
   };
@@ -136,14 +133,14 @@ function EnvironmentOrchestratorRow(props: {
       <View className="min-h-11 flex-row items-center gap-3 rounded-2xl bg-grouped-card px-4">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Orchestrator, ${label}, ${statusLine}`}
+          accessibilityLabel={`Shō (将), ${label}, ${statusLine}`}
           disabled={opening}
           onPress={() => void open()}
           className="min-h-11 flex-1 flex-row items-center gap-3"
           style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
         >
           <View className={`size-2.5 rounded-full ${DOT_CLASS[state]}`} />
-          <Text className="text-sm font-t3-medium text-foreground">Orchestrator</Text>
+          <Text className="text-sm font-t3-medium text-foreground">Shō (将)</Text>
           <Text className="shrink text-xs text-foreground-muted" numberOfLines={1}>
             {statusLine}
           </Text>

@@ -7,7 +7,7 @@ import * as Schema from "effect/Schema";
 import { ProjectId, ThreadId } from "./baseSchemas.ts";
 
 const KODO_ORCHESTRATOR_ID = "kodo-orchestrator";
-export const KODO_ORCHESTRATOR_TITLE = "Orchestrator";
+export const KODO_ORCHESTRATOR_TITLE = "Shō (将)";
 
 export const KODO_ORCHESTRATOR_PROJECT_ID = ProjectId.make(KODO_ORCHESTRATOR_ID);
 export const KODO_ORCHESTRATOR_THREAD_ID = ThreadId.make(KODO_ORCHESTRATOR_ID);

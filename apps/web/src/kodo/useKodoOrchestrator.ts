@@ -165,7 +165,7 @@ export function useKodoOrchestrator(): KodoOrchestratorView {
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: "The Orchestrator could not be opened",
+        title: "Shō (将) could not be opened",
         description: error instanceof Error ? error.message : "Try again in a moment.",
       });
       return;
@@ -177,7 +177,7 @@ export function useKodoOrchestrator(): KodoOrchestratorView {
     if (result.value.warning !== undefined) {
       toastManager.add({
         type: "warning",
-        title: "The Orchestrator will not run as it is",
+        title: "Shō (将) will not run as it is",
         description: result.value.warning,
       });
     }

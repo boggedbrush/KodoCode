@@ -84,8 +84,9 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "filePicker.toggle",
   "projectSearch.toggle",
   "usage.open",
-  "orchestrator.open", // KODO: orchestrator-open - opens the Orchestrator conversation; no default binding
+  "orchestrator.open", // KODO: orchestrator-open - opens the Shō (将) conversation; no default binding
   "orchestrator.needsYou", // KODO: orchestrator-open - opens the Needs you inbox; no default binding
+  "swarm.open", // KODO: hachi-swarm-open - opens the Swarm panel; no default binding
   "theme.select",
   "appearance.cycle",
   "themeEditor.toggle",

@@ -38,7 +38,7 @@ describe("plan prompt", () => {
     expect(prompt).toContain("No test (o1): Nothing covers the new branch.");
     expect(prompt).toContain("Add the test, then run the checks.");
     expect(prompt).toContain("- Added the strict mode flag");
-    expect(prompt).toContain("Plan only what is still undone");
+    expect(prompt).toContain("Design only what is still undone");
   });
 });
 
@@ -140,7 +140,9 @@ describe("judge prompt", () => {
       ...input,
       review: { kind: "parsed", result: passReview },
     });
-    expect(prompt).toContain("1. Is the request complete?");
+    expect(prompt).toContain(
+      "1. Is the request complete and are all design decisions and acceptance criteria satisfied?",
+    );
     expect(prompt).toContain("2. If not, what is outstanding?");
     expect(prompt).toContain("3. If not, what approach should the next round take?");
     expect(prompt).toContain("Do not run any commands");
@@ -183,5 +185,65 @@ describe("judge prompt", () => {
       },
     });
     expect(prompt).toContain("No findings.");
+  });
+});
+
+describe("design handoff to code and review", () => {
+  it("carries both frontend and nonvisual design decisions and acceptance criteria intact", () => {
+    const cases = [
+      {
+        name: "frontend",
+        request: "Design and build a keyboard-accessible notification settings drawer.",
+        design: [
+          "# Notification Settings Drawer",
+          "## Decisions",
+          "- Right-anchored drawer with focus trap and Escape-to-close.",
+          "## Acceptance criteria",
+          "- Tab cycles inside the drawer; failure banner offers retry.",
+        ].join("\n"),
+        mustCarry: [
+          "Right-anchored drawer with focus trap and Escape-to-close.",
+          "Tab cycles inside the drawer; failure banner offers retry.",
+        ],
+      },
+      {
+        name: "nonvisual",
+        request: "Design and implement idempotent webhook ingestion with retries.",
+        design: [
+          "# Idempotent Webhook Ingestion",
+          "## Decisions",
+          "- Verify HMAC-SHA256 before JSON parsing; deduplicate by (provider, delivery_id).",
+          "## Acceptance criteria",
+          "- Duplicate delivery IDs return 200 without re-enqueuing work.",
+        ].join("\n"),
+        mustCarry: [
+          "Verify HMAC-SHA256 before JSON parsing; deduplicate by (provider, delivery_id).",
+          "Duplicate delivery IDs return 200 without re-enqueuing work.",
+        ],
+      },
+    ] as const;
+
+    for (const c of cases) {
+      const codePrompt = buildLoopCodePrompt({
+        request: c.request,
+        round: 1,
+        maxRounds: 2,
+        plan: c.design,
+      });
+      const reviewPrompt = buildLoopReviewPrompt({
+        request: c.request,
+        round: 1,
+        maxRounds: 2,
+        plan: c.design,
+        diff: { kind: "diff", text: "+implemented", truncated: false },
+        codeReport: "Implemented.",
+      });
+      for (const line of c.mustCarry) {
+        expect(codePrompt, `${c.name} code`).toContain(line);
+        expect(reviewPrompt, `${c.name} review`).toContain(line);
+      }
+      expect(codePrompt).toContain("satisfy all acceptance criteria");
+      expect(reviewPrompt).toContain("every acceptance criterion");
+    }
   });
 });

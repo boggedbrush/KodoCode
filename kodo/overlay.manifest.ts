@@ -304,6 +304,11 @@ export default {
           value: { types: "./src/kodoOrchestrator.ts", import: "./src/kodoOrchestrator.ts" },
           create: true,
         },
+        {
+          path: ["exports", "./kodoSwarmBoard"],
+          value: { types: "./src/kodoSwarmBoard.ts", import: "./src/kodoSwarmBoard.ts" },
+          create: true,
+        },
       ],
     },
     {
@@ -357,7 +362,7 @@ export default {
     {
       id: "agent-context-budget-loop-tools",
       file: "apps/server/src/provider/agentContextBudget.json",
-      set: [{ path: ["mcpToolListJsonBytes"], value: 50408 }],
+      set: [{ path: ["mcpToolListJsonBytes"], value: 51715 }],
     },
     {
       id: "root-kodo-scripts",
@@ -424,7 +429,7 @@ export default {
     { file: "packages/contracts/src/server.ts", hooks: ["delegation-support"] },
     {
       file: "packages/contracts/src/keybindings.ts",
-      hooks: ["sub-agents", "orchestrator-open", "shortcuts-window"],
+      hooks: ["sub-agents", "orchestrator-open", "hachi-swarm-open", "shortcuts-window"],
     },
     {
       file: "packages/client-runtime/src/operations/commands.test.ts",
@@ -478,6 +483,7 @@ export default {
         "delegation-command",
         "delegation-usage-rpc",
         "orchestrator-rpc",
+        "hachi-swarm-rpc",
       ],
     },
     { file: "apps/server/src/ws.test.ts", hooks: ["loop-ledger-rpc"] },
@@ -589,7 +595,7 @@ export default {
     },
     {
       file: "apps/server/src/mcp/McpHttpServer.ts",
-      hooks: ["loop-mcp-tools", "delegation-mcp-tools", "swarm-guard"],
+      hooks: ["loop-mcp-tools", "delegation-mcp-tools", "hachi-swarm-mcp-tools", "swarm-guard"],
     },
     { file: "apps/server/src/usage/UsageService.ts", hooks: ["loop-pricing"] },
     { file: "apps/server/src/usage/UsageService.test.ts", hooks: ["loop-pricing"] },
@@ -741,7 +747,12 @@ export default {
     },
     {
       file: "apps/server/src/server.ts",
-      hooks: ["prompt-enhance-http", "loop-ledger-rpc", "delegation-instructions"],
+      hooks: [
+        "prompt-enhance-http",
+        "loop-ledger-rpc",
+        "delegation-instructions",
+        "hachi-swarm-service",
+      ],
     },
     { file: "apps/server/src/telemetry/AnalyticsService.ts", hooks: ["telemetry-endpoint"] },
     { file: "apps/server/vite.config.ts", hooks: ["telemetry-endpoint"] },
@@ -881,19 +892,19 @@ export default {
     { file: "apps/server/src/persistence/Sqlite.ts", hooks: ["loop-ledger-table"] },
     {
       file: "apps/server/src/auth/RpcAuthorization.ts",
-      hooks: ["loop-ledger-rpc", "delegation-usage-rpc"],
+      hooks: ["loop-ledger-rpc", "delegation-usage-rpc", "hachi-swarm-rpc"],
     },
     {
       file: "apps/server/src/observability/RpcInstrumentation.ts",
-      hooks: ["loop-ledger-rpc", "delegation-usage-rpc", "orchestrator-rpc"],
+      hooks: ["loop-ledger-rpc", "delegation-usage-rpc", "orchestrator-rpc", "hachi-swarm-rpc"],
     },
     {
       file: "packages/contracts/src/rpc.ts",
-      hooks: ["loop-ledger-rpc", "delegation-usage-rpc", "orchestrator-rpc"],
+      hooks: ["loop-ledger-rpc", "delegation-usage-rpc", "orchestrator-rpc", "hachi-swarm-rpc"],
     },
     {
       file: "packages/client-runtime/src/state/server.ts",
-      hooks: ["loop-ledger-query", "delegation-usage-query", "orchestrator-rpc"],
+      hooks: ["loop-ledger-query", "delegation-usage-query", "orchestrator-rpc", "hachi-swarm-rpc"],
     },
     { file: "apps/web/src/components/ui/standalone-page.tsx", hooks: ["brand-lockup"] },
     { file: "apps/web/src/composer-logic.ts", hooks: ["mode-slash-type", "loop-slash-items"] },
@@ -930,6 +941,7 @@ export default {
         "loop-ledger-contract",
         "delegation-contract",
         "orchestrator-contract",
+        "hachi-swarm-contract",
         "linux-desktop-contract",
       ],
     },
@@ -1110,7 +1122,17 @@ export default {
       file: "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
       hooks: ["approval-detail-browser"],
     },
-    { file: "packages/contracts/src/clientRpcPermissions.ts", hooks: ["orchestrator-rpc"] },
+    {
+      file: "packages/contracts/src/clientRpcPermissions.ts",
+      hooks: ["orchestrator-rpc", "hachi-swarm-rpc"],
+    },
+    { file: "apps/server/src/provider/AgentContextBudget.test.ts", hooks: ["hachi-swarm-budget"] },
+    { file: "apps/web/src/rightPanelStore.ts", hooks: ["hachi-swarm-panel"] },
+    { file: "apps/web/src/components/RightPanelTabs.tsx", hooks: ["hachi-swarm-panel"] },
+    {
+      file: "apps/web/src/components/chat/RightPanelSurfaceContent.tsx",
+      hooks: ["hachi-swarm-panel"],
+    },
     {
       file: "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts",
       hooks: ["swarm-guard"],
@@ -1297,6 +1319,17 @@ export default {
     { path: "apps/desktop/src/app/KodoProfileNames.ts", why: "Kodo profile directory names" },
     { path: "README.md", why: "Kodo's README", upstreamHasIt: true },
     { path: "assets/readme/", why: "Illustrations and screenshot for Kodo's README" },
+    { path: "packages/contracts/src/kodoSwarmBoard.ts", why: "Swarm board contracts" },
+    { path: "packages/shared/src/kodoSwarmBoard.ts", why: "Swarm pure timeline/graph logic" },
+    { path: "packages/shared/src/kodoSwarmBoard.test.ts", why: "Swarm pure logic tests" },
+    { path: "apps/server/src/kodo/swarm/swarmBoardStore.ts", why: "Swarm board store" },
+    { path: "apps/server/src/kodo/swarm/swarmBoardStore.test.ts", why: "Swarm board store tests" },
+    { path: "apps/server/src/kodo/swarm/swarmBoardService.ts", why: "Swarm board service" },
+    { path: "apps/server/src/mcp/kodoSwarmBoardToolkit.ts", why: "Swarm MCP board/plan tools" },
+    {
+      path: "apps/web/src/kodo/swarm/",
+      why: "Swarm 4-panel UI (Overview, Board, Members, Graph)",
+    },
     {
       path: "apps/web/src/components/T3Wordmark.tsx",
       why: "Kodo emblem drawn under upstream's component name",
@@ -1479,6 +1512,8 @@ export default {
       "packages/client-runtime/src/state/projectEntities.test.ts",
       "packages/client-runtime/src/state/threadShell.test.ts",
       "packages/shared/src/kodoOrchestrator.test.ts",
+      "packages/shared/src/kodoSwarmBoard.test.ts",
+      "apps/server/src/kodo/swarm/swarmBoardStore.test.ts",
       "apps/desktop/gnome-extension/captureService.test.js",
       "apps/desktop/src/app/DesktopAppIdentity.test.ts",
       "apps/desktop/src/app/DesktopClerk.test.ts",

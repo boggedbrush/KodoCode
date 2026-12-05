@@ -43,7 +43,7 @@ export interface KodoLeadSetInput {
 export function decideKodoLeadSet(input: KodoLeadSetInput): KodoLeadSetResult {
   const { requested, thread, actor } = input;
   if (thread.lead?.kind === "swarm") {
-    return refuse("The Orchestrator is always read-only, and nothing changes that.");
+    return refuse("Shō (将) is always read-only, and nothing changes that.");
   }
   if (requested !== null && requested.kind !== "sub-agents") {
     return refuse("Only sub-agents can be turned on for a thread in this version.");
@@ -64,7 +64,7 @@ export function decideKodoLeadSet(input: KodoLeadSetInput): KodoLeadSetResult {
       kodoInteractionModeRank(input.limit.interactionMode) < kodoInteractionModeRank("code")
     ) {
       return refuse(
-        "This sender is in a read-only mode (Ask, Plan or Review), and sub-agents change what a thread spends and starts, so it cannot change them.",
+        "This sender is in a read-only mode (Ask, Design or Review), and sub-agents change what a thread spends and starts, so it cannot change them.",
       );
     }
   }

@@ -47,6 +47,7 @@ import { ScheduledTaskService } from "../scheduledTasks/ScheduledTaskService.ts"
 import { SecretRequests } from "../secrets/SecretRequests.ts";
 import { ServerSettingsService } from "../serverSettings.ts";
 import { KodoLeadUsage } from "../kodo/delegation/leadUsage.ts";
+import { KodoSwarmBoard } from "../kodo/swarm/swarmBoardService.ts";
 import { SourceControlRepositoryService } from "../sourceControl/SourceControlRepositoryService.ts";
 import { GitVcsDriver } from "../vcs/GitVcsDriver.ts";
 import { VcsStatusBroadcaster } from "../vcs/VcsStatusBroadcaster.ts";
@@ -71,6 +72,7 @@ const handlerServices = (
     Layer.mock(GitVcsDriver)({}),
     Layer.mock(GitWorkflowService)({}),
     Layer.mock(KodoLeadUsage)({}),
+    Layer.mock(KodoSwarmBoard)({}),
     Layer.mock(ManagedProjectFolders)({ namedProjectsRoot: "" }),
     Layer.mock(McpProviderSessions)({}),
     Layer.mock(OrchestratorV2)({}),
@@ -135,7 +137,7 @@ const scope = (input: {
   issuedAt: 0,
 });
 
-const REFUSAL = "is not available to the Orchestrator";
+const REFUSAL = "is not available to Shō (将)";
 
 /** Whether the call came back refused by the Orchestrator's allowlist, as opposed to anything else it did. */
 const refused = (
@@ -209,6 +211,9 @@ it("lists only reads of projects and threads, and the tools that start and stop 
     "delegate_task",
     "t3_project_list",
     "t3_project_read",
+    "t3_swarm_board_post",
+    "t3_swarm_board_read",
+    "t3_swarm_plan_set",
     "t3_thread_list",
     "t3_thread_read",
     "t3_thread_search",

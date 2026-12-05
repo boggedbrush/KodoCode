@@ -36,7 +36,7 @@ export interface KodoComposerModel {
 
 const MODE_LABEL: Record<string, string> = {
   ask: "Ask",
-  plan: "Plan",
+  plan: "Design",
   code: "Code",
   review: "Review",
   orchestrator: "Lead", // KODO: sub-agents - a lead's turns read the Orchestrator slot
@@ -132,7 +132,7 @@ export function resolveKodoComposerModel(input: {
       label: input.mode === "orchestrator" ? "Lead model" : `${label} default`,
       title:
         (input.mode === "orchestrator"
-          ? "This thread leads sub-agents, so its turns run on the Orchestrator model (Settings, Models by mode)."
+          ? "This thread leads sub-agents, so its turns run on the Lead / Shō (将) model (Settings, Models by mode)."
           : `${label} mode runs on this model (Settings, Models by mode).`) +
         " Pick another model to override it for the next message." +
         (providerChange === null

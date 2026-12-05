@@ -4,7 +4,7 @@
 
 **The orchestration layer between you and your AI harnesses.**
 
-Ask. Plan. Code. Review. Give each step its own space.
+Ask. Design. Code. Review. Give each step its own space.
 
 [![Desktop downloads](https://img.shields.io/badge/Kodo_Code-Desktop-0ea5e9?style=for-the-badge&labelColor=0c1a2e)](https://github.com/boggedbrush/KodoCode/releases/latest)
 [![Four workflow modes](https://img.shields.io/badge/Workflow-4_Modes-a78bfa?style=for-the-badge&labelColor=2e1065)](#four-modes-one-intention)
@@ -20,7 +20,7 @@ Ask. Plan. Code. Review. Give each step its own space.
 
 > Most tools force a choice between a good harness and a good workflow.
 
-Kodo Code is a fork of [T3 Code](https://github.com/pingdotgg/t3code), a minimal GUI for coding agents. Kodo keeps that foundation and adds its own visual design and a workflow that separates exploration, planning, implementation, and review.
+Kodo Code is a fork of [T3 Code](https://github.com/pingdotgg/t3code), a minimal GUI for coding agents. Kodo keeps that foundation and adds its own visual design and a workflow that separates exploration, design, implementation, and review.
 
 |                                                              | The friction                    | What Kodo gives you                         |
 | :----------------------------------------------------------: | :------------------------------ | :------------------------------------------ |
@@ -43,12 +43,12 @@ Each mode has its own job. Move between them as the work calls for it.
 
 ```mermaid
 flowchart LR
-    ASK("Ask · Explore") --> PLAN("Plan · Strategize")
-    PLAN --> CODE("Code · Execute")
+    ASK("Ask · Explore") --> DESIGN("Design · Architect")
+    DESIGN --> CODE("Code · Execute")
     CODE --> REVIEW("Review · Validate")
 
     style ASK    fill:#1e293b,stroke:#475569,color:#e2e8f0
-    style PLAN   fill:#1e3a5f,stroke:#3b82f6,color:#bfdbfe
+    style DESIGN fill:#451a03,stroke:#f59e0b,color:#fde68a
     style CODE   fill:#14532d,stroke:#22c55e,color:#bbf7d0
     style REVIEW fill:#2e1065,stroke:#a78bfa,color:#ddd6fe
 ```
@@ -63,11 +63,11 @@ Ask questions about the codebase or trace a behavior before deciding what to cha
 </details>
 
 <details>
-<summary><img src="./assets/readme/plan.svg" width="16" alt="" /> <b>Plan</b> &nbsp;—&nbsp; decide before building</summary>
+<summary><img src="./assets/readme/plan.svg" width="16" alt="" /> <b>Design</b> &nbsp;—&nbsp; decide before building</summary>
 
-Work out the steps, tradeoffs, and checks before changing files.
+Work out what to build, how it should behave, how it fits the project, and why the chosen approach makes sense—across UX, APIs, infrastructure, data, product specs, or agent workflows—before changing files. Distinguish verified constraints from assumptions and produce the lightest useful artifact with clear decisions and acceptance criteria.
 
-> Plan a fix for reconnecting after a provider restarts.
+> Design a reconnect flow after a provider restarts, including failure states and acceptance criteria.
 
 </details>
 
@@ -100,21 +100,21 @@ Use **Enhance** in the composer to refine a draft for the active mode. The rewri
 <details>
 <summary><img src="./assets/readme/settings.svg" width="16" alt="" /> <b>Per-mode default models</b></summary>
 
-Assign a default model and reasoning effort to Ask, Plan, Code, Review, Lead / Orchestrator, and Judge in **Settings → Threads**. Threads fall back to their own model for any slot left unset.
+Assign a default model and reasoning effort to Ask, Design, Code, Review, Lead / Shō (将), and Judge in **Settings → Threads**. Threads fall back to their own model for any slot left unset.
 
 </details>
 
 <details>
 <summary><img src="./assets/readme/plan.svg" width="16" alt="" /> <b>Server-side Loop</b></summary>
 
-Run `/loop` to step through Plan, Code, Review, and Judge on the server with a configurable budget, optional plan approval, a structured summary, and lifetime savings tracked on the Usage page.
+Run `/loop` to step through Design, Code, Review, and Judge on the server with a configurable budget, optional design approval, a structured summary, and lifetime savings tracked on the Usage page.
 
 </details>
 
 <details>
-<summary><img src="./assets/readme/mind.svg" width="16" alt="" /> <b>Sub-agents &amp; Orchestrator</b></summary>
+<summary><img src="./assets/readme/mind.svg" width="16" alt="" /> <b>Shō (将) &amp; Sub-agents</b></summary>
 
-Turn on Sub-agents to let a read-only lead delegate tasks to workers on smaller models, or coordinate across every project from the pinned [Orchestrator](./docs/user/orchestrator.md) with approval-gated task starts and a Needs-you inbox.
+Turn on **Sub-agents** on any thread to delegate tasks to parallel workers, or coordinate across every project from the pinned [Shō (将)](./docs/user/orchestrator.md)—your cross-project orchestrator—with approval-gated task starts, a Needs-you inbox, and the 4-panel Swarm side pane (**Overview**, **Board**, **Members**, and **Graph** with Hive and Mentions views). Opening Shō and turning on Sub-agents are separate actions.
 
 </details>
 

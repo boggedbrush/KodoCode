@@ -95,7 +95,7 @@ export const makeKodoSwarmService = (deps: KodoSwarmDeps) => {
   const requireEnabled = Effect.gen(function* () {
     const settings = yield* deps.settings;
     if (!settings.enabled) {
-      return yield* fail("The Orchestrator is turned off in Settings.");
+      return yield* fail("Shō (将) is turned off in Settings.");
     }
     return settings;
   });
@@ -201,7 +201,7 @@ export const makeKodoSwarmService = (deps: KodoSwarmDeps) => {
     const settings = yield* requireEnabled;
     const model = settings.baseModel;
     if (model === null) {
-      return yield* fail("Choose a default model in Settings before opening the Orchestrator.");
+      return yield* fail("Choose a default model in Settings before opening Shō (将).");
     }
     yield* requireSupport(model);
     yield* ensureProject;
@@ -221,9 +221,7 @@ export const makeKodoSwarmService = (deps: KodoSwarmDeps) => {
       if (live !== undefined) {
         // The new conversation must be makeable before the old one goes.
         if (settings.baseModel === null) {
-          return yield* fail(
-            "Choose a default model in Settings before resetting the Orchestrator.",
-          );
+          return yield* fail("Choose a default model in Settings before resetting Shō (将).");
         }
         yield* requireSupport(settings.baseModel);
         const workers = yield* deps.threads
@@ -231,12 +229,12 @@ export const makeKodoSwarmService = (deps: KodoSwarmDeps) => {
           .pipe(Effect.mapError((cause) => fail("Its workers could not be read.", cause)));
         if (workers > 0) {
           return yield* fail(
-            `${plural(workers, "worker is", "workers are")} still running. Use Stop all in the Orchestrator conversation, then reset.`,
+            `${plural(workers, "worker is", "workers are")} still running. Use Stop all in the Shō (将) conversation, then reset.`,
           );
         }
         if (isBusy(live.shell)) {
           return yield* fail(
-            "The Orchestrator is in the middle of a turn or waiting on you. Stop it, then reset.",
+            "Shō (将) is in the middle of a turn or waiting on you. Stop it, then reset.",
           );
         }
         yield* deps.threads

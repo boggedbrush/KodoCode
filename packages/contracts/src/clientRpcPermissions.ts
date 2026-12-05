@@ -45,6 +45,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   // Creates the Orchestrator's project and thread on first use.
   [WS_METHODS.serverEnsureKodoOrchestrator]: AuthOrchestrationOperateScope, // KODO: orchestrator-rpc
   [WS_METHODS.serverResetKodoOrchestrator]: AuthOrchestrationOperateScope, // KODO: orchestrator-rpc
+  [WS_METHODS.serverPostKodoSwarmMessage]: AuthOrchestrationOperateScope, // KODO: hachi-swarm-rpc
+  [WS_METHODS.serverUpdateKodoSwarmPlan]: AuthOrchestrationOperateScope, // KODO: hachi-swarm-rpc
   [WS_METHODS.sourceControlCloneRepository]: AuthSourceControlWriteScope,
   [WS_METHODS.sourceControlPublishRepository]: AuthSourceControlWriteScope,
   [WS_METHODS.sourceControlStar]: AuthSourceControlWriteScope,

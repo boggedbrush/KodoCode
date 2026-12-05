@@ -1,12 +1,28 @@
-# Orchestrator
+# Shō (将)
 
-The Orchestrator is one conversation across all your projects, pinned as the first row of the
+**Shō (将)** is your cross-project orchestrator: one conversation pinned as the first row of the
 thread list. Ask it what is running, what changed, or to start work in a project. It reads status
-anywhere, and it never edits files or runs commands itself.
+anywhere, coordinates on the shared **Swarm** board, and never edits files or runs commands itself.
+Opening **Shō (将)** and turning on **Sub-agents** on a regular thread are separate actions.
 
-## Open it
+## Swarm panel
 
-Click **Orchestrator** at the top of the thread list. The dot beside it is grey when it is idle,
+Click **Swarm** in the delegation bar on **Shō (将)** or any **Sub-agents** lead thread to open
+the 4-panel Swarm side pane:
+
+- **Overview** — shows the active goal, aggregate task progress, outcome-grouped **Threads** with
+  expandable task checklists and member badges, and **The team**.
+- **Board** — chronological shared message board (`#seq`, `@author → @mentions`, search/filter)
+  where agents and you can post updates directly (`t3_swarm_board_post`, `t3_swarm_board_read`).
+- **Members** — searchable roster of active members and collapsible **Retired** workers; click any
+  member to jump straight into their thread.
+- **Graph** — interactive timeline replay scrubber with **Hive** (honeycomb view centered on
+  **Shō (将)** / Lead) and **Mentions** (directed `@mention` graph with `Hide inactive` and
+  `Expand @all`).
+
+## Open Shō (将)
+
+Click **Shō (将)** at the top of the thread list. The dot beside it is grey when it is idle,
 blue while it works, and amber when it needs you. It is blue while the Orchestrator itself is
 running and also while any worker it started is running, even after the Orchestrator has finished
 its turn. It is amber for an approval or a question from the Orchestrator or from one of its
@@ -15,7 +31,7 @@ alone stays at the top left of the window; click it to open the conversation. A 
 the title says why it needs you (**Start approval**, **Approval**, **Worker approval**,
 **Question**, **Usage limit** with its reset, or **Error**), or what it is doing: **Working 3m**
 (whole minutes, updated once a minute) and **waiting on 2 workers**. You can also use
-**Open Orchestrator** in the command palette, and bind a key to `orchestrator.open` in **Settings →
+**Open Shō (将)** in the command palette, and bind a key to `orchestrator.open` in **Settings →
 Keybindings**. On mobile it is the first row of the thread list, and it scrolls away with the list.
 
 Notifications for the Orchestrator work like any thread's, so a question it asks reaches you even
@@ -24,7 +40,7 @@ when the window is in the background.
 It is made the first time you open it, in its own folder under your T3 data directory, and it
 does not appear in the thread or project lists. If its model cannot receive the T3 tools (an agent
 that does not mount them), the row shows a warning with the reason, and so does Settings. The
-conversation's title is always **Orchestrator**; it is never renamed.
+conversation's title is always **Shō (将)**; it is never renamed.
 
 There is one per environment: the window shows the one on its primary environment, and mobile the
 one on the environment you selected. The Orchestrators of other environments you have linked are not
@@ -87,16 +103,16 @@ names the used percent, the limit and when the window resets.
 
 ## Settings
 
-**Settings → Threads → Orchestrator** has:
+**Settings → Threads → Shō (将)** has:
 
-- **Show the Orchestrator** turns the row off and hides the command; it does not stop the
-  Orchestrator, and a conversation you reach another way still answers. It waits while workers are
+- **Show Shō (将)** turns the row off and hides the command; it does not stop Shō (将),
+  and a conversation you reach another way still answers. It waits while workers are
   running, a turn is in progress or a question is open, with the reason shown, because turning the
   row off would hide the way to stop or answer them. The conversation is kept.
-- **Ask before the Orchestrator starts work**, on by default, as above.
-- **Reset conversation** starts the Orchestrator's conversation again from nothing. It is refused while
-  workers are running or a turn or a question is open. It also repairs the Orchestrator if its
+- **Ask before Shō (将) starts work**, on by default, as above.
+- **Reset conversation** starts the Shō (将) conversation again from nothing. It is refused while
+  workers are running or a turn or a question is open. It also repairs Shō (将) if its
   conversation or its folder was lost: opening it again makes them anew. Work its workers already did
   is not touched.
-- Its model, the **Lead / Orchestrator** model under **Models by mode**. They are the same setting,
+- Its model, the **Lead / Shō (将)** model under **Models by mode**. They are the same setting,
   and it follows the default model until you set it.

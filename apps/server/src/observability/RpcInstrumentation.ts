@@ -94,6 +94,9 @@ const RPC_AGGREGATES = {
   [WS_METHODS.serverRefreshUsageRates]: "server",
   [WS_METHODS.serverGetKodoLoopLedger]: "server", // KODO: loop-ledger-rpc
   [WS_METHODS.serverGetKodoDelegationUsage]: "server", // KODO: delegation-usage-rpc
+  [WS_METHODS.serverGetKodoSwarmSnapshot]: "server", // KODO: hachi-swarm-rpc
+  [WS_METHODS.serverPostKodoSwarmMessage]: "server", // KODO: hachi-swarm-rpc
+  [WS_METHODS.serverUpdateKodoSwarmPlan]: "server", // KODO: hachi-swarm-rpc
   [WS_METHODS.serverEnsureKodoOrchestrator]: "server", // KODO: orchestrator-rpc
   [WS_METHODS.serverResetKodoOrchestrator]: "server", // KODO: orchestrator-rpc
   [WS_METHODS.serverSignalProcess]: "server",

@@ -11,7 +11,10 @@ export const KODO_ORCHESTRATOR_TOOLS: ReadonlySet<string> = new Set([
   "task_cancel",
   "t3_usage_status",
   "delegate_task",
+  "t3_swarm_board_post",
+  "t3_swarm_board_read",
+  "t3_swarm_plan_set",
 ]);
 
 export const kodoSwarmToolRefusal = (toolName: string): string =>
-  `${toolName} is not available to the Orchestrator. It can read projects, threads and usage, and start work with delegate_task in a project the person names.`;
+  `${toolName} is not available to Shō (将). It can read projects, threads and usage, coordinate on the shared board, and start work with delegate_task in a project the person names.`;

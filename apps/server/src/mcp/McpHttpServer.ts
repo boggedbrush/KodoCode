@@ -65,6 +65,7 @@ import {
   layerService as KodoLoopToolsService,
 } from "./kodoLoopToolkit.ts"; // KODO: loop-mcp-tools
 import { KodoDelegationToolkit, layer as KodoDelegationHandlers } from "./kodoDelegationToolkit.ts"; // KODO: delegation-mcp-tools
+import { KodoSwarmBoardToolkit, layer as KodoSwarmBoardHandlers } from "./kodoSwarmBoardToolkit.ts"; // KODO: hachi-swarm-mcp-tools
 import { isSwarmScope, swarmToolRefusalResult } from "./kodoSwarmGuard.ts"; // KODO: swarm-guard
 import { KODO_ORCHESTRATOR_TOOLS } from "../kodo/swarm/swarmAllowlist.ts"; // KODO: swarm-guard
 import * as PreviewHandlers from "./toolkits/preview/handlers.ts";
@@ -1226,6 +1227,12 @@ export const layerKodoDelegationToolkit = toolkitRegistration(
   KodoDelegationHandlers,
 );
 
+// KODO: hachi-swarm-mcp-tools - shared board and plan tools for Kodo Swarm and Shō (将).
+const layerKodoSwarmBoardToolkit = toolkitRegistration(
+  KodoSwarmBoardToolkit,
+  KodoSwarmBoardHandlers,
+);
+
 const layerWorktreeToolkitRegistration = toolkitRegistration(
   WorktreeToolkit,
   WorktreeHandlers.layer,
@@ -1304,6 +1311,7 @@ export const layerTools = Layer.mergeAll(
   layerThreadToolkit,
   layerKodoLoopToolkit, // KODO: loop-mcp-tools
   layerKodoDelegationToolkit, // KODO: delegation-mcp-tools
+  layerKodoSwarmBoardToolkit, // KODO: hachi-swarm-mcp-tools
   layerAttachmentToolkit,
   layerProjectRegistration,
   layerEnvironmentToolkit,

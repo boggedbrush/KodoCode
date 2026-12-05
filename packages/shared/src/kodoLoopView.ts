@@ -14,7 +14,7 @@ import {
 const KODO_LOOP_STAGE_ORDER: ReadonlyArray<KodoLoopStage> = ["plan", "code", "review", "judge"];
 
 export const KODO_LOOP_STAGE_LABEL: Record<KodoLoopStage, string> = {
-  plan: "Plan",
+  plan: "Design",
   code: "Code",
   review: "Review",
   judge: "Judge",
@@ -60,7 +60,7 @@ export function kodoLoopTitle(loop: KodoLoopHeadline): string {
     case "active":
       return place;
     case "held":
-      return loop.hold === "plan_approval" ? `${place} · Plan ready` : `${place} · Waiting`;
+      return loop.hold === "plan_approval" ? `${place} · Design ready` : `${place} · Waiting`;
     case "done":
       return `Loop complete after ${loop.round} round${loop.round === 1 ? "" : "s"}`;
     case "stopped":
@@ -73,7 +73,7 @@ export function kodoLoopTitle(loop: KodoLoopHeadline): string {
 export function kodoLoopHeldReason(loop: KodoLoopHeadline): string | null {
   if (loop.status !== "held") return null;
   return loop.hold === "plan_approval"
-    ? "The plan is ready. Approve it to start coding, or stop the loop. A message you send also stops it."
+    ? "The design is ready. Approve it to start coding, or stop the loop. A message you send also stops it."
     : "A stage is waiting for a request to be answered. The loop continues once it is.";
 }
 
@@ -219,9 +219,9 @@ export function kodoLoopStageLine(record: KodoLoopStageRecord): string {
   switch (record.stage) {
     case "plan":
       return failed
-        ? "No plan was produced."
-        : said === undefined || said.toLowerCase() === "plan"
-          ? "Plan ready."
+        ? "No design was produced."
+        : said === undefined || said.toLowerCase() === "plan" || said.toLowerCase() === "design"
+          ? "Design ready."
           : said;
     case "code":
       return failed ? "The coding stage failed." : (said ?? "Coding finished.");

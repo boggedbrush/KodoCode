@@ -68,16 +68,18 @@ default and the only mode that can change your workspace; new threads always
 start in it.
 
 - **Ask** answers questions about the code. Read-only.
-- **Plan** works out an approach and presents a plan; nothing changes until you
-  accept it. Read-only.
+- **Design** works out what to build, how it should behave, verified constraints vs. assumptions,
+  key decisions, acceptance criteria, and any implementation plan; nothing changes until you
+  approve it. Read-only.
 - **Code** implements changes.
-- **Review** reviews your working changes. Read-only. The **Review** button on a turn's
-  changed-files card switches the thread to Review and puts a request to review that turn in the
-  composer; you press send. It is not offered on workers, on the Orchestrator, or while a turn runs.
+- **Review** reviews your working changes against any approved design, decisions, and acceptance
+  criteria. Read-only. The **Review** button on a turn's changed-files card switches the thread to
+  Review and puts a request to review that turn in the composer; you press send. It is not offered
+  on workers, on Shō (将), or while a turn runs.
 
-Switch with the chip, with **Shift+Tab** in the composer (it cycles Ask, Plan,
+Switch with the chip, with **Shift+Tab** in the composer (it cycles Ask, Design,
 Code, Review; in a nested list item it outdents instead), or by sending `/ask`,
-`/plan`, `/code` or `/review` on its own. The mode belongs to the thread: it is
+`/design` (or `/plan`), `/code` or `/review` on its own. The mode belongs to the thread: it is
 saved on the server as soon as you switch, and every client that has the thread
 open follows it. Messages sent from the phone, from a connected app or by a
 background agent run in the thread's current mode. Read-only modes ask the
@@ -89,21 +91,21 @@ of steering the running turn. A queued message runs in whatever mode the thread 
 in when it starts, so switching to Code while messages are queued asks you to
 remove them first.
 
-When a Plan turn finishes with a plan, a banner offers **Implement in Code**.
-Accepting switches the thread to Code and starts a turn that implements the plan.
-**Keep planning** dismisses the banner; replying also keeps the thread in Plan.
-Providers that do not produce a separate plan offer the same choice for the
-agent's final reply. If the turn cannot start, the thread returns to Plan and the
+When a Design turn finishes, a banner offers **Implement in Code**.
+Accepting switches the thread to Code and starts a turn that implements the approved design with its
+decisions and acceptance criteria intact. **Keep designing** dismisses the banner; replying also
+keeps the thread in Design. Providers that do not produce a separate plan artifact offer the same
+choice for the agent's final reply. If the turn cannot start, the thread returns to Design and the
 banner stays. Accepting is unavailable while messages are queued.
 
 ### Models by mode
 
 By default every mode runs on the thread's model. To give a mode its own, open
 **Settings → Threads → Models by mode** and pick a model (and reasoning effort)
-for Ask, Plan, Code or Review. **Use the thread's model** clears a mode. Judge appears
+for Ask, Design, Code or Review. **Use the thread's model** clears a mode. Judge appears
 below them as a role: a [loop](#loops)'s judging stage uses it, and it follows the Review
-model until you set it. **Lead / Orchestrator** is the model of a thread that has
-[Sub-agents](#sub-agents) on; it follows the thread's own model until you set it.
+model until you set it. **Lead / Shō (将)** is the model of a thread that has
+[Sub-agents](#sub-agents) on and of [Shō (将)](./orchestrator.md); it follows the thread's own model until you set it.
 
 - The composer shows the model the current mode will use, labelled "Ask default"
   (or the mode's name), and updates as you switch modes. Hover the label for the
@@ -196,7 +198,7 @@ over there. Starting a loop as the first message of a new thread works, except w
 gets a new worktree: the worktree is made while the first stage would already run, so
 create the thread first and send `/loop` in it.
 
-- Plan, Review and the Judge are read-only; only Code changes your workspace, under
+- Design, Review and the Judge are read-only; only Code changes your workspace, under
   the thread's usual permission mode. Each stage runs in its own mode and on that
   mode's model, and the thread's own model is unchanged afterwards. Every stage starts
   a fresh conversation and is told everything it needs: the request, the plan, the
@@ -236,20 +238,20 @@ create the thread first and send `/loop` in it.
   loop stops on an unreadable Judge answer, and carries on with the raw text of an
   unreadable review). In Review-mode replies and the loop's Judge replies a valid block
   shows as a compact list inside the reply (mobile shows the same as plain text). An
-  example block in an Ask, Plan or Code reply is left as written.
+  example block in an Ask, Design or Code reply is left as written.
 - The findings card with **Fix in Code** is for a Review-mode turn that is the newest run
   on the thread when no loop is running. A loop ends with its Judge, so after a loop
   there is no findings card; the list is in the loop's review reply.
 
-### Plan approval, budget and the summary
+### Design approval, budget and the summary
 
-Settings → Threads → **Loop** sets the defaults (rounds, plan approval, budget). `/loop 5 …`
+Settings → Threads → **Loop** sets the defaults (rounds, design approval, budget). `/loop 5 …`
 overrides only the rounds.
 
-- **Plan approval.** _Ask me first_ holds the loop after the plan. The card says the plan
-  is ready; **Approve plan** starts coding and **Stop** ends the loop. A message you send
+- **Design approval.** _Ask me first_ holds the loop after the Design stage. The card says the design
+  is ready; **Approve design** starts coding and **Stop** ends the loop. A message you send
   also ends it. The hold survives a reload and a server restart. On mobile, a banner above the
-  composer shows "Loop · Round 2 of 3 · Review", **Stop** and **Approve plan**, and
+  composer shows "Loop · Round 2 of 3 · Review", **Stop** and **Approve design**, and
   how it ended.
 - **Budget.** A loop stops before its next stage when the provider that stage will use is at
   or above the usage-limit percentage (default 90), when its priced cost reaches the cost cap,
@@ -302,7 +304,7 @@ overrides only the rounds.
   are not included.
 
 Agents can use `t3_loop_start`, `t3_loop_stop` and `t3_loop_status`. Start and stop are
-refused when the calling thread is in Ask, Plan or Review mode, and for a thread that leads
+refused when the calling thread is in Ask, Design or Review mode, and for a thread that leads
 sub-agents; reading status is allowed. A thread cannot loop while its own turn is running, so
 `t3_loop_start` needs another idle thread named in `threadId`, and is meant for when you ask for a
 loop.
@@ -314,7 +316,7 @@ work itself. The lead plans, hands each piece to a worker with `delegate_task`, 
 result and checks it before it tells you it is done. Workers are ordinary threads: they show
 inline in the lead's conversation, and you can open one to see what it did or to pick its model.
 
-- **Models.** The lead runs on the **Lead / Orchestrator** model in **Settings → Threads →
+- **Models.** The lead runs on the **Lead / Shō (将)** model in **Settings → Threads →
   Models by mode**, or on the thread's own model when that is unset. A worker runs on the model
   of its own mode: a Code worker on the Code model, a Review worker on the Review model. The lead
   cannot choose a worker's model, whatever it asks for. A model you pick for a message still wins
@@ -325,7 +327,7 @@ inline in the lead's conversation, and you can open one to see what it did or to
   Sub-agents off lets the thread write again, from its next turn; a session that cannot switch
   in place restarts for it, as it does when you change mode.
 - **What workers may do.** A Code thread's lead can start Code workers (they write) and Review
-  workers (they only read). A thread in Ask, Plan or Review never gets a worker that can write:
+  workers (they only read). A thread in Ask, Design or Review never gets a worker that can write:
   its workers are read-only too. A worker never has a broader runtime mode than its thread.
   Workers cannot start workers, threads or loops, fork themselves or message other threads. A
   lead hands work over only with `delegate_task`, in its own environment: it cannot create or
@@ -363,7 +365,7 @@ A loop is cheaper for multi-round work (implement, review, fix until clean), bec
 those rounds without lead turns. You can run `/loop` on a thread that is not leading; a lead does
 not start loops itself, and hands each fix to a new worker. Agents can read and change the switch of
 another idle thread with `t3_sub_agents_status` and `t3_sub_agents_set`; they cannot change their
-own thread's, and a caller in Ask, Plan or Review, or a lead, cannot change any.
+own thread's, and a caller in Ask, Design or Review, or a lead, cannot change any.
 
 ## Custom models
 

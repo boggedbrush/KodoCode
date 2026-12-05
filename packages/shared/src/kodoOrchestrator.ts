@@ -234,9 +234,9 @@ export function kodoNeedsYouRowView(item: KodoNeedsYouItem): {
 } {
   const context =
     item.role === "orchestrator"
-      ? "Orchestrator"
+      ? "Shō (将)"
       : item.role === "orchestrator-worker"
-        ? "Worker of the Orchestrator"
+        ? "Worker of Shō (将)"
         : item.role === "lead"
           ? "Leads sub-agents"
           : `Worker of ${item.leadTitle ?? "a lead"}`;
@@ -377,12 +377,12 @@ export function kodoOrchestratorUnavailableReason(input: {
   >;
 }): string | null {
   if (input.model === null || input.model === undefined) {
-    return "Choose a default model in Settings before opening the Orchestrator.";
+    return "Choose a default model in Settings before opening Shō (将).";
   }
   const provider = input.providers.find(
     (candidate) => candidate.instanceId === input.model?.instanceId,
   );
   const support = provider?.kodoSubAgents;
   if (provider === undefined || support === undefined || support.support !== "none") return null;
-  return `The Orchestrator can't run on ${provider.displayName ?? provider.driver}. ${support.reason ?? "It cannot receive the T3 tools."} Change its model in Settings.`;
+  return `Shō (将) can't run on ${provider.displayName ?? provider.driver}. ${support.reason ?? "It cannot receive the T3 tools."} Change its model in Settings.`;
 }

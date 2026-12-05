@@ -293,7 +293,7 @@ it.effect("resolves read-only modes for the driver a fixture names", () =>
       modelSelection,
     });
     assert.equal(resolved.interactionMode, "plan");
-    assert.isUndefined(resolved.modeInstructions);
+    assert.isString(resolved.modeInstructions);
   }).pipe(Effect.provide(RuntimePolicy.layerForDriver("codex"))),
 );
 

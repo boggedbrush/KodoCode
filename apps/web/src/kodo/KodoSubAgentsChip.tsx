@@ -2,14 +2,14 @@ import { NetworkIcon } from "lucide-react";
 import { memo } from "react";
 
 import { cn } from "~/lib/utils";
-import { ComposerControl, ComposerControlIcon } from "../components/chat/ComposerControl";
+import { ComposerControl } from "../components/chat/ComposerControl";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { useKodoSubAgentsStatus } from "./subAgentsStatus";
 
 const ON_DESCRIPTION =
-  "Sub-agents are on. This thread plans and delegates to workers: Code workers write, Review workers check, each on the model set for its mode (Settings, Models by mode).";
+  "Sub-agents is on. This thread designs, delegates to workers, and verifies their results instead of editing files itself.";
 const OFF_DESCRIPTION =
-  "Sub-agents are off. Turn them on and this thread leads workers instead of doing the work itself.";
+  "Sub-agents is off. Turn it on and this thread leads workers instead of doing the work itself.";
 
 /** The footer switch beside the mode chip: on or off, disabled with its reason when it cannot be flipped. */
 export const KodoSubAgentsChip = memo(function KodoSubAgentsChip(props: { size?: "sm" | "xs" }) {
@@ -30,7 +30,7 @@ export const KodoSubAgentsChip = memo(function KodoSubAgentsChip(props: { size?:
           onClick={() => onToggle(!toggle.checked)}
         >
           <span className={cn("inline-flex items-center", size === "xs" ? "gap-1" : "gap-1.5")}>
-            <ComposerControlIcon icon={NetworkIcon} size={size} />
+            <NetworkIcon aria-hidden className={size === "xs" ? "size-3" : "size-3.5"} />
             <span data-composer-control-label>Sub-agents</span>
           </span>
         </ComposerControl>

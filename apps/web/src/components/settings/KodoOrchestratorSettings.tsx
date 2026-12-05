@@ -27,7 +27,7 @@ import {
 } from "./useScopedSettings";
 
 const WORKERS_RUNNING =
-  "Workers are still running. Use Stop all in the Orchestrator conversation first.";
+  "Workers are still running. Use Stop all in the Shō (将) conversation first.";
 
 /**
  * The Orchestrator: one conversation across all projects, pinned at the top of the thread list. It is
@@ -54,7 +54,7 @@ export function KodoOrchestratorSettings() {
   const onReset = async () => {
     if (environmentId === null || resetting) return;
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      "Reset the Orchestrator conversation? It starts again from nothing. Work its workers already did is not touched.",
+      "Reset the Shō (将) conversation? It starts again from nothing. Work its workers already did is not touched.",
       { variant: "destructive" },
     );
     if (!confirmed) return;
@@ -62,14 +62,14 @@ export function KodoOrchestratorSettings() {
     const result = await reset({ environmentId, input: {} });
     setResetting(false);
     if (result._tag === "Success") {
-      toastManager.add({ type: "success", title: "The Orchestrator conversation was reset" });
+      toastManager.add({ type: "success", title: "Shō (将) conversation was reset" });
       return;
     }
     if (isAtomCommandInterrupted(result)) return;
     const error = squashAtomCommandFailure(result);
     toastManager.add({
       type: "error",
-      title: "The Orchestrator could not be reset",
+      title: "Shō (将) could not be reset",
       description: error instanceof Error ? error.message : "Try again in a moment.",
     });
   };
@@ -80,11 +80,11 @@ export function KodoOrchestratorSettings() {
         serverScoped
         settingKeys={["kodoOrchestratorEnabled"]}
         mixed={mixed}
-        title="Show the Orchestrator"
+        title="Show Shō (将)"
         description={
           holdOff
             ? WORKERS_RUNNING
-            : "One conversation across all your projects. It can read status anywhere and starts work only in a project you name, after you approve it. It never edits files itself."
+            : "Your cross-project orchestrator. One conversation across all your projects. It can read status anywhere and starts work only in a project you name, after you approve it. It never edits files itself."
         }
         status={
           unavailable === null ? undefined : (
@@ -96,15 +96,15 @@ export function KodoOrchestratorSettings() {
         resetAction={
           settings.kodoOrchestratorEnabled ? null : (
             <SettingResetButton
-              label="Orchestrator"
-              tooltip="Show the Orchestrator"
+              label="Shō (将)"
+              tooltip="Show Shō (将)"
               onClick={() => updateSettings({ kodoOrchestratorEnabled: true })}
             />
           )
         }
         control={
           <Switch
-            aria-label="Show the Orchestrator"
+            aria-label="Show Shō (将)"
             mixed={mixed}
             disabled={holdOff}
             checked={mixed ? false : settings.kodoOrchestratorEnabled}
@@ -116,20 +116,20 @@ export function KodoOrchestratorSettings() {
         serverScoped
         settingKeys={["kodoOrchestratorAskBeforeStart"]}
         mixed={mixedAsk}
-        title="Ask before the Orchestrator starts work"
-        description="Each worker it would start waits for your approval in the Orchestrator conversation, with the project, mode and request shown. Off, it starts workers at once. Only you can change this."
+        title="Ask before Shō (将) starts work"
+        description="Each worker it would start waits for your approval in the Shō (将) conversation, with the project, mode and request shown. Off, it starts workers at once. Only you can change this."
         resetAction={
           settings.kodoOrchestratorAskBeforeStart ? null : (
             <SettingResetButton
-              label="Ask before the Orchestrator starts work"
-              tooltip="Ask before the Orchestrator starts work"
+              label="Ask before Shō (将) starts work"
+              tooltip="Ask before Shō (将) starts work"
               onClick={() => updateSettings({ kodoOrchestratorAskBeforeStart: true })}
             />
           )
         }
         control={
           <Switch
-            aria-label="Ask before the Orchestrator starts work"
+            aria-label="Ask before Shō (将) starts work"
             mixed={mixedAsk}
             checked={mixedAsk ? false : settings.kodoOrchestratorAskBeforeStart}
             onCheckedChange={(ask) => updateSettings({ kodoOrchestratorAskBeforeStart: ask })}
@@ -142,7 +142,7 @@ export function KodoOrchestratorSettings() {
         description={
           workers.live > 0
             ? WORKERS_RUNNING
-            : "Starts the Orchestrator's conversation again, and repairs it if it was lost."
+            : "Starts the Shō (将) conversation again, and repairs it if it was lost."
         }
         control={
           <Button

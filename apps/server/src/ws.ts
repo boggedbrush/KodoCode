@@ -100,6 +100,7 @@ import {
   ThreadId,
   type TerminalMetadataStreamEvent,
   type PullRequestRef,
+  KodoSwarmError,
   WS_METHODS,
   WsRpcGroup,
 } from "@t3tools/contracts";
@@ -245,6 +246,7 @@ import * as UsageService from "./usage/UsageService.ts";
 import * as KodoLoopLedger from "./kodo/ledger/LoopLedger.ts"; // KODO: loop-ledger-rpc
 import { makeKodoDelegationUsageReader } from "./kodo/delegation/usageReader.ts"; // KODO: delegation-usage-rpc
 import { makeKodoSwarmService } from "./kodo/swarm/SwarmService.ts"; // KODO: orchestrator-rpc
+import { KodoSwarmBoard } from "./kodo/swarm/swarmBoardService.ts"; // KODO: hachi-swarm-rpc
 import { kodoLeadProvidersRefusal } from "./kodo/delegation/leadCommand.ts"; // KODO: orchestrator-rpc
 import { kodoWorkerCounts } from "./kodo/delegation/leadGuard.ts"; // KODO: orchestrator-rpc
 import * as TraceDiagnostics from "./diagnostics/TraceDiagnostics.ts";
@@ -1528,6 +1530,12 @@ export const layerWsRpc = (
       // KODO: orchestrator-rpc
       const kodoFileSystem = yield* FileSystem.FileSystem;
       const kodoPath = yield* Path.Path;
+      const kodoSwarmBoardOption = yield* Effect.serviceOption(KodoSwarmBoard); // KODO: hachi-swarm-rpc
+      const requireKodoSwarmBoard = Effect.fromOption(kodoSwarmBoardOption).pipe(
+        Effect.mapError(
+          () => new KodoSwarmError({ reason: "Swarm board service is unavailable." }),
+        ),
+      );
       const kodoSwarm = makeKodoSwarmService({
         workspaceRoot: kodoPath.resolve(config.baseDir, "orchestrator"),
         makeFolder: (folder) => kodoFileSystem.makeDirectory(folder, { recursive: true }),
@@ -2808,6 +2816,21 @@ export const layerWsRpc = (
           kodoDelegationUsage.read(threadId), // KODO: delegation-usage-rpc
         [WS_METHODS.serverEnsureKodoOrchestrator]: () => kodoSwarm.ensure, // KODO: orchestrator-rpc
         [WS_METHODS.serverResetKodoOrchestrator]: () => kodoSwarm.reset, // KODO: orchestrator-rpc
+        [WS_METHODS.serverGetKodoSwarmSnapshot]: ({ threadId }) =>
+          Effect.flatMap(requireKodoSwarmBoard, (svc) => svc.getSnapshot(threadId)), // KODO: hachi-swarm-rpc
+        [WS_METHODS.serverPostKodoSwarmMessage]: ({ threadId, body, kind }) =>
+          Effect.flatMap(requireKodoSwarmBoard, (svc) => {
+            const sendPost = svc.postMessage;
+            return sendPost({
+              threadId,
+              body,
+              ...(kind !== undefined ? { kind } : {}),
+              authorHandle: "user",
+              authorThreadId: null,
+            });
+          }), // KODO: hachi-swarm-rpc
+        [WS_METHODS.serverUpdateKodoSwarmPlan]: ({ threadId, plan }) =>
+          Effect.flatMap(requireKodoSwarmBoard, (svc) => svc.setPlan({ threadId, plan })), // KODO: hachi-swarm-rpc
         [WS_METHODS.serverRetryResourceTelemetry]: (_input) => resourceTelemetry.retry,
         [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
         [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),

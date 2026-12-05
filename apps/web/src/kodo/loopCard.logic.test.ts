@@ -62,7 +62,7 @@ describe("the loop card", () => {
   it("names the round and stage", () => {
     expect(kodoLoopTitle(loop())).toBe("Round 2 of 3 · Review");
     expect(kodoLoopTitle(loop({ status: "held", hold: "plan_approval", stage: "code" }))).toBe(
-      "Round 2 of 3 · Code · Plan ready",
+      "Round 2 of 3 · Code · Design ready",
     );
     expect(kodoLoopTitle(loop({ status: "done", stopReason: "complete" }))).toBe(
       "Loop complete after 2 rounds",

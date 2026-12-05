@@ -9,7 +9,8 @@ import type {
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import { lazy, Suspense } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { lazy, Suspense, useState } from "react";
 import SideChatPane from "./SideChatPane";
 import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
@@ -33,6 +34,12 @@ const DevicePanel = lazy(() =>
   import("../device/DevicePanel").then((module) => ({ default: module.DevicePanel })),
 );
 const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
+// KODO: hachi-swarm-panel
+const KodoSwarmPanel = lazy(() =>
+  import("../../kodo/swarm/KodoSwarmPanel").then((module) => ({
+    default: module.KodoSwarmPanel,
+  })),
+);
 
 type RightPanelTerminalProps = Omit<
   PersistentThreadTerminalPanelProps,
@@ -81,6 +88,8 @@ export function RightPanelSurfaceContent(props: {
   readonly sideChatParentPanel: SideChatParentPanel;
 }) {
   const { surface, threadRef, visible, onCloseSurface } = props;
+  const navigate = useNavigate();
+  const [swarmTab, setSwarmTab] = useState<"overview" | "board" | "members" | "graph">("overview");
   if (surface === null) return null;
   switch (surface.kind) {
     case "preview":
@@ -196,6 +205,23 @@ export function RightPanelSurfaceContent(props: {
             onDismissSetup={() => {
               props.onCloseSurface(surface);
               useRightPanelStore.getState().show(threadRef);
+            }}
+          />
+        </Suspense>
+      );
+    case "swarm":
+      return (
+        <Suspense fallback={null}>
+          <KodoSwarmPanel
+            environmentId={props.environmentId}
+            threadId={threadRef.threadId}
+            activeTab={swarmTab}
+            onTabChange={setSwarmTab}
+            onOpenThread={(targetThreadId) => {
+              void navigate({
+                to: "/$environmentId/$threadId",
+                params: { environmentId: props.environmentId, threadId: targetThreadId },
+              });
             }}
           />
         </Suspense>

@@ -1688,8 +1688,19 @@ function OpenCommandPaletteDialog(props: {
     actionItems.push({
       kind: "action",
       value: "action:open-orchestrator",
-      searchTerms: ["orchestrator", "swarm", "all projects", "status", "delegate", "assistant"],
-      title: "Open Orchestrator",
+      searchTerms: [
+        "orchestrator",
+        "swarm",
+        "sho",
+        "shō",
+        "将",
+        "cross-project",
+        "all projects",
+        "status",
+        "delegate",
+        "assistant",
+      ],
+      title: "Open Shō (将)",
       icon: <NetworkIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "orchestrator.open",
       run: async () => {
@@ -1718,7 +1729,7 @@ function OpenCommandPaletteDialog(props: {
     actionItems.push({
       kind: "action",
       value: "action:toggle-sub-agents",
-      searchTerms: ["sub-agents", "subagents", "workers", "delegate", "lead", "orchestrator"],
+      searchTerms: ["sub-agents", "subagents", "swarm", "workers", "delegate", "lead"],
       title: "Toggle sub-agents",
       icon: <NetworkIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "composer.subAgents",

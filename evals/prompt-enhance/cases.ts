@@ -52,7 +52,16 @@ export const cases = [
     mode: "plan",
     draft: "add rate limiting to the api",
     refs: [],
-    rubric: "A request for a plan to add rate limiting. Not an instruction to implement it.",
+    rubric:
+      "A request to design rate limiting for the API (behavior, contracts, decisions, acceptance criteria). Not an instruction to edit files or implement it.",
+  },
+  {
+    id: "design-frontend-ux",
+    mode: "plan",
+    draft: "settings drawer for notifications with keyboard nav and empty state",
+    refs: [],
+    rubric:
+      "A request to design the notifications settings drawer (user journey, layout, keyboard accessibility, empty/failure states, acceptance criteria). Not an instruction to implement it.",
   },
   {
     id: "review-asks-for-a-review",

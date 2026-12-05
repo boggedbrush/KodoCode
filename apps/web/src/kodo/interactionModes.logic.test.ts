@@ -52,6 +52,7 @@ describe("kodo interaction modes", () => {
   });
 
   it("consumes a bare mode command and leaves real messages alone", () => {
+    expect(parseKodoModeSlashCommand("/design")).toBe("plan");
     expect(parseKodoModeSlashCommand("/plan")).toBe("plan");
     expect(parseKodoModeSlashCommand("  /Review \n")).toBe("review");
     expect(parseKodoModeSlashCommand("/plan the migration")).toBeNull();

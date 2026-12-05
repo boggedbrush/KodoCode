@@ -208,7 +208,7 @@ it.effect("serves the endpoint to operators only and returns the failure reason"
 it("shapes the rewrite by the thread's mode, and reads an absent or unknown mode as code", () => {
   const notes = {
     ask: "keep the draft a question about the codebase",
-    plan: "phrase the draft as a request for a plan",
+    plan: "phrase the draft as a request to work out the design",
     review: "phrase the draft as a request to review the working changes",
   } as const;
   const code = buildPromptEnhancementPrompt(draft, "code");

@@ -325,7 +325,7 @@ function settledStep(
   switch (loop.stage) {
     case "plan": {
       const plan = trimmedOrNull(output.planMarkdown) ?? text;
-      if (plan === null) return silent("error", "The plan stage ended without a plan.");
+      if (plan === null) return silent("error", "The design stage ended without a design.");
       const conclusion = firstSayingLine(plan);
       return {
         kind: "advance",

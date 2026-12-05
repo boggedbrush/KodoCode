@@ -89,14 +89,14 @@ export function KodoLoopSettings() {
         title="Loop models"
         description={
           allUnset
-            ? "Plan, Code and Review have no model set above, so a loop runs every stage on the thread's own model and saves nothing. Give Code a cheaper model to make it worth running."
-            : "A loop runs Plan, Code, Review and Judge on the models set above. The Judge uses its own model, or the Review model when it has none, and also serves as the reference for the savings estimate."
+            ? "Design, Code and Review have no model set above, so a loop runs every stage on the thread's own model and saves nothing. Give Code a cheaper model to make it worth running."
+            : "A loop runs Design, Code, Review and Judge on the models set above. The Judge uses its own model, or the Review model when it has none, and also serves as the reference for the savings estimate."
         }
       />
       <SettingsRow
         {...rowProps}
         title="Rounds"
-        description={`How many plan, code, review and judge rounds a loop runs before it stops, 1 to ${KODO_LOOP_MAX_ROUNDS}. /loop 5 your request sets it for one loop.`}
+        description={`How many design, code, review and judge rounds a loop runs before it stops, 1 to ${KODO_LOOP_MAX_ROUNDS}. /loop 5 your request sets it for one loop.`}
         resetAction={reset("rounds", loop.defaultMaxRounds !== defaults.defaultMaxRounds, {
           defaultMaxRounds: defaults.defaultMaxRounds,
         })}
@@ -113,9 +113,9 @@ export function KodoLoopSettings() {
       />
       <SettingsRow
         {...rowProps}
-        title="Plan approval"
-        description="Ask me first holds the loop after the plan so you can read it; approve it to start coding, or stop. Sending a message also stops the loop."
-        resetAction={reset("plan approval", loop.planApproval !== defaults.planApproval, {
+        title="Design approval"
+        description="Ask me first holds the loop after the Design stage so you can review the design and plan; approve it to start coding, or stop. Sending a message also stops the loop."
+        resetAction={reset("design approval", loop.planApproval !== defaults.planApproval, {
           planApproval: defaults.planApproval,
         })}
         control={
@@ -125,7 +125,7 @@ export function KodoLoopSettings() {
               if (value === "auto" || value === "ask") patch({ planApproval: value });
             }}
           >
-            <SelectTrigger size="sm" className="w-full sm:w-52" aria-label="Plan approval">
+            <SelectTrigger size="sm" className="w-full sm:w-52" aria-label="Design approval">
               <SelectValue>{APPROVAL_LABEL[loop.planApproval]}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>

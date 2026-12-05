@@ -38,7 +38,7 @@ import type {
   ThreadInteractionMode,
 } from "@t3tools/contracts";
 // KODO: composer-mode-props
-import { isKodoModeSlashCommand } from "../../kodo/interactionModes.logic";
+import { kodoModeForSlashCommand } from "../../kodo/interactionModes.logic";
 // KODO: mode-models-composer
 import { resolveKodoComposerModel } from "../../kodo/modeModels.logic";
 // KODO: usage-slash-select
@@ -1953,13 +1953,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     if (item.type === "slash-command") {
       // KODO: mode-slash-select
-      if (isKodoModeSlashCommand(item.command)) {
+      const selectedKodoMode = kodoModeForSlashCommand(item.command);
+      if (selectedKodoMode !== null) {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
         });
         if (applied) {
           setComposerHighlightedItemId(null);
-          handleInteractionModeChange(item.command);
+          handleInteractionModeChange(selectedKodoMode);
         }
         return;
       }

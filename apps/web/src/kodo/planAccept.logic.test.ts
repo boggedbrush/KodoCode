@@ -241,7 +241,7 @@ describe("kodo plan acceptance turn", () => {
   it("implements an artifact plan as a Code turn linked to the plan", () => {
     const offer = find([plan("a", "run-1", "active", "# Ship it\n\n1. do\n")], "run-1")!;
     expect(buildPlanAcceptanceTurn({ threadId: ThreadId.make("thread-1"), offer })).toEqual({
-      text: "PLEASE IMPLEMENT THIS PLAN:\n# Ship it\n\n1. do",
+      text: "PLEASE IMPLEMENT THIS PLAN:\nFollow the design decisions and satisfy all acceptance criteria in the approved design below.\n\n# Ship it\n\n1. do",
       interactionMode: "code",
       sourceProposedPlan: { threadId: "thread-1", planId: "a" },
     });
@@ -260,7 +260,65 @@ describe("kodo plan acceptance turn", () => {
     });
     expect(turn.interactionMode).toBe("code");
     expect(turn.sourceProposedPlan).toBeUndefined();
-    expect(turn.text).toMatch(/plan you just presented/);
+    expect(turn.text).toMatch(/design you just presented/);
+    expect(turn.text).toMatch(/acceptance criteria/);
+  });
+
+  it("carries both frontend and nonvisual design decisions and acceptance criteria intact into Code", () => {
+    const frontendDesign = [
+      "# Notification Preferences Drawer",
+      "## Verified constraints",
+      "- Existing Settings drawer uses Base UI Dialog.",
+      "## Decisions",
+      "- Use a right-anchored drawer with keyboard focus trap and Escape-to-close.",
+      "- Show inline retry banner on save failure without discarding unsaved toggles.",
+      "## Acceptance criteria",
+      "- Tab cycles strictly within the drawer while open.",
+      "- Empty state explains how to connect a notification channel.",
+    ].join("\n");
+    const frontendTurn = buildPlanAcceptanceTurn({
+      threadId: ThreadId.make("t-fe"),
+      offer: {
+        kind: "artifact",
+        key: "plan:p-fe",
+        id: PlanId.make("p-fe"),
+        markdown: frontendDesign,
+        title: "Notification Preferences Drawer",
+      },
+    });
+    expect(frontendTurn.interactionMode).toBe("code");
+    expect(frontendTurn.text).toContain(
+      "Follow the design decisions and satisfy all acceptance criteria",
+    );
+    expect(frontendTurn.text).toContain("keyboard focus trap and Escape-to-close");
+    expect(frontendTurn.text).toContain("Tab cycles strictly within the drawer while open.");
+
+    const nonvisualDesign = [
+      "# Idempotent Webhook Ingestion API",
+      "## Verified constraints",
+      "- SQLite store uses single-writer transactions.",
+      "## Decisions",
+      "- Enforce HMAC-SHA256 signature verification at the edge before parsing JSON.",
+      "- Deduplicate deliveries by `(provider, delivery_id)` unique index with 24h retention.",
+      "## Acceptance criteria",
+      "- Duplicate delivery IDs return 200 without re-enqueuing work.",
+      "- Invalid signatures return 401 before touching SQLite.",
+    ].join("\n");
+    const nonvisualTurn = buildPlanAcceptanceTurn({
+      threadId: ThreadId.make("t-be"),
+      offer: {
+        kind: "artifact",
+        key: "plan:p-be",
+        id: PlanId.make("p-be"),
+        markdown: nonvisualDesign,
+        title: "Idempotent Webhook Ingestion API",
+      },
+    });
+    expect(nonvisualTurn.interactionMode).toBe("code");
+    expect(nonvisualTurn.text).toContain("HMAC-SHA256 signature verification");
+    expect(nonvisualTurn.text).toContain(
+      "Duplicate delivery IDs return 200 without re-enqueuing work.",
+    );
   });
 });
 
@@ -326,7 +384,7 @@ describe("kodo plan acceptance run", () => {
     const result = await outcome;
     expect(result).toMatchObject({ status: "failed", stage: "turn" });
     expect(result.status === "failed" ? result.message : "").toBe(
-      "provider offline The thread also could not return to Plan: socket",
+      "provider offline The thread also could not return to Design: socket",
     );
   });
 
