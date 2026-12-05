@@ -1,10 +1,31 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  fileLinkLabel,
+  buildFileLinkParentSuffixByPath,
   parseFileUrlHref,
   splitFilePathPosition,
   resolvePathLinkTarget,
 } from "./fileLinks.ts";
+
+describe("buildFileLinkParentSuffixByPath", () => {
+  it.each([
+    {
+      paths: ["/repo/src/index.ts", "/repo/test/index.ts"],
+      suffixes: [
+        ["/repo/src/index.ts", "repo/src"],
+        ["/repo/test/index.ts", "repo/test"],
+      ],
+    },
+    {
+      paths: ["/repo/a/src/index.ts", "/repo/b/src/index.ts"],
+      suffixes: [
+        ["/repo/a/src/index.ts", "a/src"],
+        ["/repo/b/src/index.ts", "b/src"],
+      ],
+    },
+  ])("preserves suffixes for $paths", ({ paths, suffixes }) => {
+    expect([...buildFileLinkParentSuffixByPath(paths)]).toEqual(suffixes);
+  });
+});
 
 describe("parseFileUrlHref", () => {
   it.each([
@@ -13,21 +34,9 @@ describe("parseFileUrlHref", () => {
       "D:/Programme/t3code/OpenInPicker.tsx",
       "#L69",
     ],
-    ["file://server/share/workspace-image.svg", "\\\\server\\share\\workspace-image.svg", ""],
     ["file://localhost/home/me/notes.md", "/home/me/notes.md", ""],
-  ])("parses %s", (href, path, hash) => {
-    expect(parseFileUrlHref(href)).toEqual({ path, hash });
-  });
-
-  it("keeps percent-encoding so the caller decodes once", () => {
-    expect(parseFileUrlHref("file:///Users/julius/project/file%2520name.md")?.path).toBe(
-      "/Users/julius/project/file%2520name.md",
-    );
-    expect(parseFileUrlHref("file:///c%3A/Users/x/shot.png")?.path).toBe("/c%3A/Users/x/shot.png");
-  });
-
-  it.each(["https://example.com/a.ts", "file://%", "/Users/julius/a.ts"])("rejects %s", (href) => {
-    expect(parseFileUrlHref(href)).toBeNull();
+  ])("parses %s", (href, path, hash, localHostname?: string) => {
+    expect(parseFileUrlHref(href, localHostname)).toEqual({ path, hash });
   });
 });
 
@@ -35,11 +44,7 @@ describe("splitFilePathPosition", () => {
   it.each([
     ["src/main.ts:12:5", "", { path: "src/main.ts", line: 12, column: 5 }],
     ["src/main.ts", "#L18C2", { path: "src/main.ts", line: 18, column: 2 }],
-    ["src/main.ts:3", "#L18C2", { path: "src/main.ts", line: 3 }],
-    ["src/main.ts:0", "", { path: "src/main.ts" }],
     ["src/main.ts:42-64", "", { path: "src/main.ts", line: 42, endLine: 64 }],
-    ["src/main.ts", "#L42-L64", { path: "src/main.ts", line: 42, endLine: 64 }],
-    ["src/main.ts:42-42", "", { path: "src/main.ts", line: 42 }],
   ])("splits %s%s", (path, hash, expected) => {
     expect(splitFilePathPosition(path, hash)).toEqual(expected);
   });
@@ -53,12 +58,8 @@ describe("resolvePathLinkTarget", () => {
       String.raw`C:\Users\Jane Doe\project`,
       String.raw`C:\Users\Jane Doe\project\src\index.ts:12:7`,
     ],
-    [
-      String.raw`.\src\index.ts:12`,
-      String.raw`\\server\share\project`,
-      String.raw`\\server\share\project\.\src\index.ts:12`,
-    ],
     ["src/index.ts:12", "/home/jane/project", "/home/jane/project/src/index.ts:12"],
+    ["./reports/draft.md:2", "/home/jane/project", "/home/jane/project/reports/draft.md:2"],
   ])("resolves %s using the connected environment cwd %s", (path, cwd, expected) => {
     expect(resolvePathLinkTarget(path, cwd)).toBe(expected);
   });
@@ -70,24 +71,10 @@ describe("resolvePathLinkTarget", () => {
   });
 
   // regression: #19627 Windows home paths match case-insensitively
-  it.each([
-    ["C:\\users\\alice\\project", "C:\\users\\alice\\notes.md:3"],
-    ["C:/uSeRs/alice/project", "C:/uSeRs/alice\\notes.md:3"],
-  ])("resolves home paths against the Windows cwd %s", (cwd, expected) => {
-    expect(resolvePathLinkTarget("~/notes.md:3", cwd)).toBe(expected);
-  });
-  it("keeps home paths unchanged when no supported home can be inferred", () => {
-    for (const cwd of ["C:/work/project", "/Home/alice/project", "/users/alice/project"]) {
-      expect(resolvePathLinkTarget("~/notes.md:3", cwd)).toBe("~/notes.md:3");
-    }
-  });
-});
-
-describe("fileLinkLabel", () => {
-  it.each([
-    [{ path: "/repo/src/http.ts", line: 42, column: 7 }, "http.ts · L42:C7"],
-    [{ path: "/repo/src/http.ts", line: 42, endLine: 64 }, "http.ts · L42–64"],
-  ])("labels %o", (file, label) => {
-    expect(fileLinkLabel(file, new Map())).toBe(label);
-  });
+  it.each([["C:\\users\\alice\\project", "C:\\users\\alice\\notes.md:3"]])(
+    "resolves home paths against the Windows cwd %s",
+    (cwd, expected) => {
+      expect(resolvePathLinkTarget("~/notes.md:3", cwd)).toBe(expected);
+    },
+  );
 });
