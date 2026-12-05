@@ -1,0 +1,578 @@
+/*
+ * First-run welcome page (kodo/KodoWelcomeHero.tsx, kodo/KodoWelcomeWalkthrough.tsx, and
+ * WelcomePage.tsx). Motion and banner follow the Kodo website: the same rise curve and incense
+ * smoke, except the smoke stops after a few wisps instead of looping forever.
+ */
+
+[data-kodo-welcome-hero],
+[data-kodo-welcome-sections],
+[data-kodo-walkthrough] {
+  --kodo-parchment: #6b6253;
+  --kodo-parchment-muted: #857b69;
+  --kodo-smoke: #77716c;
+  --kodo-on-mode: #ffffff;
+  --kodo-fill: rgb(0 0 6 / 6%);
+}
+
+.dark [data-kodo-welcome-hero],
+.dark [data-kodo-welcome-sections],
+.dark [data-kodo-walkthrough] {
+  --kodo-parchment: #c4bba8;
+  --kodo-parchment-muted: #8f8676;
+  --kodo-smoke: #9a9490;
+  --kodo-on-mode: #141418;
+  --kodo-fill: rgb(255 255 255 / 7%);
+}
+
+[data-kodo-parchment] {
+  color: var(--kodo-parchment);
+}
+
+/* Banner: the octagon stays ink in both themes, like the app icon. */
+[data-kodo-banner] .kodo-oct {
+  fill: #141418;
+  stroke: #2a2a2e;
+  stroke-width: 1.5;
+}
+[data-kodo-banner] .kodo-oct-inner {
+  fill: none;
+  stroke: #3a3a40;
+  stroke-width: 0.5;
+}
+[data-kodo-banner] .kodo-kanji {
+  font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 72px;
+  font-weight: 500;
+  fill: #c4bba8;
+  text-anchor: middle;
+}
+[data-kodo-banner] .kodo-brand {
+  font-family: "Noto Serif", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 56px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  fill: var(--kodo-parchment);
+}
+[data-kodo-banner] .kodo-tagline {
+  font-family: "Noto Serif", "Times New Roman", Georgia, serif;
+  font-size: 24px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  fill: var(--kodo-parchment-muted);
+}
+[data-kodo-banner] .kodo-holder {
+  fill: #1e1e22;
+  stroke: #3a3a40;
+  stroke-width: 1.2;
+}
+[data-kodo-banner] .kodo-holder-rim {
+  fill: none;
+  stroke: #4a4a50;
+  stroke-width: 0.6;
+}
+/* Incense stick and ember, as in the asset. */
+[data-kodo-banner] .kodo-stick-0 {
+  stop-color: #8a6a40;
+}
+[data-kodo-banner] .kodo-stick-1 {
+  stop-color: #a08050;
+}
+[data-kodo-banner] .kodo-stick-2 {
+  stop-color: #907048;
+}
+[data-kodo-banner] .kodo-core-0 {
+  stop-color: #ffc070;
+}
+[data-kodo-banner] .kodo-core-1 {
+  stop-color: #d07030;
+}
+[data-kodo-banner] .kodo-core-2 {
+  stop-color: #a04820;
+}
+[data-kodo-banner] .kodo-halo-0 {
+  stop-color: #ff8040;
+  stop-opacity: 0.3;
+}
+[data-kodo-banner] .kodo-halo-1 {
+  stop-color: #ff6020;
+  stop-opacity: 0;
+}
+[data-kodo-banner] .kodo-ember-spark {
+  fill: #ffd090;
+}
+[data-kodo-banner] .kodo-smoke {
+  fill: none;
+  stroke: var(--kodo-smoke);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  opacity: 0;
+}
+[data-kodo-banner] .kodo-smoke-4 {
+  stroke-width: 0.7;
+}
+
+/* Mode tour: the website's mode pill. The thumb slides to the active mode and takes its
+   colour; the panel's frame and send dot follow. */
+[data-kodo-mode-pill] {
+  background-color: var(--kodo-fill);
+}
+[data-kodo-mode-pill-thumb] {
+  position: absolute;
+  inset-block: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem) / 4);
+  border-radius: 9999px;
+  background-color: var(--kodo-mode);
+  transform: translateX(calc(var(--kodo-step) * 100%));
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.5s ease;
+}
+[data-kodo-mode-pill] > button {
+  transition:
+    color 0.3s ease,
+    background-color 0.2s ease;
+}
+[data-kodo-mode-pill] > button:not([data-active]):hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+[data-kodo-mode-pill] > button[data-active] {
+  color: var(--kodo-on-mode);
+}
+[data-kodo-mode-pill] > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+[data-kodo-mode-panel] {
+  background-color: var(--card);
+  border-color: color-mix(in srgb, var(--kodo-mode) 45%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--kodo-mode) 9%, transparent),
+    0 14px 40px -18px color-mix(in srgb, var(--kodo-mode) 45%, transparent);
+  transition:
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+/* Mirrors the composer's send button: a mode-coloured circle with an up arrow. */
+[data-kodo-mode-send] {
+  color: var(--kodo-on-mode);
+  background-color: var(--kodo-mode);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 1px 3px color-mix(in srgb, var(--kodo-mode) 35%, transparent);
+  transition: background-color 0.5s ease;
+}
+[data-kodo-mode-tour] [data-kodo-enhance="enhanced"],
+[data-kodo-mode-tour] [data-kodo-enhance="enhanced"] svg {
+  color: var(--kodo-mode);
+}
+
+/* Step indicator shared by Screen 1 and Screen 2. */
+[data-kodo-step-pill] {
+  background-color: var(--kodo-fill);
+}
+[data-kodo-step-badge][data-active] {
+  background-color: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+/* Agent carousel (KodoAgentCarousel): a scroller holding two identical copies of the logos,
+   advanced by the component. A welcome-page exception to "no continuous animation": it scrolls
+   only while on screen, stops while the pointer is on it, and never moves under reduced motion. */
+[data-kodo-agent-scroller] {
+  /* The track is far wider than the card; without this it widens the whole page. */
+  contain: inline-size;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+[data-kodo-agent-scroller]::-webkit-scrollbar {
+  display: none;
+}
+[data-kodo-agent-track] {
+  width: max-content;
+}
+html[data-theme-id="kodo"] [data-kodo-agent-carousel] {
+  margin-inline: -0.875rem;
+  margin-bottom: 0.25rem;
+  padding-inline: 0.875rem;
+  border-bottom: 1px solid var(--adw-card-border);
+}
+html[data-theme-id="kodo"] [data-kodo-agent-strip] {
+  margin-inline: -0.875rem;
+}
+
+/* The arrows show only while the pointer is on the strip, or when one has keyboard focus. */
+[data-kodo-agent-arrow] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+[data-kodo-agent-strip]:hover [data-kodo-agent-arrow],
+[data-kodo-agent-arrow]:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+[data-kodo-agent-tile] {
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+[data-kodo-agent-tile]:hover {
+  transform: translateY(-3px) scale(1.08);
+}
+[data-kodo-agent-tile]:active {
+  transform: scale(0.96);
+}
+[data-kodo-agent-tile][data-open] {
+  transform: translateY(-3px) scale(1.12);
+  border-color: var(--kodo-parchment);
+  box-shadow: 0 6px 18px -8px var(--kodo-parchment);
+}
+/* With one agent open, the rest step back. */
+[data-kodo-agent-track][data-paused] [data-kodo-agent-tile]:not([data-open]):not(:hover) {
+  opacity: 0.4;
+}
+[data-kodo-agent-badge] {
+  color: var(--kodo-on-mode);
+  box-shadow: 0 0 0 2px var(--background);
+}
+[data-kodo-agent-badge="ready"] {
+  background: var(--success);
+}
+[data-kodo-agent-badge="needs"] {
+  background: var(--warning);
+}
+[data-kodo-agent-spotlight] {
+  background: var(--kodo-fill);
+}
+
+/* Registry agents in the "Add more agents" fold (KodoMoreAgents). */
+[data-kodo-registry-agent] {
+  cursor: pointer;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s ease;
+}
+[data-kodo-registry-agent]:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: var(--kodo-parchment);
+}
+[data-kodo-registry-agent]:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Group notes stay hidden in upstream's label-column layout. */
+[data-kodo-section-note] {
+  display: none;
+}
+
+/* Clickable rows answer the pointer: the "Add more agents" fold and the import row. */
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"],
+[data-kodo-welcome-sections] label:has(> [data-kodo-projects-invite]) {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"]:hover,
+[data-kodo-welcome-sections] label:has(> [data-kodo-projects-invite]):hover {
+  background-color: var(--kodo-fill);
+}
+[data-kodo-welcome-sections] label:has(> [data-kodo-projects-invite]) {
+  margin-block: -0.25rem;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+/* The agent logos in the fold come into colour and fan out, a preview of what it holds. */
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] {
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] > * {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"]:hover > span[aria-hidden] {
+  opacity: 1;
+  filter: none;
+}
+[data-kodo-welcome-sections]
+  [data-slot="collapsible-trigger"]:hover
+  > span[aria-hidden]
+  > :nth-child(n + 2) {
+  transform: translateX(calc((var(--kodo-fan, 1) * 3px)));
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] > :nth-child(3) {
+  --kodo-fan: 2;
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] > :nth-child(4) {
+  --kodo-fan: 3;
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] > :nth-child(5) {
+  --kodo-fan: 4;
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] > :nth-child(6) {
+  --kodo-fan: 5;
+}
+[data-kodo-welcome-sections] [data-slot="collapsible-trigger"] > span[aria-hidden] > :nth-child(7) {
+  --kodo-fan: 6;
+}
+
+/* An agent's icon lights up under the pointer. */
+[data-kodo-welcome-sections] > section:first-child > div:last-child > div > span:first-child {
+  transition:
+    color 0.2s ease,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-kodo-welcome-sections] > section:first-child > div:last-child > div:hover > span:first-child {
+  color: var(--foreground);
+  transform: scale(1.12);
+}
+
+/* Under the Kodo theme each band is an AdwPreferencesGroup: bold title, a note, a boxed list. */
+html[data-theme-id="kodo"] [data-kodo-welcome-sections] {
+  display: grid;
+  gap: 1.75rem;
+  border-top: 0;
+}
+html[data-theme-id="kodo"] [data-kodo-welcome-sections] > section {
+  display: block;
+  padding: 0;
+  border-bottom: 0;
+}
+html[data-theme-id="kodo"] [data-kodo-welcome-sections] > section > h2 {
+  margin-bottom: 0.5rem;
+  padding-inline: 0.125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--foreground);
+}
+html[data-theme-id="kodo"]
+  [data-kodo-welcome-sections]
+  > section
+  > h2:has(+ [data-kodo-section-note]) {
+  margin-bottom: 0.125rem;
+}
+html[data-theme-id="kodo"] [data-kodo-section-note] {
+  display: block;
+  margin-bottom: 0.625rem;
+  padding-inline: 0.125rem;
+}
+html[data-theme-id="kodo"] [data-kodo-welcome-sections] > section > div:last-child {
+  padding: 0.375rem 0.875rem;
+  background-color: var(--card);
+  border: 1px solid var(--adw-card-border);
+  border-radius: 12px;
+}
+
+/* Screen 2 walkthrough chapter cards match the AdwPreferencesGroup look. */
+html[data-theme-id="kodo"] [data-kodo-walkthrough-card] {
+  background-color: var(--card);
+  border-color: var(--adw-card-border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Top to bottom, once: banner, greeting, each group, then the Continue row. */
+  [data-kodo-welcome-hero] > *,
+  [data-kodo-welcome-sections] > section,
+  [data-kodo-welcome-sections] + div,
+  [data-kodo-welcome-sections] + div + p {
+    animation: kodo-welcome-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-kodo-welcome-hero] > :nth-child(1) {
+    animation-delay: 0.05s;
+  }
+  [data-kodo-welcome-hero] > :nth-child(2) {
+    animation-delay: 0.18s;
+  }
+  [data-kodo-welcome-hero] > :nth-child(3) {
+    animation-delay: 0.28s;
+  }
+  [data-kodo-welcome-sections] > section:nth-child(1) {
+    animation-delay: 0.38s;
+  }
+  [data-kodo-welcome-sections] > section:nth-child(2) {
+    animation-delay: 0.48s;
+  }
+  [data-kodo-welcome-sections] > section:nth-child(3) {
+    animation-delay: 0.58s;
+  }
+  [data-kodo-welcome-sections] + div {
+    animation-delay: 0.68s;
+  }
+  [data-kodo-welcome-sections] + div + p {
+    animation-delay: 0.76s;
+  }
+
+  /* Screen 2 walkthrough cards enter cleanly from top to bottom. */
+  [data-kodo-walkthrough] > * {
+    animation: kodo-welcome-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-kodo-walkthrough] > :nth-child(1) {
+    animation-delay: 0.04s;
+  }
+  [data-kodo-walkthrough] > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  [data-kodo-walkthrough] > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  [data-kodo-walkthrough] > :nth-child(4) {
+    animation-delay: 0.28s;
+  }
+  [data-kodo-walkthrough] > :nth-child(5) {
+    animation-delay: 0.36s;
+  }
+
+  /* Logos pop in one after another; backwards fill only, so hover keeps its easing after. */
+  [data-kodo-agent-tile] {
+    animation: kodo-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(0.5s + var(--kodo-step) * 0.05s);
+  }
+  /* Registry agents pop in one after another as the fold opens. */
+  [data-kodo-registry-agent] {
+    animation: kodo-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(var(--kodo-step) * 0.04s);
+  }
+  /* An opened agent rises into view under the stream. */
+  [data-kodo-agent-spotlight] {
+    animation: kodo-mode-swap 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-kodo-agent-spotlight-logo] {
+    animation: kodo-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+  }
+
+  /* Each switch of the tour brings the next mode's panel in. */
+  [data-kodo-mode-panel-body],
+  [data-kodo-walkthrough-panel] {
+    animation: kodo-mode-swap 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Enhance rewrites the example in place. */
+  [data-kodo-mode-prompt] {
+    animation: kodo-mode-swap 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Agents arrive one by one, and a ready agent's check lands with a small bounce. */
+  [data-kodo-welcome-sections] > section:first-child > div:last-child > * {
+    animation: kodo-welcome-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-kodo-welcome-sections] > section:first-child > div:last-child > :nth-child(1) {
+    animation-delay: 0.45s;
+  }
+  [data-kodo-welcome-sections] > section:first-child > div:last-child > :nth-child(2) {
+    animation-delay: 0.52s;
+  }
+  [data-kodo-welcome-sections] > section:first-child > div:last-child > :nth-child(3) {
+    animation-delay: 0.59s;
+  }
+  [data-kodo-welcome-sections] > section:first-child > div:last-child > :nth-child(n + 4) {
+    animation-delay: 0.66s;
+  }
+  [data-kodo-welcome-sections] .text-success-foreground > svg {
+    animation: kodo-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s both;
+  }
+
+  /* The projects Kodo offers to pick up pop in after the row. */
+  [data-kodo-project-chip] {
+    animation: kodo-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(0.7s + var(--kodo-step) * 0.09s);
+  }
+
+  /* Each wisp rises three times, then the smoke clears and the ember rests (~23s). */
+  [data-kodo-banner] .kodo-smoke {
+    animation: kodo-smoke-rise 6s ease-out 3;
+  }
+  [data-kodo-banner] .kodo-smoke-1 {
+    --kodo-drift: 8px, -12px;
+    animation-delay: 0.6s;
+  }
+  [data-kodo-banner] .kodo-smoke-2 {
+    --kodo-drift: -6px, -14px;
+    animation-delay: 2.1s;
+  }
+  [data-kodo-banner] .kodo-smoke-3 {
+    --kodo-drift: 5px, -10px;
+    animation-delay: 3.6s;
+  }
+  [data-kodo-banner] .kodo-smoke-4 {
+    --kodo-drift: -7px, -11px;
+    animation-delay: 5.1s;
+  }
+  [data-kodo-banner] .kodo-ember {
+    animation: kodo-ember-glow 2.5s ease-in-out 0.6s 9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-kodo-agent-tile],
+  [data-kodo-registry-agent] {
+    transition: none;
+  }
+  [data-kodo-banner] .kodo-smoke-1,
+  [data-kodo-banner] .kodo-smoke-3 {
+    stroke-dashoffset: 0;
+    opacity: 0.14;
+  }
+  [data-kodo-mode-pill-thumb],
+  [data-kodo-mode-panel],
+  [data-kodo-mode-send] {
+    transition: none;
+  }
+}
+
+@keyframes kodo-welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes kodo-mode-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
+
+@keyframes kodo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes kodo-smoke-rise {
+  0% {
+    stroke-dashoffset: 300;
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  6% {
+    opacity: 0.3;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--kodo-drift));
+  }
+}
+
+@keyframes kodo-ember-glow {
+  50% {
+    opacity: 0.75;
+  }
+}

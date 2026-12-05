@@ -193,6 +193,14 @@ describe("evaluateBrandCodemod", () => {
     ...options,
     files: ["src/**/*.ts"],
     exclude: ["**/*.test.ts"],
+    overrides: [
+      {
+        files: ["src/build.ts"],
+        expression: "APP_FILE_NAME",
+        importName: "APP_FILE_NAME",
+        why: "os",
+      },
+    ],
     keep: [
       { file: "src/legacy.ts", why: "legacy names" },
       { file: "src/shim.ts", text: "Written by", why: "marker" },
@@ -201,6 +209,7 @@ describe("evaluateBrandCodemod", () => {
   const files = {
     "src/a.ts": 'import { b } from "./b.ts";\nexport const m = "T3 Code failed";\n',
     "src/a.test.ts": 'export const t = "T3 Code";\n',
+    "src/build.ts": 'import { b } from "./b.ts";\nexport const product = "T3 Code";\n',
     "src/legacy.ts": 'export const old = "T3 Code (Alpha)";\n',
     "src/shim.ts": 'import { b } from "./b.ts";\nexport const M = "Written by T3 Code";\n',
     "src/bad.ts": 'import { b } from "./b.ts";\nexport const ok = b === "T3 Code";\n',
@@ -213,7 +222,7 @@ describe("evaluateBrandCodemod", () => {
     const results = evaluateBrandCodemod(config, io, false);
     assert.deepStrictEqual(
       results.map((result) => `${result.id}:${result.status}`),
-      ["src/a.ts:pending", "src/bad.ts:mismatch"],
+      ["src/a.ts:pending", "src/bad.ts:mismatch", "src/build.ts:pending"],
     );
     assert.include(results[1]?.details.join("\n"), "src/bad.ts:2: string used in a comparison");
     assert.deepStrictEqual(io.writes, []);
@@ -223,6 +232,8 @@ describe("evaluateBrandCodemod", () => {
     const io = memoryIo(files);
     evaluateBrandCodemod(config, io, true);
     assert.include(textOf(io, "src/a.ts"), "`${APP_BASE_NAME} failed`");
+    assert.include(textOf(io, "src/build.ts"), "import { APP_FILE_NAME } from");
+    assert.include(textOf(io, "src/build.ts"), "`${APP_FILE_NAME}`");
     assert.strictEqual(textOf(io, "src/legacy.ts"), files["src/legacy.ts"]);
     assert.strictEqual(textOf(io, "src/shim.ts"), files["src/shim.ts"]);
     assert.strictEqual(textOf(io, "src/a.test.ts"), files["src/a.test.ts"]);

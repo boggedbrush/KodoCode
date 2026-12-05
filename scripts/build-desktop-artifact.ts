@@ -16,7 +16,7 @@ import {
 } from "@electron/asar";
 
 import {
-  APP_BASE_NAME,
+  APP_FILE_NAME,
   APP_ID,
   APP_MAINTAINER,
   APP_PACKAGE_NAME,
@@ -2769,8 +2769,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? `${APP_BASE_NAME} (Nightly)`
-    : (desktopPackageJson.productName ?? APP_BASE_NAME);
+    ? `${APP_FILE_NAME} (Nightly)`
+    : (desktopPackageJson.productName ?? APP_FILE_NAME);
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -2846,13 +2846,13 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       extendInfo: {
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
-        NSLocalNetworkUsageDescription: `${APP_BASE_NAME} connects to devices on your local network for remote environments and commands run by terminals and coding agents.`,
-        NSCalendarsUsageDescription: `Commands you run in ${APP_BASE_NAME} may need access to your calendars.`,
-        NSCalendarsFullAccessUsageDescription: `Commands you run in ${APP_BASE_NAME} may need to read and write your calendar events.`,
-        NSCalendarsWriteOnlyAccessUsageDescription: `Commands you run in ${APP_BASE_NAME} may need to add events to your calendars.`,
-        NSScreenCaptureUsageDescription: `${APP_BASE_NAME} captures the active window when you use the window capture shortcut.`,
-        NSCameraUsageDescription: `${APP_BASE_NAME} lets commands run by terminals and coding agents use the camera.`,
-        NSMicrophoneUsageDescription: `${APP_BASE_NAME} lets commands run by terminals and coding agents use the microphone.`,
+        NSLocalNetworkUsageDescription: `${APP_FILE_NAME} connects to devices on your local network for remote environments and commands run by terminals and coding agents.`,
+        NSCalendarsUsageDescription: `Commands you run in ${APP_FILE_NAME} may need access to your calendars.`,
+        NSCalendarsFullAccessUsageDescription: `Commands you run in ${APP_FILE_NAME} may need to read and write your calendar events.`,
+        NSCalendarsWriteOnlyAccessUsageDescription: `Commands you run in ${APP_FILE_NAME} may need to add events to your calendars.`,
+        NSScreenCaptureUsageDescription: `${APP_FILE_NAME} captures the active window when you use the window capture shortcut.`,
+        NSCameraUsageDescription: `${APP_FILE_NAME} lets commands run by terminals and coding agents use the camera.`,
+        NSMicrophoneUsageDescription: `${APP_FILE_NAME} lets commands run by terminals and coding agents use the microphone.`,
         // macOS lists an app under Default web browser only when it opens web
         // pages as documents as well as http and https links (see protocols).
         CFBundleDocumentTypes: [
@@ -2866,7 +2866,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       },
       protocols: [
         {
-          name: `${APP_BASE_NAME}`,
+          name: `${APP_FILE_NAME}`,
           schemes: ["t3code", "t3code-dev"],
         },
         {
@@ -2921,7 +2921,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       maintainer: APP_MAINTAINER,
       protocols: [
         {
-          name: `${APP_BASE_NAME}`,
+          name: `${APP_FILE_NAME}`,
           schemes: ["t3code", "t3code-dev"],
         },
       ],
@@ -3887,7 +3887,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     ...(macWebAuthn ? { t3codeWebAuthn: macWebAuthn } : {}),
     private: true,
     packageManager: rootPackageJson.packageManager,
-    description: `${APP_BASE_NAME} is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.`,
+    description: `${APP_FILE_NAME} is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.`,
     license: "MIT",
     // KODO: brand-homepage-author - homepage/author
     homepage: APP_REPOSITORY_URL,
@@ -4208,7 +4208,7 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
     Flag.optional,
   ),
 }).pipe(
-  Command.withDescription(`Build a desktop artifact for ${APP_BASE_NAME}.`),
+  Command.withDescription(`Build a desktop artifact for ${APP_FILE_NAME}.`),
   Command.withHandler((input) => Effect.flatMap(resolveBuildOptions(input), buildDesktopArtifact)),
 );
 

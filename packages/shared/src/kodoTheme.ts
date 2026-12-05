@@ -4,6 +4,7 @@ import {
   type ThemeColors,
   type ThemeDefinition,
 } from "./themePalettes.js";
+import { APP_BASE_NAME } from "./appBrand.js";
 
 /**
  * The Kodo Code theme as a libadwaita 1.6 (GNOME 47/48) palette, added through
@@ -207,7 +208,7 @@ const KODO_DARK_THEME_COLORS: ThemeColors = {
 
 export const KODO_THEME: ThemeDefinition = {
   id: KODO_THEME_ID,
-  label: "Kodo Code",
+  label: APP_BASE_NAME,
   appearance: "light",
   colors: KODO_LIGHT_THEME_COLORS,
   variants: { dark: KODO_DARK_THEME_COLORS },

@@ -101,6 +101,17 @@ const BrandCodemod = Schema.Struct({
   // Files the codemod owns: exact paths or globs, minus `exclude`.
   files: Schema.Array(Schema.NonEmptyString),
   exclude: Schema.Array(Schema.NonEmptyString),
+  // Files whose literals take another expression instead; the first match wins.
+  overrides: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        files: Schema.Array(Schema.NonEmptyString),
+        expression: Schema.NonEmptyString,
+        importName: Schema.NonEmptyString,
+        why: Schema.NonEmptyString,
+      }),
+    ),
+  ),
   // Deliberate keeps. `text` is a substring of the literal's source; without it the whole file is kept.
   keep: Schema.Array(
     Schema.Struct({
@@ -275,8 +286,16 @@ const semanticProblems = (manifest: KodoManifest): string[] => {
   if (codemod) {
     for (const file of codemod.files) path("brandCodemod.files", file, true);
     for (const keep of codemod.keep) path("brandCodemod.keep", keep.file, true);
-    if (codemod.expression.includes("}") || codemod.expression.includes("`")) {
-      problems.push("brandCodemod.expression must be a plain expression such as APP_BASE_NAME.");
+    for (const override of codemod.overrides ?? []) {
+      for (const file of override.files) path("brandCodemod.overrides", file, true);
+    }
+    for (const expression of [
+      codemod.expression,
+      ...(codemod.overrides ?? []).map((override) => override.expression),
+    ]) {
+      if (expression.includes("}") || expression.includes("`")) {
+        problems.push("brandCodemod.expression must be a plain expression such as APP_BASE_NAME.");
+      }
     }
   }
   for (const file of manifest.verify.testFiles) path("verify.testFiles", file, false);

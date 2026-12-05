@@ -1,4 +1,8 @@
-import { APP_BASE_NAME, APP_RELEASE_STAGE_LABEL } from "@t3tools/shared/appBrand";
+import {
+  APP_BASE_NAME,
+  APP_FILE_NAME, // KODO: ascii-runtime-name
+  APP_RELEASE_STAGE_LABEL,
+} from "@t3tools/shared/appBrand";
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
@@ -201,7 +205,7 @@ describe("DesktopAppIdentity", () => {
 
         const runtimeName = calls.setName[0];
         assert.isDefined(runtimeName);
-        assert.equal(runtimeName, stage === "Latest" ? APP_BASE_NAME : `${APP_BASE_NAME} ${stage}`);
+        assert.equal(runtimeName, stage === "Latest" ? APP_FILE_NAME : `${APP_FILE_NAME} ${stage}`); // KODO: ascii-runtime-name
         assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
         assert.equal(
           calls.setAboutPanelOptions[0]?.applicationName,

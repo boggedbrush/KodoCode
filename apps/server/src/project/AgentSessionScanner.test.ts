@@ -325,8 +325,20 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           mtimeMs: Date.parse("2026-03-01T00:00:00.000Z"),
         });
 
-        const result = yield* runScan({ claudeHomePath, codexHomePath });
+        const { result, scannedBefore, scannedAfter } = yield* Effect.gen(function* () {
+          const scanner = yield* AgentSessionScanner.AgentSessionScanner;
+          const scannedBefore = yield* scanner.isScannedProject(newerWorkspace);
+          const result = yield* scanner.scan;
+          const scannedAfter = yield* Effect.forEach(
+            [newerWorkspace, `${olderWorkspace}/`, claudeHomePath],
+            scanner.isScannedProject,
+          );
+          return { result, scannedBefore, scannedAfter };
+        }).pipe(Effect.provide(layerScannerTest({ claudeHomePath, codexHomePath })));
 
+        // KODO: scanned-project-favicons - only folders a scan reported get an icon
+        expect(scannedBefore).toBe(false);
+        expect(scannedAfter).toEqual([true, true, false]);
         expect(result.candidates).toEqual([
           {
             path: newerWorkspace,
