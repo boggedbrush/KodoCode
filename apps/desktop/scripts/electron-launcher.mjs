@@ -15,7 +15,7 @@ const devBundleIdSuffix = NodePath.basename(repoRoot)
   .replaceAll(/[^a-z0-9]+/g, "");
 // Keep these in sync with packages/shared/src/appBrand.ts (this launcher cannot import TypeScript).
 // KODO: brand-launcher-identity - Kodo display name and bundle id (keep in sync with appBrand.ts)
-const APP_DISPLAY_NAME = isDevelopment ? "Kodo Code (Dev)" : "Kodo Code (Alpha)";
+const APP_DISPLAY_NAME = isDevelopment ? "Kodo Code (Dev)" : "Kodo Code";
 const APP_BUNDLE_ID = isDevelopment
   ? `app.kodocode.dev.${devBundleIdSuffix || "local"}`
   : "app.kodocode";

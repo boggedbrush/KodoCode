@@ -5,8 +5,8 @@
  */
 export const APP_BASE_NAME = "Kodo Code";
 
-/** Stage label of a stable (non-nightly, non-dev) build. */
-export const APP_RELEASE_STAGE_LABEL = "Alpha";
+/** Stage label of a stable (non-nightly, non-dev) build; "Latest" omits the suffix. */
+export const APP_RELEASE_STAGE_LABEL = "Latest";
 
 /** Reverse-DNS application id: Windows AppUserModelId, macOS bundle id, Linux window class. */
 export const APP_ID = "app.kodocode";

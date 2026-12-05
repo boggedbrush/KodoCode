@@ -250,7 +250,7 @@ export default {
     {
       id: "desktop-product-name",
       file: "apps/desktop/package.json",
-      set: [{ path: ["productName"], value: "Kodo Code (Alpha)" }],
+      set: [{ path: ["productName"], value: "Kodo Code" }],
     },
     {
       id: "web-manifest-names",
@@ -512,6 +512,7 @@ export default {
     },
     { file: "apps/desktop/resources/installer.nsh", hooks: ["brand-product-names"] },
     { file: "apps/desktop/scripts/electron-launcher.mjs", hooks: ["brand-launcher-identity"] },
+    { file: "apps/desktop/src/app/DesktopAppIdentity.ts", hooks: ["brand-stage-label"] },
     { file: "apps/desktop/src/app/DesktopAppIdentity.test.ts", hooks: ["brand-profile-names"] },
     { file: "apps/desktop/src/app/DesktopCliShim.ts", hooks: ["keep-upstream-marker"] },
     { file: "apps/desktop/src/app/DesktopEarlyElectronStartup.ts", hooks: ["brand-desktop-entry"] },
@@ -932,7 +933,10 @@ export default {
         "linux-desktop-contract",
       ],
     },
-    { file: "packages/contracts/src/ipc.ts", hooks: ["linux-desktop-contract"] },
+    {
+      file: "packages/contracts/src/ipc.ts",
+      hooks: ["linux-desktop-contract", "brand-stage-label"],
+    },
     { file: "packages/shared/src/keybindings.ts", hooks: ["shortcuts-window"] },
     { file: "packages/shared/src/keybindingMatching.ts", hooks: ["typed-punctuation-match"] },
     { file: "apps/web/src/keybindings.test.ts", hooks: ["shortcuts-window"] },

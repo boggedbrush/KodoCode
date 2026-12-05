@@ -1,4 +1,4 @@
-import { APP_BASE_NAME, APP_ID, APP_RELEASE_STAGE_LABEL } from "@t3tools/shared/appBrand";
+import { APP_BASE_NAME, APP_ID } from "@t3tools/shared/appBrand";
 import { assert, describe, it } from "@effect/vitest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
@@ -161,10 +161,7 @@ describe("DesktopPreReadyPlatform", () => {
         const identity = yield* Effect.promise(() => portalIdentity);
         assert.equal(identity.desktopName, `${APP_ID}.desktop`);
         assert.include(identity.desktopEntry ?? "", "Exec=/Applications/current.AppImage %U");
-        assert.include(
-          identity.desktopEntry ?? "",
-          `Name=${APP_BASE_NAME} (${APP_RELEASE_STAGE_LABEL})`,
-        );
+        assert.include(identity.desktopEntry ?? "", `Name=${APP_BASE_NAME}`);
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
         assert.include(identity.desktopEntry ?? "", `Icon=/xdg/icons/${APP_ID}.desktop.png`);
         assert.isTrue(identity.iconInstalled);

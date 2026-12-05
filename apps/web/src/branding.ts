@@ -25,7 +25,7 @@ export const APP_BASE_NAME = injectedDesktopAppBranding?.baseName ?? BRAND_BASE_
 export const APP_STAGE_LABEL =
   injectedDesktopAppBranding?.stageLabel ??
   HOSTED_APP_CHANNEL_LABEL ??
-  // KODO: stable-build stage label is Alpha
+  // KODO: stable-build stage label is Latest (no suffix)
   (import.meta.env.DEV ? "Dev" : APP_RELEASE_STAGE_LABEL);
 export const APP_DISPLAY_NAME =
   injectedDesktopAppBranding?.displayName ??
