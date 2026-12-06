@@ -1372,6 +1372,11 @@ export default {
       why: "Installer artwork carries the product name",
       upstreamHasIt: true,
     },
+    {
+      path: "apps/marketing/",
+      why: "Kodo Code marketing site (replaces upstream T3 Code site and deprecates Kodo-Web)",
+      upstreamHasIt: true,
+    },
   ],
 
   // Leak checks: user-visible source where upstream brand strings must not appear.
@@ -1475,6 +1480,23 @@ export default {
           why: "Launcher tests pass explicit upstream names",
         },
       ],
+    },
+    {
+      id: "marketing-brand",
+      files: [
+        "apps/marketing/src/**/*",
+        "apps/marketing/public/**/*",
+        "apps/marketing/astro.config.mjs",
+        "apps/marketing/vercel.ts",
+      ],
+      forbid: [
+        { text: "t3.codes" },
+        { text: "pingdotgg/t3code" },
+        { text: "T3 Tools" },
+        { text: "t3dotgg" },
+        { text: "com.t3tools.t3code" },
+      ],
+      allow: [],
     },
   ],
 

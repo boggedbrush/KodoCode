@@ -1,0 +1,48 @@
+---
+export type ModelTagId =
+  | "claude"
+  | "gpt"
+  | "codex"
+  | "gemini"
+  | "grok"
+  | "cursor"
+  | "opencode"
+  | "antigravity";
+
+interface Props {
+  id: ModelTagId;
+  label?: string;
+  variant?: "inline" | "pill" | "plain";
+  strong?: boolean;
+}
+
+const MODEL_META: Readonly<Record<ModelTagId, { label: string; icon: string }>> = {
+  claude: { label: "Claude", icon: "/harnesses/claude-ai-icon.svg" },
+  gpt: { label: "GPT", icon: "/harnesses/openai_dark.svg" },
+  codex: { label: "Codex", icon: "/harnesses/openai_dark.svg" },
+  gemini: { label: "Gemini", icon: "/harnesses/gemini.svg" },
+  grok: { label: "Grok", icon: "/harnesses/grok-dark.svg" },
+  cursor: { label: "Cursor", icon: "/harnesses/cursor_light.svg" },
+  opencode: { label: "OpenCode", icon: "/harnesses/opencode-dark.svg" },
+  antigravity: { label: "Antigravity", icon: "/harnesses/antigravity.svg" },
+};
+
+const { id, label, variant = "inline", strong = false } = Astro.props;
+const meta = MODEL_META[id];
+const text = label ?? meta.label;
+---
+
+<span
+  class:list={[
+    "model-tag",
+    variant === "plain"
+      ? "model-tag--plain"
+      : variant === "pill"
+        ? "model-tag--pill"
+        : "model-tag--inline",
+    strong && "model-tag--strong",
+  ]}
+>
+  <img class="model-tag-icon" src={meta.icon} alt="" aria-hidden="true" />
+  <span>{text}</span>
+</span>

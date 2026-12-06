@@ -6,17 +6,15 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { ArrowUpLeftIcon, BotIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { kodoQuietLabel } from "@t3tools/shared/kodoOrchestrator";
 
-import { Button } from "../components/ui/button";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useQuietThreadShell } from "../state/entities";
 import { serverEnvironment } from "../state/server";
-import { SwarmBadgeIcon } from "./swarm/SwarmIcons";
+import { KodoLeadDelegationBarView, KodoWorkerDelegationBarView } from "./KodoDelegationBarView";
 import { useKodoQuietWorkerCount } from "./useKodoNeedsYou";
 import {
   describeKodoDelegationUsage,
@@ -24,9 +22,6 @@ import {
   kodoWorkerModeLabel,
   kodoWorkerOf,
 } from "./delegationBar.logic";
-
-const BAR_CLASS =
-  "flex min-h-8 shrink-0 items-center gap-2 border-b border-border/60 bg-background pl-(--workspace-gutter-start) pr-(--workspace-gutter-end) text-xs text-muted-foreground";
 
 function LeadUsageLine(props: {
   readonly environmentId: EnvironmentId;
@@ -57,33 +52,13 @@ function LeadUsageLine(props: {
     (part): part is string => part !== null,
   );
   return (
-    <div data-kodo-delegation-bar data-kodo-lead-usage className={BAR_CLASS}>
-      <SwarmBadgeIcon className="size-3.5 shrink-0" />
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
-        {parts.length === 0 ? (
-          <span>
-            {props.leadKind === "swarm" ? "Shō (将) · Cross-project orchestrator" : "Sub-agents"}
-          </span>
-        ) : (
-          <span className="tabular-nums">{parts.join(" · ")}</span>
-        )}
-        {view?.savings == null ? null : (
-          <span className="font-medium text-foreground">{view.savings}</span>
-        )}
-        {quiet === 0 ? null : (
-          // KODO: quiet-watch - the server's watchdog finds a worker's running turn silent
-          <span data-kodo-quiet-workers className="font-medium text-warning-foreground">
-            {quiet === 1 ? "1 worker quiet" : `${quiet} workers quiet`}
-          </span>
-        )}
-      </div>
-      {props.onOpenSwarm ? (
-        <Button size="micro" variant="outline" onClick={props.onOpenSwarm}>
-          <SwarmBadgeIcon className="size-3" />
-          <span>Swarm</span>
-        </Button>
-      ) : null}
-    </div>
+    <KodoLeadDelegationBarView
+      leadKind={props.leadKind}
+      parts={parts}
+      savings={view?.savings ?? null}
+      quietCount={quiet}
+      onOpenSwarm={props.onOpenSwarm}
+    />
   );
 }
 
@@ -144,32 +119,13 @@ export function KodoDelegationBar(props: {
     ) : null;
   }
   return (
-    <div data-kodo-delegation-bar data-kodo-worker-header className={BAR_CLASS}>
-      <BotIcon aria-hidden className="size-3.5 shrink-0" />
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-        <span>Worker of</span>
-        {props.onOpenParent === null ? (
-          <span className="truncate font-medium text-foreground">{worker.leadTitle}</span>
-        ) : (
-          <span className="flex min-w-0 max-w-64">
-            <Button size="micro" variant="link" onClick={props.onOpenParent}>
-              <ArrowUpLeftIcon />
-              <span className="truncate">{worker.leadTitle}</span>
-            </Button>
-          </span>
-        )}
-        <span aria-hidden>·</span>
-        <span>{kodoWorkerModeLabel(props.mode)}</span>
-        <span aria-hidden>·</span>
-        <span className="truncate">{props.modelLabel}</span>
-        <WorkerQuiet environmentId={props.environmentId} threadId={props.threadId} />
-      </div>
-      {props.onOpenSwarm ? (
-        <Button size="micro" variant="outline" onClick={props.onOpenSwarm}>
-          <SwarmBadgeIcon className="size-3" />
-          <span>Swarm</span>
-        </Button>
-      ) : null}
-    </div>
+    <KodoWorkerDelegationBarView
+      leadTitle={worker.leadTitle}
+      onOpenParent={props.onOpenParent}
+      modeLabel={kodoWorkerModeLabel(props.mode)}
+      modelLabel={props.modelLabel}
+      quietSlot={<WorkerQuiet environmentId={props.environmentId} threadId={props.threadId} />}
+      onOpenSwarm={props.onOpenSwarm}
+    />
   );
 }
