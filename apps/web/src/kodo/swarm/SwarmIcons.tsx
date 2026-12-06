@@ -1,4 +1,8 @@
 // Custom SVG icons and deterministic member avatars for Shō (将) and Swarm.
+import { ProviderDriverKind } from "@t3tools/contracts";
+
+import { ProviderInstanceIcon, providerTextColor } from "~/components/chat/ProviderInstanceIcon";
+import { providerClients } from "~/components/settings/providerDriverMeta";
 import { cn } from "~/lib/utils";
 
 /** Compact honeycomb emblem for Swarm chips, tabs, and worker badges. */
@@ -27,32 +31,6 @@ export function SwarmBadgeIcon(props: { readonly className?: string }) {
   );
 }
 
-/** Crowned emblem for Shō (将) / Coordinator in Overview, Members, and Hive. */
-function SwarmCrownIcon(props: { readonly className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 28 28"
-      fill="none"
-      className={cn("size-6 shrink-0", props.className)}
-    >
-      <path
-        d="M8.5 7.5 10.5 4l3.5 2.4L17.5 4l2 3.5H8.5Z"
-        fill="var(--warning)"
-        stroke="var(--warning)"
-        strokeWidth="0.9"
-        strokeLinejoin="round"
-      />
-      <ellipse cx="14" cy="16" rx="7.5" ry="5.5" fill="var(--warning)" />
-      <rect x="10.5" y="10.8" width="2.2" height="10.4" rx="1" fill="var(--background)" />
-      <rect x="14.8" y="10.8" width="2.2" height="10.4" rx="1" fill="var(--background)" />
-      <circle cx="8.6" cy="15" r="1.1" fill="var(--background)" />
-      <ellipse cx="12" cy="10.5" rx="3.2" ry="1.8" fill="var(--foreground)" opacity="0.35" />
-      <ellipse cx="16.5" cy="10.5" rx="2.8" ry="1.6" fill="var(--foreground)" opacity="0.25" />
-    </svg>
-  );
-}
-
 const AVATAR_PALETTE = [
   "bg-info/15 text-info border-info/35",
   "bg-success/15 text-success border-success/35",
@@ -70,11 +48,110 @@ function hashHandle(handle: string): number {
   return Math.abs(hash);
 }
 
+const PROVIDER_DRIVER_ALIASES: Readonly<Record<string, string>> = {
+  claude: "claudeAgent",
+  claudeagent: "claudeAgent",
+  "claude-code": "claudeAgent",
+  claudecode: "claudeAgent",
+  codex: "codex",
+  gpt: "codex",
+  openai: "codex",
+  antigravity: "antigravity",
+  gemini: "antigravity",
+  cursor: "cursor",
+  grok: "grok",
+  opencode: "opencode",
+  kiro: "kiro",
+  pi: "pi",
+  anthropic: "anthropic",
+  openrouter: "openrouter",
+  ollama: "ollama",
+};
+
+/** Resolve a swarm member's provider string or driver id to a known ProviderDriverKind, or null. */
+function resolveSwarmProviderDriver(provider?: string | null): ProviderDriverKind | null {
+  if (!provider) return null;
+  const trimmed = provider.trim();
+  if (trimmed.length === 0 || trimmed.toLowerCase() === "default") return null;
+  const direct = trimmed as ProviderDriverKind;
+  if (providerClients.get(direct) !== undefined) return direct;
+  const aliased = PROVIDER_DRIVER_ALIASES[trimmed.toLowerCase()];
+  if (aliased) return ProviderDriverKind.make(aliased);
+  return null;
+}
+
+/**
+ * Renders a parent-selected emoji when provided, otherwise the coordinator crown (for coordinators)
+ * or the agent's model provider icon (falling back to the Swarm honeycomb badge).
+ */
+export function SwarmProviderOrEmojiGlyph(props: {
+  readonly emoji?: string | null | undefined;
+  readonly provider?: string | null | undefined;
+  readonly role?: "coordinator" | "worker" | undefined;
+  readonly size?: "sm" | "md" | "lg" | undefined;
+}) {
+  const trimmedEmoji = props.emoji?.trim() ?? "";
+  if (trimmedEmoji.length > 0) {
+    const emojiClass =
+      props.size === "sm"
+        ? "text-xs leading-none"
+        : props.size === "lg"
+          ? "text-xl leading-none"
+          : "text-base leading-none";
+    return (
+      <span aria-hidden className={emojiClass}>
+        {trimmedEmoji}
+      </span>
+    );
+  }
+
+  if (props.role === "coordinator") {
+    return (
+      <span
+        aria-hidden
+        className={cn(
+          "font-serif font-semibold leading-none text-warning select-none",
+          props.size === "sm" ? "text-xs" : props.size === "lg" ? "text-xl" : "text-sm",
+        )}
+      >
+        将
+      </span>
+    );
+  }
+
+  const driverKind = resolveSwarmProviderDriver(props.provider);
+  if (driverKind !== null) {
+    const color = providerTextColor(driverKind);
+    const iconClass = props.size === "sm" ? "size-3.5" : props.size === "lg" ? "size-5" : "size-4";
+    return (
+      <span
+        aria-hidden
+        className={cn("inline-flex shrink-0 items-center justify-center", color.className)}
+        style={color.style}
+      >
+        <ProviderInstanceIcon
+          driverKind={driverKind}
+          displayName={driverKind}
+          iconClassName={cn(iconClass, "shrink-0")}
+        />
+      </span>
+    );
+  }
+
+  return (
+    <SwarmBadgeIcon
+      className={props.size === "sm" ? "size-3" : props.size === "lg" ? "size-5" : "size-4"}
+    />
+  );
+}
+
 export function SwarmMemberAvatar(props: {
   readonly handle: string;
   readonly role: "coordinator" | "worker";
-  readonly retired?: boolean;
-  readonly size?: "sm" | "md" | "lg";
+  readonly emoji?: string | null | undefined;
+  readonly provider?: string | null | undefined;
+  readonly retired?: boolean | undefined;
+  readonly size?: "sm" | "md" | "lg" | undefined;
 }) {
   const sizeClass =
     props.size === "sm"
@@ -82,6 +159,9 @@ export function SwarmMemberAvatar(props: {
       : props.size === "lg"
         ? "size-9 rounded-lg"
         : "size-7 rounded-md";
+
+  const hasEmoji = (props.emoji?.trim().length ?? 0) > 0;
+  const hasProviderIcon = !hasEmoji && resolveSwarmProviderDriver(props.provider) !== null;
 
   if (props.role === "coordinator") {
     return (
@@ -92,14 +172,20 @@ export function SwarmMemberAvatar(props: {
           sizeClass,
         )}
       >
-        <SwarmCrownIcon
-          className={props.size === "sm" ? "size-3.5" : props.size === "lg" ? "size-6" : "size-5"}
+        <SwarmProviderOrEmojiGlyph
+          emoji={props.emoji}
+          provider={props.provider}
+          role="coordinator"
+          size={props.size}
         />
       </span>
     );
   }
 
-  const tone = AVATAR_PALETTE[hashHandle(props.handle) % AVATAR_PALETTE.length]!;
+  const tone =
+    hasProviderIcon || hasEmoji
+      ? "border-border/70 bg-card/80 text-foreground"
+      : AVATAR_PALETTE[hashHandle(props.handle) % AVATAR_PALETTE.length]!;
   return (
     <span
       aria-hidden
@@ -110,8 +196,11 @@ export function SwarmMemberAvatar(props: {
         props.retired && "opacity-55 saturate-50",
       )}
     >
-      <SwarmBadgeIcon
-        className={props.size === "sm" ? "size-3" : props.size === "lg" ? "size-5" : "size-4"}
+      <SwarmProviderOrEmojiGlyph
+        emoji={props.emoji}
+        provider={props.provider}
+        role="worker"
+        size={props.size}
       />
     </span>
   );

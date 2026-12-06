@@ -102,6 +102,12 @@ export interface KodoSwarmProjectedThread {
   readonly memberHandles: ReadonlyArray<string>;
 }
 
+export interface KodoSwarmHiveMemberBadge {
+  readonly handle: string;
+  readonly emoji: string | null;
+  readonly provider: string;
+}
+
 export interface KodoSwarmHiveHex {
   readonly id: string;
   readonly kind: "coordinator" | "thread";
@@ -109,6 +115,8 @@ export interface KodoSwarmHiveHex {
   readonly subtitle: string;
   readonly status: KodoSwarmThreadStatus;
   readonly memberHandles: ReadonlyArray<string>;
+  readonly emoji: string | null;
+  readonly memberBadges: ReadonlyArray<KodoSwarmHiveMemberBadge>;
   readonly cx: number;
   readonly cy: number;
   readonly activePulse: boolean;
@@ -118,6 +126,8 @@ export interface KodoSwarmMentionNode {
   readonly handle: string;
   readonly displayName: string;
   readonly role: "coordinator" | "worker";
+  readonly emoji: string | null;
+  readonly provider: string;
   readonly active: boolean;
   readonly postedWithNoMention: boolean;
   readonly x: number;
@@ -161,6 +171,14 @@ export function formatKodoSwarmDuration(startIso: string | null, endIso: string 
   return `${hours}h ${remMinutes}m`;
 }
 
+/** Normalize an optional parent-selected emoji (single non-whitespace token <= 16 code units). */
+export function normalizeKodoSwarmEmoji(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || trimmed.length > 16 || /\s/.test(trimmed)) return null;
+  return trimmed;
+}
+
 const isDoneState = (state: KodoSwarmMemberState): boolean => state === "done";
 
 /** Project Overview, Hive, and Mentions state at a given board sequence number `atSeq`. */
@@ -182,6 +200,17 @@ export function projectKodoSwarmTimeline(
     });
 
   const membersByHandle = new Map(snapshot.members.map((m) => [m.handle.toLowerCase(), m]));
+  const planEmojiByHandle = new Map<string, string>();
+  if (plan.memberEmojis) {
+    for (const [handle, rawEmoji] of Object.entries(plan.memberEmojis)) {
+      const normalized = normalizeKodoSwarmEmoji(rawEmoji);
+      if (normalized) planEmojiByHandle.set(handle.toLowerCase(), normalized);
+    }
+  }
+  const resolveMemberEmoji = (member: KodoSwarmMember | undefined, handle: string): string | null =>
+    normalizeKodoSwarmEmoji(member?.emoji) ?? planEmojiByHandle.get(handle.toLowerCase()) ?? null;
+  const resolveMemberProvider = (member: KodoSwarmMember | undefined): string =>
+    member?.providerDriver ?? member?.provider ?? "default";
   const doneBySeq = new Set<string>();
   const activeAtSeq = new Set<string>();
   for (const post of posts) {
@@ -260,6 +289,7 @@ export function projectKodoSwarmTimeline(
   const activePostMentions = new Set(activePost?.mentions.map((m) => m.toLowerCase()) ?? []);
   const activePostAuthor = activePost?.authorHandle.toLowerCase() ?? null;
 
+  const coordinatorEmoji = coordinator ? resolveMemberEmoji(coordinator, coordinator.handle) : null;
   const hiveHexes: KodoSwarmHiveHex[] = [
     {
       id: "coordinator",
@@ -269,6 +299,16 @@ export function projectKodoSwarmTimeline(
         totalCount > 0 ? `${doneCount} of ${totalCount} done` : snapshot.live ? "Live" : "Idle",
       status: coordinatorStatus,
       memberHandles: coordinator ? [coordinator.handle] : [],
+      emoji: coordinatorEmoji,
+      memberBadges: coordinator
+        ? [
+            {
+              handle: coordinator.handle,
+              emoji: coordinatorEmoji,
+              provider: resolveMemberProvider(coordinator),
+            },
+          ]
+        : [],
       cx: centerX,
       cy: centerY,
       activePulse:
@@ -282,6 +322,7 @@ export function projectKodoSwarmTimeline(
   // Classic honeycomb 6-neighbor angles (top-left, top-right, bottom-right, bottom-left, top, bottom)
   const hexAngles = [-150, -30, 30, 150, -90, 90];
   threads.forEach((thread, idx) => {
+    const planThread = plan.threads[idx];
     const angleDeg =
       idx < hexAngles.length ? hexAngles[idx]! : -90 + (360 / Math.max(1, threads.length)) * idx;
     const rad = (angleDeg * Math.PI) / 180;
@@ -289,6 +330,14 @@ export function projectKodoSwarmTimeline(
     const activePulse = thread.memberHandles.some(
       (h) => h.toLowerCase() === activePostAuthor || activePostMentions.has(h.toLowerCase()),
     );
+    const memberBadges: KodoSwarmHiveMemberBadge[] = thread.memberHandles.map((handle) => {
+      const member = membersByHandle.get(handle.toLowerCase());
+      return {
+        handle,
+        emoji: resolveMemberEmoji(member, handle),
+        provider: resolveMemberProvider(member),
+      };
+    });
     hiveHexes.push({
       id: thread.id,
       kind: "thread",
@@ -296,6 +345,8 @@ export function projectKodoSwarmTimeline(
       subtitle: `${thread.doneCount}/${thread.totalCount}`,
       status: thread.status,
       memberHandles: thread.memberHandles,
+      emoji: normalizeKodoSwarmEmoji(planThread?.emoji),
+      memberBadges,
       cx: Math.round(centerX + Math.cos(rad) * radius),
       cy: Math.round(centerY + Math.sin(rad) * radius),
       activePulse,
@@ -373,6 +424,8 @@ export function projectKodoSwarmTimeline(
       handle: coordinator.handle,
       displayName: coordinator.displayName,
       role: "coordinator",
+      emoji: coordinatorEmoji,
+      provider: resolveMemberProvider(coordinator),
       active: activeAtSeq.has(coordinator.handle.toLowerCase()) || !coordinator.retired,
       postedWithNoMention: noMentionAuthors.has(coordinator.handle.toLowerCase()),
       x: 260,
@@ -386,10 +439,13 @@ export function projectKodoSwarmTimeline(
     const ry = 105;
     const x = count === 1 ? 260 : Math.round(260 - Math.cos(angle) * rx);
     const y = count === 1 ? 190 : Math.round(115 + Math.sin(angle) * ry);
+    const member = membersByHandle.get(worker.handle.toLowerCase());
     mentionNodes.push({
       handle: worker.handle,
       displayName: worker.displayName,
       role: "worker",
+      emoji: resolveMemberEmoji(member, worker.handle),
+      provider: resolveMemberProvider(member),
       active: activeAtSeq.has(worker.handle.toLowerCase()) || !worker.retired,
       postedWithNoMention: noMentionAuthors.has(worker.handle.toLowerCase()),
       x,

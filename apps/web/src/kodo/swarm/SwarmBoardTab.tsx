@@ -147,6 +147,8 @@ export function SwarmBoardTab(props: {
                   <SwarmMemberAvatar
                     handle={post.authorHandle}
                     role={member?.role ?? "worker"}
+                    emoji={member?.emoji}
+                    provider={member?.providerDriver ?? member?.provider}
                     retired={member?.retired ?? false}
                     size="md"
                   />

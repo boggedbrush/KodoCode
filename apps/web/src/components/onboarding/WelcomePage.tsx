@@ -37,7 +37,14 @@ import {
   SmartphoneIcon,
   TerminalIcon,
 } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { MOBILE_APP_URL } from "../../branding";
@@ -112,7 +119,12 @@ import { toastManager } from "../ui/toast";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { cn } from "../../lib/utils";
 import { formatRelativeTime } from "../../timestampFormat";
-import { KodoWelcomeHero, type KodoWelcomeStep } from "../../kodo/KodoWelcomeHero"; // KODO: welcome-hero
+import { openCommandPalette } from "../../commandPaletteBus"; // KODO: projects-invite
+import { useScratchProject } from "../../hooks/useScratchProject"; // KODO: projects-invite
+import { KodoWelcomeBackdrop } from "../../kodo/KodoWelcomeBackdrop"; // KODO: welcome-hero
+import { KodoWelcomeStepNav } from "../../kodo/KodoWelcomeStepNav"; // KODO: welcome-hero
+import { KodoProjectsEmptyState } from "../../kodo/KodoProjectsEmptyState"; // KODO: projects-invite
+import { KodoProjectsSomethingNew } from "../../kodo/KodoProjectsSomethingNew"; // KODO: projects-invite
 import { KodoProjectsInvite } from "../../kodo/KodoProjectsInvite"; // KODO: projects-invite
 import { KodoWelcomeSectionNote, kodoWelcomeSectionTitle } from "../../kodo/KodoWelcomeSectionNote"; // KODO: welcome-section-note
 import { KodoAgentCarousel } from "../../kodo/KodoAgentCarousel"; // KODO: agent-carousel
@@ -128,7 +140,24 @@ import {
   KodoBrowseLabel,
   KodoStartLabel,
 } from "../../kodo/KodoWelcomeActions"; // KODO: welcome-button-icons
-import { KodoWelcomeWalkthrough } from "../../kodo/KodoWelcomeWalkthrough"; // KODO: welcome-walkthrough
+import { KodoWelcomeIntroStep } from "../../kodo/KodoWelcomeIntroStep"; // KODO: welcome-walkthrough
+import { KodoWelcomeModesStep } from "../../kodo/KodoWelcomeModesStep"; // KODO: welcome-walkthrough
+import { KodoWelcomeEnhanceStep } from "../../kodo/KodoWelcomeEnhanceStep"; // KODO: welcome-walkthrough
+import { KodoWelcomeShoStep } from "../../kodo/KodoWelcomeShoStep"; // KODO: welcome-walkthrough
+import { KodoWelcomeSwarmStep } from "../../kodo/KodoWelcomeSwarmStep"; // KODO: welcome-walkthrough
+import { KodoWelcomeLoopStep } from "../../kodo/KodoWelcomeLoopStep"; // KODO: welcome-walkthrough
+import {
+  buildKodoWelcomeSteps,
+  clampWelcomeStep,
+  isFinalWelcomeStep,
+  KODO_WELCOME_STEP_META,
+  nextWelcomeStep,
+  prevWelcomeStep,
+  welcomeStepDirection,
+  type KodoStepDirection,
+  type KodoWelcomeStepId,
+} from "../../kodo/welcomeFlow.logic"; // KODO: welcome-walkthrough
+import { fireKodoConfetti } from "../../kodo/welcomeMotion"; // KODO: welcome-walkthrough
 
 const AGENT_ONBOARDING_THREAD_ID = ThreadId.make("onboarding-agent-setup");
 const SCAN_LIMIT_MESSAGE = "Scan limit reached. Some projects or conversations may be missing.";
@@ -139,9 +168,11 @@ const SCAN_LIMIT_MESSAGE = "Scan limit reached. Some projects or conversations m
  */
 export function WelcomePage({
   environmentId,
+  initialStep = "welcome",
   onDone,
 }: {
   readonly environmentId: EnvironmentId;
+  readonly initialStep?: KodoWelcomeStepId;
   readonly onDone: (projectRef?: ScopedProjectRef) => void | Promise<void>;
 }) {
   const { environments } = useEnvironments();
@@ -173,14 +204,54 @@ export function WelcomePage({
     storeSelection(next);
   };
   const [isImporting, setIsImporting] = useState(false);
-  // KODO: welcome-walkthrough - two-screen onboarding: setup first, then app walkthrough
-  const [step, setStep] = useState<KodoWelcomeStep>("setup");
+  // KODO: welcome-walkthrough - multi-step onboarding: agents -> projects -> [phone] -> tour
+  const steps = buildKodoWelcomeSteps({ showPhone });
+  const [step, setStep] = useState<KodoWelcomeStepId>(initialStep);
+  const [direction, setDirection] = useState<KodoStepDirection>("initial");
+  const [bypassedAgentGate, setBypassedAgentGate] = useState(false);
+  const [visitedSteps, setVisitedSteps] = useState<ReadonlySet<KodoWelcomeStepId>>(
+    () => new Set([initialStep]),
+  );
+  const [skippedSteps, setSkippedSteps] = useState<ReadonlySet<KodoWelcomeStepId>>(() => new Set());
+  const activeStep = clampWelcomeStep(steps, step);
+  const activeStepMeta = KODO_WELCOME_STEP_META[activeStep];
+  const isFinalStep = isFinalWelcomeStep(steps, activeStep);
+  const prevStepId = prevWelcomeStep(steps, activeStep);
+  const nextStepId = nextWelcomeStep(steps, activeStep);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const goToStep = (next: KodoWelcomeStep) => {
+  const goToStep = (
+    next: KodoWelcomeStepId,
+    options?: {
+      readonly bypassAgentGate?: boolean;
+      readonly markSkipped?: ReadonlyArray<KodoWelcomeStepId>;
+    },
+  ) => {
     if (isImporting) return;
-    setStep(next);
+    const clampedNext = clampWelcomeStep(steps, next);
+    setDirection(welcomeStepDirection(steps, activeStep, clampedNext));
+    if (options?.bypassAgentGate) setBypassedAgentGate(true);
+    setVisitedSteps((current) => {
+      const updated = new Set(current);
+      updated.add(activeStep);
+      updated.add(clampedNext);
+      return updated;
+    });
+    setSkippedSteps((current) => {
+      const updated = new Set(current);
+      for (const skippedId of options?.markSkipped ?? []) updated.add(skippedId);
+      updated.delete(clampedNext);
+      return updated;
+    });
+    setStep(clampedNext);
     scrollContainerRef.current?.scrollTo({ top: 0 });
   };
+  const skipToSetup = () => {
+    const discoverSteps: KodoWelcomeStepId[] = ["modes", "enhance", "sho", "swarm", "loop"];
+    const skipped = discoverSteps.filter((id) => !visitedSteps.has(id) && id !== activeStep);
+    goToStep("agents", { markSkipped: skipped });
+  };
+  const { scratchEnvironmentId, startScratchThread } = useScratchProject();
+  const scratchTargetEnvironmentId = scratchEnvironmentId(environmentId);
   // True from Start until the landing; leaving earlier would drop the import or the landing.
   const holdPageRef = useRef(false);
   useBlocker({
@@ -221,6 +292,7 @@ export function WelcomePage({
         }
         // Release before onDone so its own navigation is not blocked.
         holdPageRef.current = false;
+        fireKodoConfetti(); // KODO: welcome-walkthrough
         await onDone(projectRef);
         if (!keepChoicesRef.current) setImportSelection(null);
         if (importWarning) {
@@ -283,115 +355,243 @@ export function WelcomePage({
     void projectImport.runImport(selected);
   };
 
+  const showProjectsEmpty =
+    scans[0] !== undefined &&
+    !scans[0].isPending &&
+    scans[0].error === null &&
+    projectImport.candidates.length === 0 &&
+    !scans[0].data?.truncated;
+
   return (
     <SidebarInset
       {...workspaceAreaProps("home", 1, "Welcome")}
       role="main"
       className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
     >
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+      <div
+        data-kodo-welcome-shell
+        style={{ "--kodo-step-accent": activeStepMeta.accent } as CSSProperties}
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background"
+      >
+        <KodoWelcomeBackdrop />
         {/* The desktop window only moves where CSS opts in, so keep a titlebar strip. */}
         {isElectron ? <WorkspacePageHeader electron /> : null}
         <div
           ref={scrollContainerRef}
           className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both"
         >
-          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-20">
-            {step === "setup" ? (
-              <>
-                {/* KODO: welcome-hero - Kodo emblem and setup step; kodo-welcome.css styles the sections */}
-                <KodoWelcomeHero
-                  label={label}
-                  step={step}
-                  canAdvance={agentReady}
-                  onSelectStep={goToStep}
-                />
-                <div data-kodo-welcome-sections className="mt-10 border-t border-border/60">
-                  <AgentsSection
-                    environmentId={environmentId}
-                    label={label}
-                    isPrimary={isPrimary}
-                    onImportSourceEnabled={() => scans[0]?.refresh()}
+          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-6 py-8 sm:py-12">
+            {/* KODO: welcome-hero - unified emblem, heading, and endowed progress stepper */}
+            <KodoWelcomeStepNav
+              steps={steps}
+              currentStep={activeStep}
+              label={label}
+              selectedProjectCount={selected.length}
+              agentReady={agentReady}
+              bypassedAgentGate={bypassedAgentGate}
+              visited={visitedSteps}
+              skipped={skippedSteps}
+              disabled={isImporting}
+              onSelectStep={(target) => goToStep(target)}
+            />
+
+            <div data-kodo-step-stage>
+              <div key={activeStep} data-kodo-step-panel data-kodo-direction={direction}>
+                {activeStep === "welcome" ? (
+                  <KodoWelcomeIntroStep
+                    disabled={isImporting}
+                    onBegin={() => nextStepId && goToStep(nextStepId)}
+                    onSkipToSetup={skipToSetup}
                   />
-                  <ProjectsSection
-                    scan={scans[0]}
-                    projectImport={projectImport}
-                    isImporting={isImporting}
-                  />
-                  {showPhone ? <PhoneSection environmentId={environmentId} /> : null}
-                </div>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  {agentReady ? (
-                    <span />
-                  ) : (
-                    <Button
-                      variant="ghost-muted"
+                ) : activeStep === "modes" ? (
+                  <KodoWelcomeModesStep />
+                ) : activeStep === "enhance" ? (
+                  <KodoWelcomeEnhanceStep />
+                ) : activeStep === "sho" ? (
+                  <KodoWelcomeShoStep />
+                ) : activeStep === "swarm" ? (
+                  <KodoWelcomeSwarmStep />
+                ) : activeStep === "loop" ? (
+                  <KodoWelcomeLoopStep />
+                ) : activeStep === "agents" ? (
+                  <div data-kodo-welcome-sections className="mt-8">
+                    <AgentsSection
+                      environmentId={environmentId}
+                      label={label}
+                      isPrimary={isPrimary}
+                      onImportSourceEnabled={() => scans[0]?.refresh()}
+                    />
+                  </div>
+                ) : activeStep === "projects" ? (
+                  <>
+                    <div data-kodo-welcome-sections className="mt-8">
+                      <ProjectsSection
+                        scan={scans[0]}
+                        projectImport={projectImport}
+                        isImporting={isImporting}
+                      />
+                      {showProjectsEmpty ? (
+                        <div className="py-4">
+                          <KodoProjectsEmptyState label={label} />
+                        </div>
+                      ) : null}
+                    </div>
+                    <KodoProjectsSomethingNew
+                      canStartScratch={scratchTargetEnvironmentId !== null}
                       disabled={isImporting}
-                      onClick={() => goToStep("walkthrough")}
-                    >
-                      {/* KODO: welcome-walkthrough, welcome-button-icons */}
-                      <KodoStartLabel busy={false} importing={false}>
-                        Continue without an agent
-                      </KodoStartLabel>
-                    </Button>
-                  )}
-                  <div className="flex items-center gap-3">
-                    {agentReady ? null : (
-                      <span className="text-xs text-muted-foreground">
-                        Set up one agent to continue.
-                      </span>
-                    )}
+                      onAddProject={() => {
+                        void finish().then((ok) => {
+                          if (ok) openCommandPalette({ open: "add-project" });
+                        });
+                      }}
+                      onStartScratch={() => {
+                        if (scratchTargetEnvironmentId === null) return;
+                        void finish().then((ok) => {
+                          if (ok) void startScratchThread(scratchTargetEnvironmentId);
+                        });
+                      }}
+                    />
+                    {isFinalStep && projectImport.visibleImportError ? (
+                      <p role="alert" className="mt-4 text-sm text-destructive">
+                        {projectImport.visibleImportError}
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <div data-kodo-welcome-sections className="mt-8">
+                      <PhoneSection environmentId={environmentId} />
+                    </div>
+                    {projectImport.visibleImportError ? (
+                      <p role="alert" className="mt-4 text-sm text-destructive">
+                        {projectImport.visibleImportError}
+                      </p>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {activeStep === "welcome" ? null : (
+              <div
+                data-kodo-step-footer
+                className="mt-8 flex flex-wrap items-center justify-between gap-3 pt-5"
+              >
+                {activeStepMeta.chapter === "discover" ? (
+                  <>
                     <Button
-                      disabled={!agentReady || isImporting}
-                      onClick={() => goToStep("walkthrough")}
+                      variant="outline"
+                      disabled={isImporting || prevStepId === null}
+                      onClick={() => prevStepId && goToStep(prevStepId)}
+                    >
+                      <KodoBackLabel>Back</KodoBackLabel>
+                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost-muted" disabled={isImporting} onClick={skipToSetup}>
+                        Skip to setup
+                      </Button>
+                      <Button
+                        disabled={isImporting}
+                        onClick={() => nextStepId && goToStep(nextStepId)}
+                      >
+                        {/* KODO: welcome-walkthrough, welcome-button-icons */}
+                        <KodoStartLabel busy={false} importing={false}>
+                          Continue
+                        </KodoStartLabel>
+                      </Button>
+                    </div>
+                  </>
+                ) : activeStep === "agents" ? (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        disabled={isImporting || prevStepId === null}
+                        onClick={() => prevStepId && goToStep(prevStepId)}
+                      >
+                        <KodoBackLabel>Back</KodoBackLabel>
+                      </Button>
+                      {agentReady ? null : (
+                        <Button
+                          variant="ghost-muted"
+                          disabled={isImporting}
+                          onClick={() =>
+                            nextStepId && goToStep(nextStepId, { bypassAgentGate: true })
+                          }
+                        >
+                          {/* KODO: welcome-walkthrough, welcome-button-icons */}
+                          <KodoStartLabel busy={false} importing={false}>
+                            Continue without an agent
+                          </KodoStartLabel>
+                        </Button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {agentReady ? null : (
+                        <span className="text-xs text-muted-foreground">
+                          Set up one agent to continue.
+                        </span>
+                      )}
+                      <Button
+                        disabled={!agentReady || isImporting}
+                        onClick={() => nextStepId && goToStep(nextStepId)}
+                      >
+                        {/* KODO: welcome-walkthrough, welcome-button-icons */}
+                        <KodoStartLabel busy={false} importing={false}>
+                          Continue
+                        </KodoStartLabel>
+                      </Button>
+                    </div>
+                  </>
+                ) : isFinalStep ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      disabled={isImporting || prevStepId === null}
+                      onClick={() => prevStepId && goToStep(prevStepId)}
+                    >
+                      <KodoBackLabel>Back</KodoBackLabel>
+                    </Button>
+                    <span data-kodo-cta-sheen className="inline-flex">
+                      <Button disabled={isImporting} onClick={start}>
+                        {/* KODO: welcome-button-icons - spinner while busy, folder when importing, arrow */}
+                        <KodoStartLabel busy={isImporting} importing={selected.length > 0}>
+                          {isImporting
+                            ? selected.length > 0
+                              ? "Importing…"
+                              : "Starting…"
+                            : newCount > 0
+                              ? `Import ${newCount} ${newCount === 1 ? "project" : "projects"} and start`
+                              : selected.length > 0
+                                ? "Import threads and start"
+                                : agentReady
+                                  ? "Start"
+                                  : "Start without an agent"}
+                        </KodoStartLabel>
+                      </Button>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      disabled={isImporting || prevStepId === null}
+                      onClick={() => prevStepId && goToStep(prevStepId)}
+                    >
+                      <KodoBackLabel>Back</KodoBackLabel>
+                    </Button>
+                    <Button
+                      disabled={isImporting}
+                      onClick={() => nextStepId && goToStep(nextStepId)}
                     >
                       {/* KODO: welcome-walkthrough, welcome-button-icons */}
                       <KodoStartLabel busy={false} importing={false}>
                         Continue
                       </KodoStartLabel>
                     </Button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* KODO: welcome-walkthrough - interactive app walkthrough before starting */}
-                <KodoWelcomeWalkthrough
-                  label={label}
-                  selectedProjectCount={selected.length}
-                  onSelectStep={goToStep}
-                />
-                {projectImport.visibleImportError ? (
-                  <p role="alert" className="mt-4 text-sm text-destructive">
-                    {projectImport.visibleImportError}
-                  </p>
-                ) : null}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-                  <Button
-                    variant="outline"
-                    disabled={isImporting}
-                    onClick={() => goToStep("setup")}
-                  >
-                    <KodoBackLabel>Back</KodoBackLabel>
-                  </Button>
-                  <Button disabled={isImporting} onClick={start}>
-                    {/* KODO: welcome-button-icons - spinner while busy, folder when importing, arrow */}
-                    <KodoStartLabel busy={isImporting} importing={selected.length > 0}>
-                      {isImporting
-                        ? selected.length > 0
-                          ? "Importing…"
-                          : "Starting…"
-                        : newCount > 0
-                          ? `Import ${newCount} ${newCount === 1 ? "project" : "projects"} and start`
-                          : selected.length > 0
-                            ? "Import threads and start"
-                            : agentReady
-                              ? "Start"
-                              : "Start without an agent"}
-                    </KodoStartLabel>
-                  </Button>
-                </div>
-              </>
+                  </>
+                )}
+              </div>
             )}
             <TelemetryNotice environmentId={environmentId} />
           </div>

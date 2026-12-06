@@ -239,3 +239,34 @@ it.effect("sends the mode the client named to the model", () => {
     Effect.provide(enhanceWith(() => Effect.succeed({ transcription: "A question?" }), calls)),
   );
 });
+
+it("shapes the rewrite by preset, and falls back to balanced for absent or unknown presets", () => {
+  const balanced = buildPromptEnhancementPrompt(draft, "code", "balanced");
+  const minimal = buildPromptEnhancementPrompt(draft, "code", "minimal");
+  const vibe = buildPromptEnhancementPrompt(draft, "code", "vibe");
+
+  expect(balanced).toContain("Make implicit constraints explicit");
+  expect(minimal).toContain("very close to the user's original wording");
+  expect(vibe).toContain("Expand a rough or informal idea");
+
+  for (const unknown of [undefined, "extreme", 42, null]) {
+    expect(buildPromptEnhancementPrompt(draft, "code", unknown)).toBe(balanced);
+  }
+
+  for (const preset of ["minimal", "balanced", "vibe"] as const) {
+    const prompt = buildPromptEnhancementPrompt(draft, "code", preset);
+    expect(prompt).toContain("never answer it");
+    expect(prompt).toContain("preserve any @mentions");
+  }
+});
+
+it.effect("sends the preset the client named to the model", () => {
+  const calls: Call[] = [];
+  return Effect.gen(function* () {
+    const service = yield* KodoPromptEnhance.KodoPromptEnhance;
+    yield* service.enhance({ prompt: draft, interactionMode: "code", preset: "vibe" });
+    expect(calls[0]?.prompt).toContain("Expand a rough or informal idea");
+  }).pipe(
+    Effect.provide(enhanceWith(() => Effect.succeed({ transcription: "Expanded prompt." }), calls)),
+  );
+});

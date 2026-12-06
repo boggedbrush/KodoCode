@@ -9,10 +9,27 @@ import { TrimmedNonEmptyString } from "./baseSchemas.ts";
 /** Longest draft Enhance rewrites. Longer drafts are refused, never truncated. */
 export const KODO_PROMPT_ENHANCE_MAX_CHARS = 12_000;
 
+const KODO_PROMPT_ENHANCE_PRESETS = ["minimal", "balanced", "vibe"] as const;
+export const KodoPromptEnhancePreset = Schema.Literals(KODO_PROMPT_ENHANCE_PRESETS);
+export type KodoPromptEnhancePreset = typeof KodoPromptEnhancePreset.Type;
+export const DEFAULT_KODO_PROMPT_ENHANCE_PRESET: KodoPromptEnhancePreset = "balanced";
+
+export function normalizeKodoPromptEnhancePreset(value: unknown): KodoPromptEnhancePreset {
+  if (
+    typeof value === "string" &&
+    (KODO_PROMPT_ENHANCE_PRESETS as ReadonlyArray<string>).includes(value)
+  ) {
+    return value as KodoPromptEnhancePreset;
+  }
+  return DEFAULT_KODO_PROMPT_ENHANCE_PRESET;
+}
+
 export const KodoPromptEnhanceRequest = Schema.Struct({
   prompt: Schema.String.check(Schema.isMaxLength(KODO_PROMPT_ENHANCE_MAX_CHARS)),
   /** The thread's Kodo mode, which shapes the rewrite. The server reads absent or unknown as code. */
   interactionMode: Schema.optionalKey(Schema.String),
+  /** The user's chosen rewrite style. The server reads absent or unknown as balanced. */
+  preset: Schema.optionalKey(Schema.String),
 });
 export type KodoPromptEnhanceRequest = typeof KodoPromptEnhanceRequest.Type;
 

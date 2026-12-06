@@ -49,7 +49,7 @@ const make = Effect.gen(function* () {
       const generated = yield* textGeneration
         .generateTranscriptionPostProcessing({
           cwd,
-          prompt: buildPromptEnhancementPrompt(input.prompt, input.interactionMode),
+          prompt: buildPromptEnhancementPrompt(input.prompt, input.interactionMode, input.preset),
           modelSelection: settings.textGenerationModelSelection,
         })
         .pipe(

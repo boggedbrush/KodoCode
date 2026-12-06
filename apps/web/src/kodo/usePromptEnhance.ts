@@ -1,6 +1,6 @@
 // Kodo prompt enhance: runs one rewrite at a time for a composer draft. A draft is never sent or
 // changed by this hook except through `replaceDraft`, and only to the exact text it read.
-import type { KodoInteractionMode } from "@t3tools/contracts";
+import type { KodoInteractionMode, KodoPromptEnhancePreset } from "@t3tools/contracts";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
 import { useEffect, useReducer, useRef } from "react";
 
@@ -20,6 +20,7 @@ export interface UsePromptEnhanceInput {
   readonly draft: string;
   /** The thread's mode when the rewrite starts; it shapes how the draft is rephrased. */
   readonly interactionMode: KodoInteractionMode;
+  readonly preset: KodoPromptEnhancePreset;
   readonly prepared: PreparedConnection | null;
   /** Replaces the whole draft when it still is `expected`; false when it moved on. */
   readonly replaceDraft: (expected: string, next: string) => boolean;
@@ -37,7 +38,7 @@ export function usePromptEnhance(input: UsePromptEnhanceInput) {
   });
 
   const enhance = useStableCallback(async () => {
-    const { draft, prepared, replaceDraft, interactionMode } = input;
+    const { draft, prepared, replaceDraft, interactionMode, preset } = input;
     if (inFlight.current !== null || prepared === null || promptEnhanceBlock(draft) !== null) {
       return;
     }
@@ -50,6 +51,7 @@ export function usePromptEnhance(input: UsePromptEnhanceInput) {
         prepared,
         prompt: draft,
         interactionMode,
+        preset,
         signal: controller.signal,
       });
     } catch (error) {

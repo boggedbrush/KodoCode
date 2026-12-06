@@ -51,12 +51,14 @@ it.effect("appends board posts with sequential seq numbers and persists swarm pl
       const plan: KodoSwarmPlan = {
         goal: { title: "Ship release", line: "Verify everything before tagging." },
         tasks: { verifier: "Run full release verification" },
+        memberEmojis: { verifier: "🧪" },
         threads: [
           {
             id: "t-verify",
             title: "Verification",
             goal: "Confirm tests and release gate pass.",
             tasks: ["verifier"],
+            emoji: "🚀",
           },
         ],
       };

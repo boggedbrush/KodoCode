@@ -225,6 +225,8 @@ export function SwarmOverviewTab(props: {
                               <SwarmMemberAvatar
                                 handle={task.memberHandle}
                                 role="worker"
+                                emoji={member?.emoji}
+                                provider={member?.providerDriver ?? member?.provider}
                                 retired={member?.retired ?? false}
                                 size="sm"
                               />
@@ -251,7 +253,13 @@ export function SwarmOverviewTab(props: {
             onClick={() => props.onOpenThread(coordinator.threadId)}
             className="flex w-full items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3 text-left transition-colors hover:bg-accent/30"
           >
-            <SwarmMemberAvatar handle={coordinator.handle} role="coordinator" size="lg" />
+            <SwarmMemberAvatar
+              handle={coordinator.handle}
+              role="coordinator"
+              emoji={coordinator.emoji}
+              provider={coordinator.providerDriver ?? coordinator.provider}
+              size="lg"
+            />
             <div className="min-w-0 flex-1">
               <div className="truncate text-xs font-semibold text-foreground">
                 {coordinator.displayName}

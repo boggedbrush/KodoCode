@@ -13,6 +13,7 @@ import {
 } from "@t3tools/contracts";
 import {
   kodoSwarmHandleFor,
+  normalizeKodoSwarmEmoji,
   parseKodoSwarmMentions,
   synthesizeKodoSwarmPlan,
 } from "@t3tools/shared/kodoSwarmBoard";
@@ -21,9 +22,11 @@ import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
+import { ServerSettingsService } from "../../serverSettings.ts";
 import {
   appendSwarmBoardPost,
   ensureKodoSwarmBoardTables,
@@ -111,6 +114,7 @@ export const layer = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     const threads = yield* ThreadManagementService.ThreadManagementService;
+    const serverSettingsOption = yield* Effect.serviceOption(ServerSettingsService);
 
     yield* ensureKodoSwarmBoardTables().pipe(
       Effect.provideService(SqlClient.SqlClient, sql),
@@ -161,6 +165,26 @@ export const layer = Layer.effect(
         Effect.provideService(SqlClient.SqlClient, sql),
         Effect.mapError(toSwarmError("Could not read swarm plan.")),
       );
+      const providerInstances = Option.isSome(serverSettingsOption)
+        ? yield* serverSettingsOption.value.getSettings.pipe(
+            Effect.map((settings) => settings.providerInstances),
+            Effect.orElseSucceed(() => ({}) as Record<string, { readonly driver: string }>),
+          )
+        : ({} as Record<string, { readonly driver: string }>);
+      const resolveDriver = (instanceId: string | null | undefined): string => {
+        if (!instanceId) return "default";
+        const configured = (providerInstances as Record<string, { readonly driver?: string }>)[
+          instanceId
+        ];
+        return configured?.driver ?? instanceId;
+      };
+      const emojiByHandle = new Map<string, string>();
+      if (storedPlan?.memberEmojis) {
+        for (const [handle, rawEmoji] of Object.entries(storedPlan.memberEmojis)) {
+          const normalized = normalizeKodoSwarmEmoji(rawEmoji);
+          if (normalized) emojiByHandle.set(handle.toLowerCase(), normalized);
+        }
+      }
 
       const lastPostByHandle = new Map<string, KodoSwarmBoardPost>();
       for (const post of posts) {
@@ -183,6 +207,8 @@ export const layer = Layer.effect(
           mode: leadShell.interactionMode ?? "code",
           model: leadModel.model || "default",
           provider: leadModel.instanceId ?? "default",
+          providerDriver: resolveDriver(leadModel.instanceId),
+          emoji: emojiByHandle.get(leadHandle.toLowerCase()) ?? null,
           state: leadStatus.state,
           retired: false,
           taskSummary: isOrchestrator
@@ -217,6 +243,8 @@ export const layer = Layer.effect(
           mode: child.interactionMode ?? "code",
           model: childModel.model || "default",
           provider: childModel.instanceId ?? "default",
+          providerDriver: resolveDriver(childModel.instanceId),
+          emoji: emojiByHandle.get(handle.toLowerCase()) ?? null,
           state: childStatus.state,
           retired: childStatus.retired,
           taskSummary: child.title,

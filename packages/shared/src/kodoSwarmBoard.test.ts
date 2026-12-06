@@ -4,6 +4,7 @@ import { describe, expect, it } from "@effect/vitest";
 import {
   formatKodoSwarmDuration,
   kodoSwarmHandleFor,
+  normalizeKodoSwarmEmoji,
   parseKodoSwarmMentions,
   projectKodoSwarmTimeline,
   synthesizeKodoSwarmPlan,
@@ -139,5 +140,49 @@ describe("kodoSwarmBoard", () => {
         expect.objectContaining({ from: "release-ci", to: "ō", count: 1 }),
       ]),
     );
+    expect(atEnd.hiveHexes[1]?.emoji).toBeNull();
+    expect(atEnd.hiveHexes[1]?.memberBadges).toEqual([
+      { handle: "release-ci", emoji: null, provider: "claude" },
+    ]);
+    expect(atEnd.mentionNodes.find((n) => n.handle === "release-ci")).toMatchObject({
+      emoji: null,
+      provider: "claude",
+    });
+
+    expect(normalizeKodoSwarmEmoji("  🧪  ")).toBe("🧪");
+    expect(normalizeKodoSwarmEmoji("two words")).toBeNull();
+    expect(normalizeKodoSwarmEmoji("")).toBeNull();
+
+    const withPlanEmojis = projectKodoSwarmTimeline(
+      {
+        ...snapshot,
+        members: snapshot.members.map((m) =>
+          m.handle === "release-ci" ? { ...m, providerDriver: "claudeAgent" } : m,
+        ),
+        plan: {
+          goal: { title: "Pre-release fixes", line: "Ship cleanly." },
+          tasks: { "release-ci": "Fix macOS manifest cleanup" },
+          memberEmojis: { "release-ci": "🧪" },
+          threads: [
+            {
+              id: "t-release",
+              title: "Release CI",
+              goal: "Fix manifest",
+              tasks: ["release-ci"],
+              emoji: "🚀",
+            },
+          ],
+        },
+      },
+      null,
+    );
+    expect(withPlanEmojis.hiveHexes[1]?.emoji).toBe("🚀");
+    expect(withPlanEmojis.hiveHexes[1]?.memberBadges).toEqual([
+      { handle: "release-ci", emoji: "🧪", provider: "claudeAgent" },
+    ]);
+    expect(withPlanEmojis.mentionNodes.find((n) => n.handle === "release-ci")).toMatchObject({
+      emoji: "🧪",
+      provider: "claudeAgent",
+    });
   });
 });

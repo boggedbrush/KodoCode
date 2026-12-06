@@ -57,7 +57,7 @@ const SwarmBoardReadTool = Tool.make("t3_swarm_board_read", {
 
 const SwarmPlanSetTool = Tool.make("t3_swarm_plan_set", {
   description:
-    "Set the swarm goal, task descriptions, and outcome threads shown in Overview and Hive.",
+    "Set the swarm goal, task descriptions, outcome threads, and optional thread or memberEmojis shown in Overview and Hive (omit emoji to show the agent's model provider icon).",
   parameters: KodoSwarmPlan,
   success: KodoSwarmPlan,
   failure: OrchestratorMcpFailure,

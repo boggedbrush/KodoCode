@@ -276,10 +276,26 @@ async function click(label: string) {
   await act(async () => target.click());
 }
 
-async function mountWelcome() {
+// Jumps from Welcome straight to Agents via the Skip confirmation dialog.
+async function goToAgents() {
+  await click("Skip to setup");
+  await click("Skip anyway");
+}
+
+// Jumps from Welcome -> Agents -> Projects (final step when showPhone is false).
+async function goToProjects() {
+  await goToAgents();
+  await click("Continue");
+}
+
+async function mountWelcome(initialStep?: "welcome" | "agents") {
   return render(
     <RegistryContext.Provider value={appAtomRegistry}>
-      <WelcomePage environmentId={primaryId} onDone={state.onDone} />
+      <WelcomePage
+        environmentId={primaryId}
+        {...(initialStep !== undefined ? { initialStep } : {})}
+        onDone={state.onDone}
+      />
     </RegistryContext.Provider>,
   );
 }
@@ -335,7 +351,7 @@ it("rechecks after project creation and can retry its history without recreating
     return recordProject(input);
   });
   await using _screen = await mountWelcome();
-  await click("Continue");
+  await goToProjects();
   await click("Import 2 projects and start");
   expect(state.createProject).toHaveBeenCalledOnce();
   await act(async () => {
@@ -364,7 +380,7 @@ it("completes accepted imports when permission is revoked after the final server
     AsyncResult.success(await imported.promise),
   );
   await using _screen = await mountWelcome();
-  await click("Continue");
+  await goToProjects();
   await click("Import 1 project and start");
   await act(async () => {
     setGrant(primaryId, false);
@@ -387,7 +403,7 @@ it("finishes setup without landing when the imported project never reaches the c
   await using _screen = await mountWelcome();
   using toastAdd = vi.spyOn(toastManager, "add");
 
-  await click("Continue");
+  await goToProjects();
   await click("Import 1 project and start");
   await vi.waitFor(() => expect(state.completeOnboarding).toHaveBeenCalledOnce());
   // A failed completion hands the step back instead of leaving it importing.
@@ -409,10 +425,11 @@ it("waits for a ready agent to continue, and Continue without an agent still fin
   using _now = setup();
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, []);
   await using _screen = await mountWelcome();
+  await goToAgents();
   expect(button("Continue").disabled).toBe(true);
 
   await click("Continue without an agent");
-  await vi.waitFor(() => expect(pageText()).toContain("How K"));
+  await vi.waitFor(() => expect(pageText()).toContain("Bring your work over."));
   await click("Import 2 projects and start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   expect(state.createProject).toHaveBeenCalledTimes(2);
@@ -433,7 +450,7 @@ it("blocks leaving the page until the imported projects have landed", async () =
     },
   );
   await using screen = await mountWelcome();
-  await click("Continue");
+  await goToProjects();
   await click("Import 2 projects and start");
 
   // A blocked navigation never settles, so it is not awaited.
@@ -481,17 +498,15 @@ it("gives projects a later scan finds the default, unless the main box was unche
       ]),
     );
 
+  await goToProjects();
   await click("Review all 2");
   await click("Select none");
   await findProject("/projects/third");
-  await click("Continue");
   await vi.waitFor(() => expect(button("Import 1 project and start").disabled).toBe(false));
-  await click("Back");
 
   const importProjects = document.querySelector<HTMLElement>('[role="checkbox"]');
   await act(async () => importProjects?.click());
   await findProject("/projects/fourth");
-  await click("Continue");
   await vi.waitFor(() => expect(button("Start").disabled).toBe(false));
 });
 
@@ -499,20 +514,21 @@ it("keeps the project choice across a visit to Settings until setup finishes", a
   using _now = setup();
   {
     await using _first = await mountWelcome();
+    await goToProjects();
     const importProjects = document.querySelector<HTMLElement>('[role="checkbox"]');
     await act(async () => importProjects?.click());
-    await vi.waitFor(() => expect(button("Continue").disabled).toBe(false));
+    await vi.waitFor(() => expect(button("Start").disabled).toBe(false));
   }
   // Coming back from Settings mounts the page again.
   {
     await using _second = await mountWelcome();
-    expect(button("Continue").disabled).toBe(false);
-    await click("Continue");
+    await goToProjects();
     await click("Start");
     await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
     expect(state.createProject).not.toHaveBeenCalled();
   }
   await using _third = await mountWelcome();
+  await goToProjects();
   await vi.waitFor(() =>
     expect(pageText()).toContain("Bringing 2 projects over, threads included."),
   );
@@ -526,7 +542,7 @@ it("stays busy while setup saves after an import with nothing to open", async ()
   state.completeOnboarding.mockImplementationOnce(() => saved.promise);
   await using _screen = await mountWelcome();
 
-  await click("Continue");
+  await goToProjects();
   await click("Import 1 project and start");
   await vi.waitFor(() => expect(state.completeOnboarding).toHaveBeenCalledOnce());
   expect(button("Importing…").disabled).toBe(true);
@@ -554,6 +570,7 @@ it("leaves projects already in T3 Code out of the default import, unless the box
   ]);
   {
     await using _screen = await mountWelcome();
+    await goToProjects();
     await vi.waitFor(() =>
       expect(pageText()).toContain("Bringing 1 project over, threads included."),
     );
@@ -562,12 +579,12 @@ it("leaves projects already in T3 Code out of the default import, unless the box
   // With every project already in T3 Code, checking the box still picks them.
   appAtomRegistry.set(candidatesAtom(), appAtomRegistry.get(candidatesAtom()).slice(0, 2));
   await using _screen = await mountWelcome();
+  await goToProjects();
   const importProjects = document.querySelector<HTMLElement>('[role="checkbox"]');
   await act(async () => importProjects?.click());
   await vi.waitFor(() =>
     expect(pageText()).toContain("Bringing 2 projects over, threads included."),
   );
-  await click("Continue");
   expect(button("Import threads and start").disabled).toBe(false);
 });
 
@@ -579,7 +596,7 @@ it("keeps the started projects checked when the page opens again after a quit", 
   );
   {
     await using _first = await mountWelcome();
-    await click("Continue");
+    await goToProjects();
     await click("Import 2 projects and start");
     await vi.waitFor(() => expect(state.importThreads).toHaveBeenCalledOnce());
   }
@@ -590,6 +607,7 @@ it("keeps the started projects checked when the page opens again after a quit", 
     candidate("/projects/second"),
   ]);
   await using _second = await mountWelcome();
+  await goToProjects();
   await vi.waitFor(() =>
     expect(pageText()).toContain("Bringing 2 projects over, threads included."),
   );
@@ -598,12 +616,13 @@ it("keeps the started projects checked when the page opens again after a quit", 
 it("keeps the project controls when a later scan fails", async () => {
   using _now = setup();
   await using _screen = await mountWelcome();
+  await goToProjects();
   state.scanError = "The scan timed out.";
   await act(async () =>
     appAtomRegistry.set(candidatesAtom(), [...appAtomRegistry.get(candidatesAtom())]),
   );
   await vi.waitFor(() => expect(pageText()).toContain("Could not check projects again."));
-  expect(button("Continue").disabled).toBe(false);
+  expect(button("Import 2 projects and start").disabled).toBe(false);
   expect(button("Retry").disabled).toBe(false);
 });
 
@@ -614,7 +633,7 @@ it("keeps saved picks when Start comes before the project list loads", async () 
   state.scanPending = true;
   await using _screen = await mountWelcome();
 
-  await click("Continue");
+  await goToProjects();
   await click("Start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   // An import a quit cut short is still checked on the next visit.
@@ -634,7 +653,7 @@ it("offers Update for a signed-in agent whose version is broken, and keeps Conti
       },
     },
   ]);
-  await using _screen = await mountWelcome();
+  await using _screen = await mountWelcome("agents");
   const claudeTile = [...document.querySelectorAll("button[data-kodo-agent-tile]")].find(
     (element) => element.getAttribute("aria-label")?.startsWith("Claude"),
   ) as HTMLButtonElement | undefined;
@@ -651,13 +670,13 @@ it("offers Update for a signed-in agent whose version is broken, and keeps Conti
 it("keeps an import opt-out on the page when storage cannot save it", async () => {
   using _now = setup();
   await using _screen = await mountWelcome();
+  await goToProjects();
   using _full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
   });
   const importProjects = document.querySelector<HTMLElement>('[role="checkbox"]');
   await act(async () => importProjects?.click());
 
-  await click("Continue");
   await click("Start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   expect(state.createProject).not.toHaveBeenCalled();
@@ -674,7 +693,7 @@ it("opens the list of agents to add once the checks find none, even after a wron
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
     { ...pi, status: "warning", auth: { status: "unknown" } },
   ]);
-  await using _screen = await mountWelcome();
+  await using _screen = await mountWelcome("agents");
   await act(async () =>
     appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
       { ...pi, installed: false, status: "error", auth: { status: "unknown" } },
@@ -699,35 +718,38 @@ it("starts without importing when this connection cannot import projects", async
   using _now = setup();
   setGrant(primaryId, false);
   await using _screen = await mountWelcome();
+  await goToProjects();
   expect(pageText()).not.toContain("Review all");
 
-  await click("Continue");
   await click("Start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   expect(state.createProject).not.toHaveBeenCalled();
 });
 
-it("walks through modes, Shō (将), Sub-agents & Swarm, and /loop on the second onboarding screen", async () => {
+it("walks through the Story-First Discover steps and lands on Agents", async () => {
   using _now = setup();
   await using _screen = await mountWelcome();
+  expect(pageText()).toContain("Code with intention.");
+
+  await click("Begin");
+  await vi.waitFor(() => expect(pageText()).toContain("Right inside every thread."));
+  await click("Design");
 
   await click("Continue");
-  await vi.waitFor(() => expect(pageText()).toContain("Four modes in every thread"));
-  expect(pageText()).toContain("Design");
-  await click("Design");
-  await vi.waitFor(() =>
-    expect(pageText()).toContain("Approve a Design to hand its decisions and acceptance criteria"),
-  );
+  await vi.waitFor(() => expect(pageText()).toContain("Sharper prompts in one click."));
+  await click("Vibe");
 
-  await click("Sub-agents & Swarm");
-  await vi.waitFor(() => expect(pageText()).toContain("Goal & parallel groups"));
-  await click("Graph");
-  await vi.waitFor(() => expect(pageText()).toContain("Hive topology"));
+  await click("Continue");
+  await vi.waitFor(() => expect(pageText()).toContain("Hi, I'm Shō!"));
 
-  await click("Judge");
-  await vi.waitFor(() => expect(pageText()).toContain("token and cycle budget"));
+  await click("Continue");
+  await vi.waitFor(() => expect(pageText()).toContain("Migrate auth & verify client"));
 
-  await click("Back");
+  await click("Continue");
+  await vi.waitFor(() => expect(pageText()).toContain("Design gate:"));
+  await click("Code");
+
+  await click("Continue");
   await vi.waitFor(() => expect(pageText()).toContain("Let’s talk agents"));
 });
 
@@ -743,6 +765,9 @@ it("says the phone is set up only once this computer is shared with the signed-i
   );
   state.linkError = "Could not read T3 Connect link state.";
   await using _screen = await mountWelcome();
+  // Welcome -> Agents -> Projects -> Phone (shown because state.cloud = true)
+  await goToProjects();
+  await click("Continue");
   await click("Set up");
   // A failed read says so instead of asking to share the computer again.
   await vi.waitFor(() => expect(pageText()).toContain("Could not check T3 Connect."));

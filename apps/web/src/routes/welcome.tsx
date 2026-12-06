@@ -6,6 +6,7 @@ import * as Option from "effect/Option";
 
 import { NoProjectsHero } from "../components/NoProjectsHero";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
+import { resolveInitialWelcomeStep } from "../kodo/welcomeFlow.logic"; // KODO: welcome-walkthrough
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 
@@ -47,6 +48,7 @@ function WelcomeRouteView() {
     <WelcomePage
       key={environmentId}
       environmentId={environmentId}
+      initialStep={resolveInitialWelcomeStep(hash)}
       onDone={async (projectRef) => {
         setDismissed(true);
         if (projectRef !== undefined) {
