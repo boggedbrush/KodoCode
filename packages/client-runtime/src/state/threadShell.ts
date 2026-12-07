@@ -125,7 +125,10 @@ export function resolveListedAncestorThreadRef(
   while (thread !== undefined) {
     let parent: ScopedThreadRef;
     // KODO: orchestrator-hidden - the Orchestrator's workers have their own rows
-    if (!isListedThreadLineage(thread.lineage) && !isKodoOrchestratorWorkerLineage(thread.lineage)) {
+    if (
+      !isListedThreadLineage(thread.lineage) &&
+      !isKodoOrchestratorWorkerLineage(thread.lineage)
+    ) {
       if (thread.lineage.parentThreadId === null) return ref;
       parent = { environmentId: thread.environmentId, threadId: thread.lineage.parentThreadId };
     } else if (thread.delegatedFrom != null) {

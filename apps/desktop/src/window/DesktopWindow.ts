@@ -372,7 +372,11 @@ function syncWindowAppearance(
     window.setBackgroundColor(getInitialWindowBackgroundColor(shouldUseDarkColors));
     const { titleBarOverlay } = getWindowTitleBarOptions(shouldUseDarkColors, platform);
     // KODO: linux-header-bar - a window created with Kodo's header buttons or the system frame has no overlay to recolor
-    if (hasTitleBarOverlay && typeof titleBarOverlay === "object" && !kodoWindowHasNoOverlay(window)) {
+    if (
+      hasTitleBarOverlay &&
+      typeof titleBarOverlay === "object" &&
+      !kodoWindowHasNoOverlay(window)
+    ) {
       window.setTitleBarOverlay(titleBarOverlay);
     }
   });

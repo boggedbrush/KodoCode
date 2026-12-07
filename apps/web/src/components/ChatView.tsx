@@ -4314,7 +4314,9 @@ export default function ChatView(props: ChatViewProps) {
                                   composerRef={composerRef}
                                   composerDraftTarget={composerDraftTarget}
                                   environmentId={environmentId}
-                                  attachmentUploadsCapabilityKnown={attachmentUploadsCapabilityKnown}
+                                  attachmentUploadsCapabilityKnown={
+                                    attachmentUploadsCapabilityKnown
+                                  }
                                   supportsAttachmentUploads={supportsAttachmentUploads}
                                   supportsQuestionAttachments={supportsQuestionAttachments}
                                   maxFileAttachmentBytes={maxFileAttachmentBytes}
@@ -4362,7 +4364,9 @@ export default function ChatView(props: ChatViewProps) {
                                                   ? gt`Preparing worktree`
                                                   : projectCloneSendBlockReason))
                                   }
-                                  isPreparingWorktree={isPreparingWorktree && !sendQueuesBehindSetup}
+                                  isPreparingWorktree={
+                                    isPreparingWorktree && !sendQueuesBehindSetup
+                                  }
                                   bannerItems={
                                     isDraftHeroState || composerBannerItems.length === 0
                                       ? EMPTY_COMPOSER_BANNER_ITEMS

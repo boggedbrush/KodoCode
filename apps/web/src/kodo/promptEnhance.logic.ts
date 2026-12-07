@@ -3,9 +3,11 @@
 import { KODO_PROMPT_ENHANCE_MAX_CHARS, type KodoPromptEnhancePreset } from "@t3tools/contracts";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
-import { msg } from "gt-react";
+import { getCurrentMessages, mFallback, msg, type M } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+type MessageResolver = M;
+const resolveDefaultMessage = ((message, values) =>
+  (getCurrentMessages() ?? mFallback)(message, values)) as M;
 
 export interface KodoPromptEnhancePresetOption {
   readonly preset: KodoPromptEnhancePreset;
@@ -147,7 +149,10 @@ export function resolvePromptEnhanceOutcome(
 }
 
 /** The line shown when the request fails. The draft is untouched either way. */
-export function describePromptEnhanceFailure(error: unknown, resolve: MessageResolver = m): string {
+export function describePromptEnhanceFailure(
+  error: unknown,
+  resolve: MessageResolver = resolveDefaultMessage,
+): string {
   const tagged = error as { readonly _tag?: string; readonly status?: number; message?: string };
   switch (tagged?._tag) {
     case "KodoPromptEnhanceError":
@@ -180,7 +185,7 @@ export function promptEnhanceUnavailableReason(
     readonly projectSelectionRequired: boolean;
     readonly sendBusy: boolean;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = resolveDefaultMessage,
 ): string | null {
   if (input.noProviderAvailable)
     return resolve(msg("Enable a provider in Settings to enhance prompts"));

@@ -130,10 +130,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
         assert.include(identity.desktopEntry ?? "", `Name=${APP_BASE_NAME}`);
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
-        assert.include(
-          identity.desktopEntry ?? "",
-          `Icon=/xdg/icons/${APP_ID}.desktop.png`,
-        );
+        assert.include(identity.desktopEntry ?? "", `Icon=/xdg/icons/${APP_ID}.desktop.png`);
         assert.equal(
           copyFileSyncMock.mock.calls.length,
           0,
@@ -150,7 +147,9 @@ describe("DesktopPreReadyPlatform", () => {
       vi.stubEnv("VITE_DEV_SERVER_URL", "");
       getSwitchValueMock.mockReturnValue("");
       const entryPath = `/xdg/applications/${APP_ID}.desktop`;
-      const files = new Map([[entryPath, "Exec=/Applications/Kodo-Code-0.1.8-x86_64.AppImage %U\n"]]);
+      const files = new Map([
+        [entryPath, "Exec=/Applications/Kodo-Code-0.1.8-x86_64.AppImage %U\n"],
+      ]);
       readFileSyncMock.mockImplementation((path: string) => files.get(path) ?? "{}");
       writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
         files.set(path, String(contents));

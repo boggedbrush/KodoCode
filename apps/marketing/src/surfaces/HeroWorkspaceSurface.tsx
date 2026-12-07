@@ -41,7 +41,7 @@ import {
   type ComposerBannerStackItem,
 } from "~/components/chat/ComposerBannerStack";
 import { ComposerControl } from "~/components/chat/ComposerControl";
-import { ComposerSurface } from "~/components/chat/ComposerSurface";
+import { ComposerSurface, composerMainSurfaceClassName } from "~/components/chat/ComposerSurface";
 import { DiffStatLabel } from "~/components/chat/DiffStatLabel";
 import { KodoEnhanceControlView } from "~/components/chat/KodoEnhanceControlView";
 import { KodoInteractionModeChip } from "~/components/chat/KodoInteractionModePicker";
@@ -632,7 +632,7 @@ export function HeroWorkspaceSurface() {
                 <ComposerSurface.Host>
                   <ComposerBannerStack items={bannerItems} />
                   <form onSubmit={handleSubmit}>
-                    <ComposerSurface.Main>
+                    <div className={composerMainSurfaceClassName()}>
                       <div className="rounded-2xl p-3 flex flex-col gap-2.5">
                         <textarea
                           rows={2}
@@ -706,7 +706,7 @@ export function HeroWorkspaceSurface() {
                           </div>
                         </div>
                       </div>
-                    </ComposerSurface.Main>
+                    </div>
                   </form>
                 </ComposerSurface.Host>
               </ComposerSurface.Shell>

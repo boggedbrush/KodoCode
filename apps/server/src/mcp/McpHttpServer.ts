@@ -1304,12 +1304,10 @@ const withSwarmAllowlist = Effect.fn("McpHttpServer.withSwarmAllowlist")(functio
       return server.addTool({
         ...options,
         handle: (payload) =>
-          Effect.flatMap(
-            Effect.serviceOption(McpInvocationContext.McpInvocationContext),
-            (scope) =>
-              isSwarmScope(Option.getOrUndefined(scope))
-                ? Effect.succeed(swarmToolRefusalResult(name))
-                : options.handle(payload),
+          Effect.flatMap(Effect.serviceOption(McpInvocationContext.McpInvocationContext), (scope) =>
+            isSwarmScope(Option.getOrUndefined(scope))
+              ? Effect.succeed(swarmToolRefusalResult(name))
+              : options.handle(payload),
           ),
       });
     }),
