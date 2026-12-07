@@ -1,7 +1,6 @@
 # Written by `pnpm kodo:sync` and `pnpm kodo:verify`. The upstream (T3 Code) release this fork is based on.
 # `verified` appears only after check and every verification command passed; `kodo:check --release` requires it.
-tag: v0.1.9
-commit: 24e77473ecf41bc1f7142529c7911c1c1aae1d76
-synced: 2026-11-12
-verified: 2026-12-05
-verified-commit: ccd937a598d3318031d0d1f41f9bad544a92c302
+tag: v0.1.14
+commit: c0eed7328db2609e5a535be704e90638aef1c111
+snapshot: bd99df379053a9cd89a1620aa6aa1ec6c3574714
+synced: 2026-12-07
