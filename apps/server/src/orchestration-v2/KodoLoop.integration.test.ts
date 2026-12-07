@@ -1236,7 +1236,7 @@ it.live(
         const loop = yield* requireLoop(ctx);
         assert.equal(loop.status, "failed");
         assert.equal(loop.stopReason, "error");
-        assert.include(loop.stopDetail ?? "", "without a plan");
+        assert.include(loop.stopDetail ?? "", "without a design");
       }),
     ),
 );
