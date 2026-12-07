@@ -15,6 +15,7 @@ import {
 import { KodoStartLabel } from "./KodoWelcomeActions";
 import { KodoWalkthroughCrest } from "./KodoWelcomeHero";
 import { handleParallaxPointerMove, resetParallax } from "./welcomeMotion";
+import { T } from "gt-react";
 
 const HARNESS_MARKS: ReadonlyArray<{
   readonly driver: ProviderDriverKind;
@@ -83,14 +84,16 @@ export function KodoWelcomeIntroStep({
         style={{ "--kodo-delay": "320ms" } as CSSProperties}
         className="mt-3 text-5xl font-medium tracking-tight text-balance sm:text-6xl"
       >
-        <span data-kodo-parchment>Code with intention.</span>
+        <span data-kodo-parchment>
+          <T>Code with intention.</T>
+        </span>
       </h1>
       <p
         data-kodo-opening-line
         style={{ "--kodo-delay": "460ms" } as CSSProperties}
         className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg"
       >
-        A calm, intentional studio for your coding agents.
+        <T>A calm, intentional studio for your coding agents.</T>
       </p>
 
       {/* Hover/focus-expanding floating provider medallions */}
@@ -140,7 +143,7 @@ export function KodoWelcomeIntroStep({
         <span data-kodo-cta-sheen className="inline-flex">
           <Button size="lg" disabled={disabled} onClick={onBegin}>
             <KodoStartLabel busy={false} importing={false}>
-              Begin
+              <T>Begin</T>
             </KodoStartLabel>
           </Button>
         </span>
@@ -150,16 +153,18 @@ export function KodoWelcomeIntroStep({
           disabled={disabled}
           onClick={() => setConfirmSkipOpen(true)}
         >
-          Skip to setup
+          <T>Skip to setup</T>
         </Button>
       </div>
 
       <Dialog open={confirmSkipOpen} onOpenChange={setConfirmSkipOpen}>
         <DialogPopup>
           <DialogHeader>
-            <DialogTitle>Are you sure?</DialogTitle>
+            <DialogTitle>
+              <T>Are you sure?</T>
+            </DialogTitle>
             <DialogDescription>
-              There may be some features that you might not know about.
+              <T>There may be some features that you might not know about.</T>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -170,7 +175,7 @@ export function KodoWelcomeIntroStep({
                 onSkipToSetup();
               }}
             >
-              Skip anyway
+              <T>Skip anyway</T>
             </Button>
             <Button
               onClick={() => {
@@ -178,7 +183,7 @@ export function KodoWelcomeIntroStep({
                 onBegin();
               }}
             >
-              Take the tour
+              <T>Take the tour</T>
             </Button>
           </DialogFooter>
         </DialogPopup>

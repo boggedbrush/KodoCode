@@ -25,6 +25,8 @@ import {
   type KodoFindingsOffer,
 } from "./reviewFindings.logic";
 import { useKodoCodeHandoff } from "./useKodoCodeHandoff";
+import { msg, useGT, useMessages } from "gt-react";
+import { m } from "../i18n/messages";
 
 /**
  * Review mode is read-only, so a settled review's findings come back as a card above the composer.
@@ -52,6 +54,8 @@ export function useKodoFindings(input: {
   }) => Promise<AtomCommandResult<void, unknown>>;
   readonly setThreadError: (threadId: ThreadId, message: string | null) => void;
 }): ComposerBannerStackItem | null {
+  const gt = useGT();
+  const resolve = useMessages();
   const [dismissedOfferKey, setDismissedOfferKey] = useState<string | null>(null);
   const handoff = useKodoCodeHandoff(input);
   const shown =
@@ -81,8 +85,8 @@ export function useKodoFindings(input: {
       text: turn.text,
       stillOffered: canFix,
       returnTo: "review",
-      failureMessage: "Failed to start the fixes.",
-      wording: { notStarted: "The fixes did not start.", returnMode: "Review" },
+      failureMessage: m(msg("Failed to start the fixes.")),
+      wording: { notStarted: m(msg("The fixes did not start.")), returnMode: m(msg("Review")) },
     });
   });
 
@@ -92,15 +96,15 @@ export function useKodoFindings(input: {
     id: "kodo-review-findings",
     variant: "info",
     icon: <ScanSearchIcon className="text-mode-review" />,
-    title: kodoFindingsTitle(offer.review),
+    title: kodoFindingsTitle(offer.review, resolve),
     description: <KodoInlineText text={offer.review.summary} />,
     children: <KodoFindingsCard review={offer.review} />,
-    dismissLabel: "Dismiss review findings",
+    dismissLabel: gt`Dismiss review findings`,
     onDismiss: () => setDismissedOfferKey(offer.key),
     actions: canFix() ? (
       <Button size="xs" disabled={handoff.busy || input.isSendBusy} onClick={() => void fix()}>
         <CodeXmlIcon aria-hidden />
-        {handoff.busy ? "Starting..." : "Fix in Code"}
+        {handoff.busy ? gt`Starting...` : gt`Fix in Code`}
       </Button>
     ) : undefined,
   };

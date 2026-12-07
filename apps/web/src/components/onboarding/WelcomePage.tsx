@@ -36,6 +36,7 @@ import {
   ChevronRightIcon,
   FolderSearchIcon,
   PlusIcon,
+  PowerOffIcon,
   SmartphoneIcon,
   TerminalIcon,
 } from "lucide-react";
@@ -525,11 +526,13 @@ export function WelcomePage({
                       disabled={isImporting || prevStepId === null}
                       onClick={() => prevStepId && goToStep(prevStepId)}
                     >
-                      <KodoBackLabel>Back</KodoBackLabel>
+                      <KodoBackLabel>
+                        <T>Back</T>
+                      </KodoBackLabel>
                     </Button>
                     <div className="flex items-center gap-2">
                       <Button variant="ghost-muted" disabled={isImporting} onClick={skipToSetup}>
-                        Skip to setup
+                        <T>Skip to setup</T>
                       </Button>
                       <Button
                         disabled={isImporting}
@@ -537,7 +540,7 @@ export function WelcomePage({
                       >
                         {/* KODO: welcome-walkthrough, welcome-button-icons */}
                         <KodoStartLabel busy={false} importing={false}>
-                          Continue
+                          <T>Continue</T>
                         </KodoStartLabel>
                       </Button>
                     </div>
@@ -550,7 +553,9 @@ export function WelcomePage({
                         disabled={isImporting || prevStepId === null}
                         onClick={() => prevStepId && goToStep(prevStepId)}
                       >
-                        <KodoBackLabel>Back</KodoBackLabel>
+                        <KodoBackLabel>
+                          <T>Back</T>
+                        </KodoBackLabel>
                       </Button>
                       {agentReady ? null : (
                         <Button
@@ -562,7 +567,7 @@ export function WelcomePage({
                         >
                           {/* KODO: welcome-walkthrough, welcome-button-icons */}
                           <KodoStartLabel busy={false} importing={false}>
-                            Continue without an agent
+                            <T>Continue without an agent</T>
                           </KodoStartLabel>
                         </Button>
                       )}
@@ -570,7 +575,7 @@ export function WelcomePage({
                     <div className="flex items-center gap-3">
                       {agentReady ? null : (
                         <span className="text-xs text-muted-foreground">
-                          Set up one agent to continue.
+                          <T>Set up one agent to continue.</T>
                         </span>
                       )}
                       <Button
@@ -579,7 +584,7 @@ export function WelcomePage({
                       >
                         {/* KODO: welcome-walkthrough, welcome-button-icons */}
                         <KodoStartLabel busy={false} importing={false}>
-                          Continue
+                          <T>Continue</T>
                         </KodoStartLabel>
                       </Button>
                     </div>
@@ -591,7 +596,9 @@ export function WelcomePage({
                       disabled={isImporting || prevStepId === null}
                       onClick={() => prevStepId && goToStep(prevStepId)}
                     >
-                      <KodoBackLabel>Back</KodoBackLabel>
+                      <KodoBackLabel>
+                        <T>Back</T>
+                      </KodoBackLabel>
                     </Button>
                     <span data-kodo-cta-sheen className="inline-flex">
                       <Button disabled={isImporting} onClick={start}>
@@ -625,7 +632,9 @@ export function WelcomePage({
                       disabled={isImporting || prevStepId === null}
                       onClick={() => prevStepId && goToStep(prevStepId)}
                     >
-                      <KodoBackLabel>Back</KodoBackLabel>
+                      <KodoBackLabel>
+                        <T>Back</T>
+                      </KodoBackLabel>
                     </Button>
                     <Button
                       disabled={isImporting}
@@ -633,7 +642,7 @@ export function WelcomePage({
                     >
                       {/* KODO: welcome-walkthrough, welcome-button-icons */}
                       <KodoStartLabel busy={false} importing={false}>
-                        Continue
+                        <T>Continue</T>
                       </KodoStartLabel>
                     </Button>
                   </>
@@ -850,7 +859,7 @@ function AgentsSection({
           type: "error",
           title: on
             ? gt`Could not turn on ${{ agent: agentName(provider) }}`
-            : `Could not turn off ${agentName(provider)}`,
+            : gt`Could not turn off ${{ agent: agentName(provider) }}`,
           ...(cause instanceof Error ? { description: cause.message } : {}),
         });
       }
@@ -900,11 +909,12 @@ function AgentsSection({
         <Button
           size="xs"
           variant="outline"
-          aria-label={`Turn off: ${name}`}
+          aria-label={gt`Turn off: ${{ agent: name }}`}
           disabled={!canManageProviders || serverConfig === null}
           onClick={() => void turnOn(provider, false)}
         >
-          <KodoActionLabel label="Turn off" />
+          <PowerOffIcon />
+          <T>Turn off</T>
         </Button>
       );
     }

@@ -320,17 +320,6 @@
   "79be67c8885af022": "Återanslut",
   "d3525873a1d4f72a": "Ny flik",
   "25ac3bfd75b701a9": ["Ny enhet inloggad på ", ["environment"]],
-  "eafabd7f251f7a5b": [
-    "Ny enhet inloggad på ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " miljö"],
-        "other": [["count"], " miljöer"]
-      }
-    ]
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " anslöt via ",
@@ -349,25 +338,6 @@
     " anslöt via ",
     ["product"],
     ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på den datorn."
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " anslöt via ",
-    ["product"],
-    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på varje dator."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " enhet"],
-        "other": [["count"], " enheter"]
-      }
-    ],
-    " anslöt via ",
-    ["product"],
-    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på varje dator."
   ],
   "1b724aa461039271": "Neka",
   "24cb27df6ff1c9fc": "Godkänn",
@@ -903,14 +873,14 @@
   "c64ab020a8d1c210": "Modell",
   "aaefb2f83f151149": "Standard",
   "0487e070e5500e83": "Äldre",
+  "7c8d8879807f87f4": "Visa färre",
+  "31339673e5f0d894": "Visa fler",
   "9102cb0042528fe0": "Körläge",
   "7ea4418c69b344ce": "Alternativ",
   "3affeaee1763fbcb": "Favoriter",
   "64f1aeaf473ec492": "Inga matchande modeller",
   "7aad45683a1c4096": "Inga favoritmodeller",
   "d6fc8b1c41dc890e": "Inga tillgängliga modeller",
-  "056a7d2d40da10d3": "Endast favoriter",
-  "3810eda57e4cf9bb": "Visa äldre modeller",
   "c5d0d5f1f2266b17": "Hitta en modell",
   "8c56b3d0091c0616": "aktuell",
   "7b40332712128cb9": "worktree",
@@ -1491,8 +1461,6 @@
   "aab252b6f21fd9e3": "Redigera",
   "a23adc330fb9a3a3": "Visa mindre",
   "c269e209043238c5": "Visa mer",
-  "7c8d8879807f87f4": "Visa färre",
-  "31339673e5f0d894": "Visa fler",
   "9ff8fea51677383d": "Kontrollerna är klara",
   "157fff4c984665e4": "Kontroller misslyckas",
   "e4069c27c3532b77": "Kontrollerna körs",
@@ -6054,6 +6022,66 @@
       }
     ]
   ],
+  "aef5df95b3f3c660": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kontrollerade MCP-servrar ", ["count"], " gång"],
+        "other": ["Kontrollerade MCP-servrar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "888e374f90f72c5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte kontrollera MCP-servrar ", ["count"], " gång"],
+        "other": ["Försökte kontrollera MCP-servrar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "e9b9f9db57cc859f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Konfigurerade ", ["count"], " MCP-server"],
+        "other": ["Konfigurerade ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "f80b4b6d124f8863": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte konfigurera ", ["count"], " MCP-server"],
+        "other": ["Försökte konfigurera ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "b4bd920198f2446f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tog bort ", ["count"], " MCP-server"],
+        "other": ["Tog bort ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "b9a1b086b2f18ed6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte ta bort ", ["count"], " MCP-server"],
+        "other": ["Försökte ta bort ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
   "615176df27d7c853": [
     [
       "count",
@@ -9592,6 +9620,48 @@
       }
     ]
   ],
+  "51963f5d0bd9ccdf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listade MCP-servrar",
+        "declined": "Avböjde att lista MCP-servrar",
+        "failed": "Kunde inte lista MCP-servrar",
+        "inProgress": "Listar MCP-servrar",
+        "other": "Listar MCP-servrar",
+        "stopped": "Slutade lista MCP-servrar"
+      }
+    ]
+  ],
+  "e6cda34a73899236": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Konfigurerade en MCP-server",
+        "declined": "Avböjde att konfigurera en MCP-server",
+        "failed": "Kunde inte konfigurera en MCP-server",
+        "inProgress": "Konfigurerar en MCP-server",
+        "other": "Konfigurerar en MCP-server",
+        "stopped": "Slutade konfigurera en MCP-server"
+      }
+    ]
+  ],
+  "5ab61492f25b40ff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Tog bort en MCP-server",
+        "declined": "Avböjde att ta bort en MCP-server",
+        "failed": "Kunde inte ta bort en MCP-server",
+        "inProgress": "Tar bort en MCP-server",
+        "other": "Tar bort en MCP-server",
+        "stopped": "Slutade ta bort en MCP-server"
+      }
+    ]
+  ],
   "18b653ce619754d2": [
     [
       "status",
@@ -10002,6 +10072,9 @@
   "4dd1e2dd1d52ded5": "Uppdatera miljöinställningar",
   "ed540e076c53684e": "Läs teman",
   "d2adc348f98c2ee6": "Välj tema",
+  "97c5edf5963a188d": "Lista MCP-servrar",
+  "eb9a5eca00ab1289": "Konfigurera en MCP-server",
+  "8c543c73a3b7c3f5": "Ta bort en MCP-server",
   "5d0073f8f89c6872": "Starta en projekttråd",
   "4409a4deca3eda41": "Lista projekt",
   "f9e808763f69d497": "Läs ett projekt",
@@ -10859,6 +10932,36 @@
   "607d719bf7cd6933": ["Aktivera ", ["environment"]],
   "a35685d9ad9de747": "Läser in länkade molnmiljöer.",
   "91ca3ba7b2f9d6b6": "Inga ytterligare länkade molnmiljöer.",
+  "eafabd7f251f7a5b": [
+    "Ny enhet inloggad på ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " miljö"],
+        "other": [["count"], " miljöer"]
+      }
+    ]
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " anslöt via ",
+    ["product"],
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på varje dator."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " enhet"],
+        "other": [["count"], " enheter"]
+      }
+    ],
+    " anslöt via ",
+    ["product"],
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på varje dator."
+  ],
   "30da3cd3e5597bc9": "Vad du kan prova",
   "561f8e3097bf9636": ["Fäll ihop detaljer för ", ["environment"]],
   "e3bd74271920fc48": ["Fäll ut detaljer för ", ["environment"]],
@@ -11081,6 +11184,10 @@
     }
   ],
   "da26d922c7e1895b": ["Tvångsstoppa ", ["name"]],
+  "97fbf39c9c9fe3b9": [["orchestrator"], " could not be opened"],
+  "e08de3c20b2d2360": [["orchestrator"], " will not run as it is"],
+  "5578978ab599fa45": [["orchestrator"], ", ", ["label"], ", ", ["statusLine"]],
+  "ce5255daa2d6b367": ["Needs you, ", ["count"], " waiting"],
   "c4664e872a13bbbb": "Filtrera trådar efter miljö",
   "52df2c66071357de": "Filtrera trådar efter projekt",
   "e0b74d6b4e32d3af": "Återställ trådfilter",
@@ -12110,6 +12217,14 @@
   "8ecb601325fea12b": ["Öppna ", ["title"]],
   "d9209e3f3cade31a": ["Läs in ", ["title"], " igen"],
   "12f0890f800baa7a": "Sidan är inte tillgänglig",
+  "c00419e89de86638": "Dismiss loop status",
+  "eafa046d4f2d375f": "The loop could not be changed.",
+  "575d0d9b75938735": "Approve design",
+  "d7d74ac6a9f96f6a": "Stop",
+  "6c07d31239f49d69": "Could not change Sub-agents",
+  "ca9601464002b51d": "Sub-agents",
+  "b9e5a113f0f28fcb": "This thread designs and delegates to Code and Review workers on the models set for those modes.",
+  "6d489104392990d3": "Sub-agents",
   "481373fbd4042755": "Bara en session som hanterar åtkomst här kan svara på det här.",
   "a5df4321e1820773": "Agenter här kan sedan starta, skicka meddelanden till och vänta på trådar där. Den visas under Auktoriserade klienter i datorns Delning och åtkomst, där den kan återkallas.",
   "9cab5bd6475291cf": "Kontrollera den här adressen",
@@ -12585,11 +12700,14 @@
   "fd0e3dabf28f6c06": "Trådinställningar",
   "92482884b20a2264": "Avbryt trådinställningar",
   "686ff5c5493e3e5b": "Modellfilter",
+  "056a7d2d40da10d3": "Endast favoriter",
   "c1899370994a56c8": "Leverantör",
+  "3810eda57e4cf9bb": "Visa äldre modeller",
   "6981a79a41fb2188": "Spara",
   "58ca2fa0558f5710": "Klar",
   "44e006e05711cd76": "Alternativ",
   "7e1628e78b2e4870": "Alternativ",
+  "51f5a1cdb8df297e": "Delegation",
   "33b3a991b631fde5": ["Öppna sidochatten ", ["title"]],
   "fb66d39aaa1fec32": ["Öppna sidochatten ", ["title"], ", behöver godkännande"],
   "3ed6c4abd72e6b31": ["Öppna sidochatten ", ["title"], ", behöver indata"],
@@ -13291,110 +13409,5 @@
   "1ab119761e56e578": "Anger både ljust och mörkt utseende",
   "24acaf6376f08666": ["Temat ", ["theme"]],
   "fc81bc22e1922b68": ["Utseende ", ["mode"]],
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
-  "8c543c73a3b7c3f5": "Ta bort en MCP-server",
-  "97c5edf5963a188d": "Lista MCP-servrar",
-  "aef5df95b3f3c660": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Kontrollerade MCP-servrar ", ["count"], " gång"],
-        "other": ["Kontrollerade MCP-servrar ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "51963f5d0bd9ccdf": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Listade MCP-servrar",
-        "declined": "Avböjde att lista MCP-servrar",
-        "failed": "Kunde inte lista MCP-servrar",
-        "inProgress": "Listar MCP-servrar",
-        "other": "Listar MCP-servrar",
-        "stopped": "Slutade lista MCP-servrar"
-      }
-    ]
-  ],
-  "b4bd920198f2446f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tog bort ", ["count"], " MCP-server"],
-        "other": ["Tog bort ", ["count"], " MCP-servrar"]
-      }
-    ]
-  ],
-  "eb9a5eca00ab1289": "Konfigurera en MCP-server",
-  "e6cda34a73899236": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Konfigurerade en MCP-server",
-        "declined": "Avböjde att konfigurera en MCP-server",
-        "failed": "Kunde inte konfigurera en MCP-server",
-        "inProgress": "Konfigurerar en MCP-server",
-        "other": "Konfigurerar en MCP-server",
-        "stopped": "Slutade konfigurera en MCP-server"
-      }
-    ]
-  ],
-  "e9b9f9db57cc859f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Konfigurerade ", ["count"], " MCP-server"],
-        "other": ["Konfigurerade ", ["count"], " MCP-servrar"]
-      }
-    ]
-  ],
-  "5ab61492f25b40ff": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Tog bort en MCP-server",
-        "declined": "Avböjde att ta bort en MCP-server",
-        "failed": "Kunde inte ta bort en MCP-server",
-        "inProgress": "Tar bort en MCP-server",
-        "other": "Tar bort en MCP-server",
-        "stopped": "Slutade ta bort en MCP-server"
-      }
-    ]
-  ],
-  "f80b4b6d124f8863": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte konfigurera ", ["count"], " MCP-server"],
-        "other": ["Försökte konfigurera ", ["count"], " MCP-servrar"]
-      }
-    ]
-  ],
-  "b9a1b086b2f18ed6": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte ta bort ", ["count"], " MCP-server"],
-        "other": ["Försökte ta bort ", ["count"], " MCP-servrar"]
-      }
-    ]
-  ],
-  "888e374f90f72c5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte kontrollera MCP-servrar ", ["count"], " gång"],
-        "other": ["Försökte kontrollera MCP-servrar ", ["count"], " gånger"]
-      }
-    ]
-  ]
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
 }

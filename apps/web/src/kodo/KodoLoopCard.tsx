@@ -11,6 +11,7 @@ import {
   kodoLoopStopText,
   type KodoLoopStageState,
 } from "./loopCard.logic";
+import { useGT } from "gt-react";
 
 const STATE_CLASS: Record<KodoLoopStageState, string> = {
   done: "text-muted-foreground",
@@ -24,6 +25,7 @@ const STATE_CLASS: Record<KodoLoopStageState, string> = {
  * collapsed summary: why it ended, its totals, and a Details disclosure for the rest.
  */
 export function KodoLoopCard(props: { readonly loop: KodoLoop }) {
+  const gt = useGT();
   const { loop } = props;
   if (!isKodoLoopRunning(loop)) {
     return (
@@ -35,7 +37,7 @@ export function KodoLoopCard(props: { readonly loop: KodoLoop }) {
   const held = kodoLoopHeldReason(loop);
   return (
     <div data-kodo-loop-card={loop.status} className="grid gap-1.5 py-1 ps-8 pe-3 sm:ps-7">
-      <ol aria-label="Loop stages" className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+      <ol aria-label={gt`Loop stages`} className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
         {kodoLoopStageStrip(loop).map(({ stage, state }) => (
           <li
             key={stage}

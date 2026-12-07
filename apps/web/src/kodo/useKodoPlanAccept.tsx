@@ -22,6 +22,8 @@ import {
 import type { KodoModeSyncOutcome } from "./interactionModeSync";
 import { useKodoCodeHandoff } from "./useKodoCodeHandoff";
 import { KodoModeActionButton } from "./KodoModeActionButton";
+import { T, msg, useGT } from "gt-react";
+import { m } from "../i18n/messages";
 
 /**
  * Plan mode is read-only, so a banner offers a ready plan: accepting switches the thread to Code
@@ -49,6 +51,7 @@ export function useKodoPlanAccept(input: {
   }) => Promise<AtomCommandResult<void, unknown>>;
   readonly setThreadError: (threadId: ThreadId, message: string | null) => void;
 }): ComposerBannerStackItem | null {
+  const gt = useGT();
   const [dismissedOfferKey, setDismissedOfferKey] = useState<string | null>(null);
   const handoff = useKodoCodeHandoff(input);
   const accepting = handoff.busy;
@@ -74,7 +77,7 @@ export function useKodoPlanAccept(input: {
       ...(turn.sourceProposedPlan ? { sourceProposedPlan: turn.sourceProposedPlan } : {}),
       stillOffered,
       returnTo: "plan",
-      failureMessage: "Failed to start implementing the design.",
+      failureMessage: m(msg("Failed to start implementing the design.")),
     });
   });
 
@@ -84,12 +87,12 @@ export function useKodoPlanAccept(input: {
     id: "kodo-plan-ready",
     variant: "info",
     icon: <ListChecksIcon />,
-    title: offer.kind === "artifact" ? "Design ready" : "Ready to implement?",
+    title: offer.kind === "artifact" ? gt`Design ready` : gt`Ready to implement?`,
     description:
       offer.title ??
       (offer.kind === "artifact"
-        ? "Review the design above, then implement it in Code or reply to refine it."
-        : "Implement the design above, or reply to keep designing."),
+        ? gt`Review the design above, then implement it in Code or reply to refine it.`
+        : gt`Implement the design above, or reply to keep designing.`),
     actions: (
       <>
         <KodoModeActionButton
@@ -98,11 +101,11 @@ export function useKodoPlanAccept(input: {
           disabled={accepting}
           onClick={() => setDismissedOfferKey(offer.key)}
         >
-          Keep designing
+          <T>Keep designing</T>
         </KodoModeActionButton>
         <Button size="xs" disabled={accepting || input.isSendBusy} onClick={() => void accept()}>
           <CodeXmlIcon aria-hidden />
-          {accepting ? "Starting..." : "Implement in Code"}
+          {accepting ? gt`Starting...` : gt`Implement in Code`}
         </Button>
       </>
     ),

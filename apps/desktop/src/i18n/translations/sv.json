@@ -1,5 +1,5 @@
 {
-  "eb8939d7f18bd058": "T3 Code kunde inte starta",
+  "65d4bc196fd81a0c": [["appName"], " failed to start"],
   "eb7a98801da6a8d7": "Den här T3-hemkatalogen är inte tillgänglig",
   "0d4569fb5cff90e0": "Söker efter en nyare version…",
   "be924a534cb8ecc5": [
@@ -8,17 +8,21 @@
     " är tillgänglig. Den kan innehålla en korrigering."
   ],
   "72dea87608e4858d": ["Uppdatera till ", ["version"]],
-  "f5d6ce2d99bfd656": [
-    "Laddar ner ",
+  "cd210c6ef966634d": [
+    "Downloading ",
     ["version"],
-    ". T3 Code startar om när nedladdningen är klar."
+    ". ",
+    ["appName"],
+    " restarts when the download is done."
   ],
-  "0bd4046617777107": [
-    "Laddar ner ",
+  "c41232066d357813": [
+    "Downloading ",
     ["version"],
     " (",
     ["percent"],
-    " %). T3 Code startar om när nedladdningen är klar."
+    "%). ",
+    ["appName"],
+    " restarts when the download is done."
   ],
   "bf2b26aeee1552f1": [
     "Version ",
@@ -28,69 +32,108 @@
   "518893f91e445430": ["Ladda ner ", ["version"]],
   "60372d4553a730fd": "Hämta en annan version från versionssidan.",
   "c53bda742e62e95f": "Öppna versioner",
-  "d9798df2bfdb7606": "Din organisations hanterade policy hindrade T3 Code från att starta. Skicka informationen nedan till din IT-administratör.",
-  "c92718b6fe31d19d": "T3 Code kunde inte starta",
+  "ba48b3522bf113ea": [
+    "Your organization's managed policy stopped ",
+    ["appName"],
+    " from starting. Send the details below to your IT administrator."
+  ],
+  "ab2be87aefb7cd2e": [["appName"], " could not start"],
   "2a1bb6d6e945a5e9": "Kopiera detaljer",
   "36376190a4b2e0fa": "Avsluta",
   "8ac85f6f6b935f15": "Servern skrev ingen utdata.",
-  "c7854618856ecd2f": [
+  "7e2630622a455d35": [
     "Version ",
     ["version"],
-    ". T3 Code försöker igen i bakgrunden. Loggar: ",
+    ". ",
+    ["appName"],
+    " tries again in the background. Logs: ",
     ["logDir"]
   ],
   "4f12f349194f1c68": "WSL-backend är fortfarande inte tillgänglig",
-  "1f0546c43b56fda7": "T3 Code använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
+  "e9361b9c7ac6f60a": [
+    ["appName"],
+    " will use the Windows backend for this launch and retry WSL the next time the app starts."
+  ],
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
-  "c3833e8fb4e7d79b": "Faller tillbaka på Windows-backend så att T3 Code kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "f2fcf18e12c0e62e": "En annan T3 Code-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
-  "f8a451b31416092a": [
-    "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+  "e44eb695d1448f92": [
+    "Falling back to the Windows backend so ",
+    ["appName"],
+    " can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed."
+  ],
+  "851afd3674642fed": [
+    "Another ",
+    ["appName"],
+    " server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen ",
+    ["appName"],
+    ". You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "289997157a470d32": [
+    "The ",
+    ["appName"],
+    " background service is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen ",
+    ["appName"],
+    ". You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "d330689bf4d09b3c": [
-    "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+  "8804243909048f41": [
+    "The ",
+    ["appName"],
+    " background service is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen ",
+    ["appName"],
+    ". You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "57a607f86f2e172e": [
-    "En annan T3 Code-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+  "4dddf32e5f2a0f8c": [
+    "Another ",
+    ["appName"],
+    " server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Om en T3 Code-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). If a ",
+    ["appName"],
+    " app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen ",
+    ["appName"],
+    ". You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "ced465c680b76749": [
-    "En annan T3 Code-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+  "bf6ee80c112ce6f4": [
+    "Another ",
+    ["appName"],
+    " server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Om en T3 Code-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). If a ",
+    ["appName"],
+    " app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen ",
+    ["appName"],
+    ". You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "90ccaf218f2b1927": "Konfigurera skärminspelning",
   "bec9cd92b8557fb9": "Konfigurera hjälpmedel",
   "b4083a48aa3b4572": "Konfigurera Full skivåtkomst",
   "399c67c8d01fcfa7": "Stäng behörighetshjälpen",
-  "66f4021184b218f3": "↑ Dra T3 Code till listan ovan",
-  "0ba0dfc92fae4ea6": "Dra T3 Code till Systeminställningar eller klicka för att visa i Finder",
+  "50b0934ec6b10829": ["↑ Drag ", ["appName"], " into the list above"],
+  "ea9fe067437bddfb": ["Drag ", ["appName"], " to System Settings, or click to reveal in Finder"],
   "8930286b4c6e67d8": "Ingen betrodd utfärdare utfärdade det här certifikatet.",
   "fafa28a9a0c86ad8": "Det här certifikatet gäller inte den här adressen.",
   "534feb3050ddeb82": "Det här certifikatet har gått ut eller är inte giltigt än.",
   "b5c3a0e2519a5be0": [["origin"], " vill använda din kamera och mikrofon"],
   "b1ae3d5ae4066f18": [["origin"], " vill använda din mikrofon"],
   "fae6dfa023d0a4a4": [["origin"], " vill använda din kamera"],
-  "30a8ef3bc97aaaae": "macOS har blockerat T3 Code från att använda din kamera och mikrofon",
-  "124158efd50f261b": "macOS har blockerat T3 Code från att använda din mikrofon",
-  "f000bce73720651f": "macOS har blockerat T3 Code från att använda din kamera",
+  "bca8bf5dc44e55da": ["macOS blocked ", ["appName"], " from using your camera and microphone"],
+  "7554ed445a535657": ["macOS blocked ", ["appName"], " from using your microphone"],
+  "58ace1b3ed8db1ca": ["macOS blocked ", ["appName"], " from using your camera"],
   "c345d00924a92be1": "Öppna",
   "744985ab3a0d1e4e": "Avbryt",
   "7fbe6d61df6b59b8": ["Öppna den här ", ["protocol"], "-länken?"],
@@ -103,13 +146,22 @@
   "b6885e2f5a4dda1a": ["Fingeravtryck: ", ["fingerprint"]],
   "adb80c5e0028772a": "Lita bara på det om du vet att certifikatet tillhör webbplatsen. Om du rensar cookies i den här webbläsarprofilen glöms det.",
   "08b5d738539b7463": ["Kunde inte lita på certifikatet för ", ["host"]],
-  "ee00a5e4bf95c9bf": "T3 Code kunde inte spara det här godkännandet, så sidan förblir blockerad. Kontrollera att disken inte är full och att datamappen är skrivbar och försök sedan igen.",
+  "a7e2919c69d8f523": [
+    ["appName"],
+    " could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again."
+  ],
   "68efd8afc5acda41": "Tillåt",
   "b99b41c2bbd45a69": "Blockera",
   "50f30c68d9047924": [["origin"], " vill veta var du befinner dig"],
   "d2531b5fc19c58b3": [["origin"], " vill se text och bilder som kopierats till urklipp"],
   "e65bbe9fcd576a10": "OK",
-  "3e5d36d1fd7f2bf4": "Tillåt T3 Code i Systeminställningar › Integritet och säkerhet och starta sedan om T3 Code.",
+  "7b2d0026068d234f": [
+    "Allow ",
+    ["appName"],
+    " in System Settings › Privacy & Security, then restart ",
+    ["appName"],
+    "."
+  ],
   "2605288cfd106cc8": ["Förhandsvisning · ", ["title"]],
   "5fc83e63e028cfed": "Förhandsvisning i webbläsaren",
   "9a977b37cce7d9ea": "Namnlös lösenordsnyckel",
@@ -117,20 +169,28 @@
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "401d077e95c45668": "Du har den senaste versionen!",
-  "8fad8b3d58041567": ["T3 Code ", ["version"], " är den senaste tillgängliga versionen."],
+  "92254e5f903f9fb6": [
+    ["appName"],
+    " ",
+    ["version"],
+    " is currently the newest version available."
+  ],
   "bc180ba81f137d59": "Uppdatering tillgänglig",
-  "a26766a65f6111e3": "En ny version av T3 Code är tillgänglig.",
-  "e63b9fa18a099b0c": ["T3 Code ", ["version"], " är tillgänglig."],
-  "ea99dc48faea2f7d": ["Du kör T3 Code ", ["version"], "."],
+  "230f9f5c34363742": ["A new version of ", ["appName"], " is available."],
+  "4d3a55cba6d64c35": [["appName"], " ", ["version"], " is available."],
+  "b4e22d0d92679803": ["You're running ", ["appName"], " ", ["version"], "."],
   "716c7a6c7bba40ad": "Ladda ned",
   "e821adbeb7085e2f": "Senare",
   "6b1b0f96f8c91702": "Uppdateringen laddas ner",
-  "c9d7dc5db1cde9e3": "En ny version av T3 Code laddas redan ner.",
-  "5145d26d268fab9c": ["T3 Code ", ["version"], " laddas redan ner."],
+  "c51760e2290d7f04": ["A new version of ", ["appName"], " is already downloading."],
+  "93a39494d5d371fc": [["appName"], " ", ["version"], " is already downloading."],
   "e53efea34895f488": "Uppdatering klar",
-  "5565c71b971fc3dd": "En ny version av T3 Code är redo att installeras.",
-  "302750b9666e25e9": ["T3 Code ", ["version"], " är redo att installeras."],
-  "20e91b9d22c2f46f": "T3 Code startar om för att installera den. Uppgifter som körs avbryts.",
+  "74f47fb1cc69e54b": ["A new version of ", ["appName"], " is ready to install."],
+  "81ebc27c4e7ed076": [["appName"], " ", ["version"], " is ready to install."],
+  "bf9b1af0f57128a6": [
+    ["appName"],
+    " will restart to install it. Any running tasks will be interrupted."
+  ],
   "2a756fa33474e953": "Starta om",
   "ff98238d55935e08": "Sökningen efter uppdateringar misslyckades",
   "fd5639b545281ae6": "Kunde inte söka efter uppdateringar.",

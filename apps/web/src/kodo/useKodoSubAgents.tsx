@@ -26,6 +26,8 @@ import {
 } from "./subAgents.logic";
 import { setKodoDraftSubAgents, useKodoDraftSubAgents } from "./subAgentsDraft";
 import type { KodoSubAgentsStatus } from "./subAgentsStatus";
+import { msg, useGT } from "gt-react";
+import { m } from "../i18n/messages";
 
 /**
  * The composer's sub-agents switch and the banner of running workers. On a thread the server holds,
@@ -57,6 +59,7 @@ export function useKodoSubAgents(input: {
   const stopWorkers = useOrchestrationCommand(threadEnvironment.stopKodoWorkers, {
     reportFailure: false,
   });
+  const gt = useGT();
   const [pending, setPending] = useState<boolean | null>(null);
   const [stopping, setStopping] = useState(false);
   const running = input.subagents === null ? 0 : kodoRunningWorkers(input.subagents);
@@ -113,7 +116,7 @@ export function useKodoSubAgents(input: {
     setStopping(false);
     if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
     const error = squashAtomCommandFailure(result);
-    report(error instanceof Error ? error.message : "The workers could not be stopped.");
+    report(error instanceof Error ? error.message : m(msg("The workers could not be stopped.")));
   });
 
   const banner: ComposerBannerStackItem | null =
@@ -124,12 +127,12 @@ export function useKodoSubAgents(input: {
           icon: <NetworkIcon className="text-mode-code" />,
           title: kodoWorkersBannerTitle(running),
           description: orchestrator
-            ? "They run in their own projects, and also show in each project's thread list. Stop all ends every one of them."
-            : "Their results come back here. Stop workers ends them and leaves this turn running.",
+            ? gt`They run in their own projects, and also show in each project's thread list. Stop all ends every one of them.`
+            : gt`Their results come back here. Stop workers ends them and leaves this turn running.`,
           actions: input.canOperate ? (
             <Button size="xs" variant="outline" disabled={stopping} onClick={() => void stop()}>
               <CircleStopIcon aria-hidden />
-              {orchestrator ? "Stop all" : "Stop workers"}
+              {orchestrator ? gt`Stop all` : gt`Stop workers`}
             </Button>
           ) : undefined,
         }

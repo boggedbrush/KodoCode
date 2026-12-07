@@ -1,3 +1,4 @@
+import { KODO_ORCHESTRATOR_TITLE } from "@t3tools/contracts";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -357,7 +358,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: mode-models-search
   {
     id: "mode-models",
-    title: "Models by mode",
+    title: msg("Models by mode"),
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: ["ask design plan code review default model per mode reasoning effort provider"],
@@ -366,7 +367,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: mode-models-search
   {
     id: "mode-model-roles",
-    title: "Shō (将) and Judge models",
+    title: msg`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} and Judge models`,
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: ["sho shō 将 orchestrator lead judge role review model assess complete swarm"],
@@ -375,7 +376,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: loop-settings-search
   {
     id: "loop-settings",
-    title: "Loop",
+    title: msg("Loop"),
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: [
@@ -386,7 +387,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: orchestrator-search
   {
     id: "orchestrator",
-    title: "Shō (将)",
+    title: KODO_ORCHESTRATOR_TITLE,
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: [
@@ -397,7 +398,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: sub-agents-search
   {
     id: "sub-agents",
-    title: "Delegate to sub-agents",
+    title: msg("Delegate to sub-agents"),
     to: "/settings/threads",
     scope: "project-defaults",
     searchTerms: ["sub-agents subagents workers lead delegate orchestrator new thread default"],
@@ -405,7 +406,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: sub-agents-search
   {
     id: "sub-agents-max-workers",
-    title: "Live workers per lead",
+    title: msg("Live workers per lead"),
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: ["sub-agents workers limit concurrent cap lead delegate"],
@@ -414,7 +415,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: sub-agents-search
   {
     id: "sub-agents-quiet-after",
-    title: "Quiet worker time",
+    title: msg("Quiet worker time"),
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: ["quiet silent stuck worker watchdog minutes no activity orchestrator"],
@@ -630,7 +631,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: compact-thread-list
   {
     id: "compact-thread-list",
-    title: "Compact thread list",
+    title: msg("Compact thread list"),
     to: "/settings/labs",
     searchTerms: ["sidebar density rows one line compact thread list"],
   },
@@ -953,7 +954,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: prompt-enhance-preset
   {
     id: "kodo-prompt-enhance-preset",
-    title: "Enhance style",
+    title: msg("Enhance style"),
     to: "/settings/chat",
     searchTerms: ["prompt enhance preset style minimal balanced vibe rewrite wand composer"],
   },
@@ -1092,7 +1093,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: linux-desktop-search
   {
     id: "system-title-bar",
-    title: "Use system title bar",
+    title: msg("Use system title bar"),
     to: "/settings/general",
     searchTerms: ["window header bar buttons close minimize maximize gnome frame decorations"],
     desktopOnly: true,
@@ -1101,7 +1102,7 @@ const SETTINGS_SEARCH_ITEMS = [
   // KODO: linux-desktop-search
   {
     id: "system-accent",
-    title: "Follow the system accent colour",
+    title: msg("Follow the system accent colour"),
     to: "/settings/general",
     searchTerms: ["gnome color theme purple blue teal green orange red pink slate yellow"],
     desktopOnly: true,

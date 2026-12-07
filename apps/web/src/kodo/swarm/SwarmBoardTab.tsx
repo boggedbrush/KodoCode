@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { SwarmMemberAvatar } from "./SwarmIcons";
+import { msg, useGT, useMessages } from "gt-react";
 
 const formatShortTime = (iso: string): string => {
   const date = new Date(iso);
@@ -16,11 +17,11 @@ const KIND_FILTERS: ReadonlyArray<{
   readonly value: "all" | KodoSwarmPostKind;
   readonly label: string;
 }> = [
-  { value: "all", label: "All" },
-  { value: "brief", label: "Briefs" },
-  { value: "done", label: "Done" },
-  { value: "blocked", label: "Blocked" },
-  { value: "post", label: "Posts" },
+  { value: "all", label: msg("All") },
+  { value: "brief", label: msg("Briefs") },
+  { value: "done", label: msg("Done") },
+  { value: "blocked", label: msg("Blocked") },
+  { value: "post", label: msg("Posts") },
 ];
 
 export function SwarmBoardTab(props: {
@@ -29,6 +30,8 @@ export function SwarmBoardTab(props: {
   readonly posting: boolean;
   readonly onPostMessage: (body: string) => Promise<void>;
 }) {
+  const gt = useGT();
+  const resolve = useMessages();
   const { snapshot } = props;
   const [query, setQuery] = useState("");
   const [showFilters, setShowFilters] = useState(Boolean(props.initialMemberFilter));
@@ -74,15 +77,15 @@ export function SwarmBoardTab(props: {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
-              aria-label="Search board posts"
+              placeholder={gt`Search`}
+              aria-label={gt`Search board posts`}
               className="h-8 w-full rounded-lg border border-border/70 bg-muted/40 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
             />
           </div>
           <button
             type="button"
             onClick={() => setShowFilters((v) => !v)}
-            aria-label="Toggle board filters"
+            aria-label={gt`Toggle board filters`}
             className={cn(
               "inline-flex size-8 items-center justify-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground",
               showFilters && "bg-accent text-foreground",
@@ -106,16 +109,16 @@ export function SwarmBoardTab(props: {
                     : "border-border/60 text-muted-foreground hover:text-foreground",
                 )}
               >
-                {f.label}
+                {resolve(f.label)}
               </button>
             ))}
             <select
-              aria-label="Filter by member"
+              aria-label={gt`Filter by member`}
               value={memberFilter}
               onChange={(e) => setMemberFilter(e.target.value)}
               className="ml-auto h-6 rounded-md border border-border/60 bg-background px-1.5 text-2xs text-foreground"
             >
-              <option value="all">All members</option>
+              <option value="all">{gt`All members`}</option>
               {snapshot.members.map((m) => (
                 <option key={m.handle} value={m.handle}>
                   @{m.handle}
@@ -131,8 +134,8 @@ export function SwarmBoardTab(props: {
         {filteredPosts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 p-4 text-center text-xs text-muted-foreground">
             {snapshot.posts.length === 0
-              ? "No board posts yet. Post below or let agents coordinate with t3_swarm_board_post."
-              : "No posts match the current search or filter."}
+              ? gt`No board posts yet. Post below or let agents coordinate with ${{ tool: "t3_swarm_board_post" }}.`
+              : gt`No posts match the current search or filter.`}
           </div>
         ) : (
           <ol className="flex flex-col gap-3">
@@ -212,13 +215,13 @@ export function SwarmBoardTab(props: {
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Post to the swarm board…"
+            placeholder={gt`Post to the swarm board…`}
             className="h-8 flex-1 rounded-lg border border-border/70 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
           />
           <button
             type="submit"
             disabled={props.posting || draft.trim().length === 0}
-            aria-label="Send board post"
+            aria-label={gt`Send board post`}
             className="inline-flex h-8 items-center gap-1 rounded-lg border border-border/70 bg-accent px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/80 disabled:opacity-50"
           >
             <SendIcon className="size-3.5" />

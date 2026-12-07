@@ -54,7 +54,7 @@ import {
   type ThemeMode,
 } from "./ThemePreviewCircles";
 import { ThemeWireframe } from "./ThemeWireframe";
-import { T, useGT, plural, part } from "gt-react";
+import { T, useGT, plural, part, useMessages } from "gt-react";
 
 const MAINTAINER_THEMES: ReadonlyArray<ThemeDefinition> = [
   KODO_THEME,
@@ -671,10 +671,16 @@ export function ThemeLibrary({
   const activeThemeForAppearance =
     getThemeDefinition((initialAppearance === "light" ? lightOwner : darkOwner) ?? "") ?? null;
 
+  const messages = useMessages();
+  const standardThemeCards = STANDARD_THEME_CARDS.map((card) => ({
+    ...card,
+    label: messages(card.label),
+  }));
+
   const cardDefById = (id: string | null): ThemeCardDefinition => {
-    if (id === null) return STANDARD_THEME_CARDS[0]!;
+    if (id === null) return standardThemeCards[0]!;
     const definition = getThemeDefinition(id);
-    return definition ? getThemeCardDefinition(definition) : STANDARD_THEME_CARDS[0]!;
+    return definition ? getThemeCardDefinition(definition) : standardThemeCards[0]!;
   };
 
   const pickColors = (id: string | null, appearance: ThemeAppearance) => {
@@ -774,7 +780,7 @@ export function ThemeLibrary({
       className="grid w-full gap-2"
       style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))" }}
     >
-      {STANDARD_THEME_CARDS.map((standardTheme) => (
+      {standardThemeCards.map((standardTheme) => (
         <ThemeLibraryCard
           activeModes={pickedModesFor(null)}
           isActive={false}

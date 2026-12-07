@@ -555,7 +555,8 @@ const make = Effect.gen(function* () {
         modelSelection: thread.modelSelection,
         runtimePolicy: {
           runtimeMode: thread.runtimeMode,
-          interactionMode: thread.interactionMode,
+          // KODO: thread-mode-type - snapshot reads only open a session for native history lookup
+          interactionMode: thread.interactionMode === "plan" ? "plan" : "default",
           cwd: thread.worktreePath ?? input.workspaceRoot,
         },
         initialNativeThreadId: nativeThreadId,

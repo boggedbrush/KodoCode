@@ -14,6 +14,7 @@ import {
 import type { ReactNode } from "react";
 
 import { Spinner } from "../components/ui/spinner";
+import { T } from "gt-react";
 
 /** A welcome-page start button's contents: a spinner while busy, else the label and an arrow. */
 export function KodoStartLabel({
@@ -56,7 +57,7 @@ export function KodoBrowseLabel() {
   return (
     <>
       <SearchIcon />
-      Browse
+      <T>Browse</T>
     </>
   );
 }

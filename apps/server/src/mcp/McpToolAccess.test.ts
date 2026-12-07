@@ -132,9 +132,13 @@ const probe = {
 const ProbeToolkit = Toolkit.make(
   Tool.make("reads", probe),
   // KODO: mode-read-only-tools - an acting tool that declares itself read-only.
-  Tool.make("acts_as_caller_readonly", probe).annotate(Tool.Readonly, true),
+  Tool.make("acts_as_caller_readonly", probe)
+    .annotate(Tool.Readonly, true)
+    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients),
   // KODO: mode-read-only-tools - an acting tool that declares it does not touch the workspace.
-  Tool.make("acts_as_caller_allowed", probe).annotate(AllowedInReadOnlyModes, true),
+  Tool.make("acts_as_caller_allowed", probe)
+    .annotate(AllowedInReadOnlyModes, true)
+    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients),
   Tool.make("reads_as_caller", probe).annotate(
     McpSchema.EnabledWhen,
     McpInvocationContext.hiddenFromOutsideClients,
@@ -406,7 +410,6 @@ it.effect.each([
   ["writes_threads", leading, { threadId: codeThreadId }, "interaction_mode_escalation_denied"],
   ["writes_threads", leading, { threadId: reviewThreadId }, "ran"],
   ["acts_as_caller_allowed", ended, {}, "parent_not_active"],
-  ["acts_as_caller_allowed", fullAccessClient, {}, "thread_credential_required"],
   ["acts_as_caller", coding, {}, "ran"],
   ["writes", coding, {}, "ran"],
   ["writes_with_capability", coding, {}, "ran"],
@@ -581,7 +584,7 @@ it.effect("runs two history reads at a time, so a burst leaves SQLite readers fo
 );
 
 // Discovery hides these tools. The handler must refuse on its own if that ever changes.
-it.effect.each(["reads_as_caller", "acts_as_caller"] as const)(
+it.effect.each(["reads_as_caller", "acts_as_caller", "acts_as_caller_allowed"] as const)(
   "%s refuses an outside client behind discovery",
   (tool) =>
     Effect.gen(function* () {

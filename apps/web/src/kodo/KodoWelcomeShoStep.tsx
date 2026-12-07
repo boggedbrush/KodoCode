@@ -11,6 +11,7 @@ import {
   pickRandomWelcomeProvider,
   type WelcomeProviderChoice,
 } from "./welcomeProviderPool";
+import { T, useGT } from "gt-react";
 
 type ShoDemoPhase = "typing-user" | "streaming-sho" | "done";
 
@@ -36,10 +37,12 @@ const SHO_SCENARIOS: ReadonlyArray<{
 ];
 
 function buildShoReply(repo: string, workerLabel: string): string {
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- the orchestrator's sample reply is agent content, not UI copy
   return `I've sent those changes to \`${repo}\` with ${workerLabel} handling that. I'll let you know when it's finished or if anything needs you. Anything else you'd like to work on?`;
 }
 
 export function KodoWelcomeShoStep() {
+  const gt = useGT();
   const [scenarioIndex, setScenarioIndex] = useState(() =>
     Math.floor(Math.random() * SHO_SCENARIOS.length),
   );
@@ -150,17 +153,19 @@ export function KodoWelcomeShoStep() {
               className={`size-2.5 shrink-0 rounded-full ${KODO_ORCHESTRATOR_DOT_CLASS[phase === "done" ? "working" : "idle"]}`}
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground">Shō (将)</p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                <T>Shō (将)</T>
+              </p>
               <p className="truncate text-xs text-muted-foreground">
                 {phase === "done"
-                  ? `Working across ${scenario.repo}`
-                  : "Cross-project orchestrator"}
+                  ? gt`Working across ${{ repo: scenario.repo }}`
+                  : gt`Cross-project orchestrator`}
               </p>
             </div>
           </div>
           <Button size="xs" variant="ghost" onClick={replay}>
             <RotateCcwIcon className="size-3" />
-            Replay
+            <T>Replay</T>
           </Button>
         </div>
 
@@ -182,7 +187,7 @@ export function KodoWelcomeShoStep() {
               ])
             }
             draft={phase === "typing-user" ? scenario.userPrompt.slice(0, userChars) : ""}
-            placeholder="Ask Shō to coordinate across projects…"
+            placeholder={gt`Ask Shō to coordinate across projects…`}
             showCaret={phase === "typing-user"}
             onSendClick={() => {
               setUserChars(scenario.userPrompt.length);

@@ -1,3 +1,4 @@
+import { KODO_ORCHESTRATOR_TITLE } from "@t3tools/contracts";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
@@ -1959,7 +1960,7 @@ function OpenCommandPaletteDialog(props: {
         "delegate",
         "assistant",
       ],
-      title: "Open Shō (将)",
+      title: gt`Open ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}`,
       icon: <NetworkIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "orchestrator.open",
       run: async () => {
@@ -1974,7 +1975,7 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: "action:open-needs-you",
       searchTerms: ["needs you", "inbox", "approvals", "questions", "waiting", "orchestrator"],
-      title: "Show what needs you",
+      title: gt`Show what needs you`,
       icon: <InboxIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "orchestrator.needsYou",
       run: async () => {
@@ -1989,7 +1990,7 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: "action:toggle-sub-agents",
       searchTerms: ["sub-agents", "subagents", "swarm", "workers", "delegate", "lead"],
-      title: "Toggle sub-agents",
+      title: gt`Toggle sub-agents`,
       icon: <NetworkIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "composer.subAgents",
       run: async () => {
@@ -2003,7 +2004,7 @@ function OpenCommandPaletteDialog(props: {
     kind: "action",
     value: "action:keyboard-shortcuts",
     searchTerms: ["keyboard", "shortcuts", "keys", "keybindings", "cheat sheet", "help", "hotkeys"],
-    title: "Keyboard shortcuts",
+    title: gt`Keyboard shortcuts`,
     icon: <KeyboardIcon className={ITEM_ICON_CLASS} />,
     shortcutCommand: "shortcuts.open",
     run: async () => {
@@ -2016,7 +2017,7 @@ function OpenCommandPaletteDialog(props: {
     kind: "action",
     value: "action:usage-limits",
     searchTerms: ["usage", "limits", "quota", "subscription", "remaining", "reset", "/usage"],
-    title: "Open usage limits",
+    title: gt`Open usage limits`,
     icon: <ChartNoAxesColumnIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       openKodoUsageLimits(navigate);

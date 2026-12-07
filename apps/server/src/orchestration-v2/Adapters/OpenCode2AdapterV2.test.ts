@@ -5435,17 +5435,21 @@ const providerTurnId = Effect.gen(function* () {
 // KODO: mode-read-only-opencode - a thread that leads sub-agents does not get OpenCode's own task tool.
 it("denies the task tool last for a thread that leads sub-agents, and only for one", () => {
   const policy = { runtimeMode: "full-access", interactionMode: "default" } as const;
+  const emptyUserTools = { mcpServers: [], staleMcpServers: [], disabledSkills: [] } as const;
   const effectOf = (rules: ReturnType<typeof sessionRules>) =>
     rules.findLast((rule) => rule.action === "task")?.effect;
   assert.equal(
-    effectOf(sessionRules({ ...policy, modeBlocksNativeSubagents: true }, [], [], null)),
+    effectOf(
+      sessionRules({ ...policy, modeBlocksNativeSubagents: true }, [], [], null, emptyUserTools),
+    ),
     "deny",
   );
-  assert.isUndefined(effectOf(sessionRules(policy, [], [], null)));
+  assert.isUndefined(effectOf(sessionRules(policy, [], [], null, emptyUserTools)));
 });
 
 // KODO: mode-read-only-opencode - Kodo's modes over OpenCode v2's session rules (last match wins).
 it("denies edits and shell last in Ask and Plan, so no grant or agent path rule re-allows them", () => {
+  const emptyUserTools = { mcpServers: [], staleMcpServers: [], disabledSkills: [] } as const;
   const effectOf = (rules: ReturnType<typeof sessionRules>, action: string) =>
     rules.findLast((rule) => rule.action === action || rule.action === "*")?.effect;
   const grants = [
@@ -5460,6 +5464,7 @@ it("denies edits and shell last in Ask and Plan, so no grant or agent path rule 
         planPaths,
         [],
         null,
+        emptyUserTools,
       );
       assert.equal(effectOf(rules, "edit"), "deny");
       assert.equal(effectOf(rules, "shell"), "deny");
@@ -5471,6 +5476,7 @@ it("denies edits and shell last in Ask and Plan, so no grant or agent path rule 
     planPaths,
     [],
     null,
+    emptyUserTools,
   );
   assert.equal(effectOf(review, "edit"), "deny");
   assert.equal(effectOf(review, "shell"), "ask");
@@ -5483,7 +5489,7 @@ it("denies edits and shell last in Ask and Plan, so no grant or agent path rule 
   const codePolicy = { runtimeMode: "approval-required", interactionMode: "default" } as const;
   assert.deepEqual(grantsFor(readOnlyPolicy, grants), []);
   assert.deepEqual(grantsFor(codePolicy, grants), grants);
-  const code = sessionRules(codePolicy, [], grantsFor(codePolicy, grants), null);
+  const code = sessionRules(codePolicy, [], grantsFor(codePolicy, grants), null, emptyUserTools);
   assert.equal(effectOf(code, "edit"), "allow");
   assert.equal(effectOf(code, "shell"), "allow");
 });

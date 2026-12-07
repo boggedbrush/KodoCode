@@ -293,7 +293,7 @@ export function useComposerMenuItems({
           type: "slash-command" as const,
           command: "loop",
           label: "/loop",
-          description: "Plan, code, review and judge a request, round after round",
+          description: gt`Plan, code, review and judge a request, round after round`,
         },
         // KODO: slash-groups - the two forms of /loop the server answers without a turn
         {
@@ -301,14 +301,14 @@ export function useComposerMenuItems({
           type: "slash-command" as const,
           command: "loop",
           label: "/loop status",
-          description: "Show where this thread's loop is",
+          description: gt`Show where this thread's loop is`,
         },
         {
           id: "slash:loop:stop",
           type: "slash-command" as const,
           command: "loop",
           label: "/loop stop",
-          description: "Stop this thread's loop",
+          description: gt`Stop this thread's loop`,
         },
         // KODO: mode-slash-items
         ...KODO_MODE_SLASH_COMMAND_ITEMS.map((item) => ({

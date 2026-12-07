@@ -362,7 +362,7 @@ export default {
     {
       id: "agent-context-budget-loop-tools",
       file: "apps/server/src/provider/agentContextBudget.json",
-      set: [{ path: ["mcpToolListJsonBytes"], value: 51712 }],
+      set: [{ path: ["mcpToolListJsonBytes"], value: 67039 }],
     },
     {
       id: "root-kodo-scripts",
@@ -399,7 +399,6 @@ export default {
       file: "apps/server/src/orchestration-v2/ProjectionStore.test.ts",
       hooks: ["start-request-state"],
     },
-    { file: "apps/web/src/components/chat/ChangedFilesTree.tsx", hooks: ["review-action"] },
     { file: "apps/web/src/components/chat/ComposerCommandMenu.tsx", hooks: ["slash-groups"] },
     {
       file: "apps/web/src/components/settings/LabsSettingsPanel.tsx",
@@ -602,11 +601,29 @@ export default {
       hooks: ["mode-models-send"],
     },
     { file: "apps/mobile/src/features/threads/draft-thread-shell.ts", hooks: ["thread-mode-type"] },
-    { file: "apps/mobile/src/features/threads/resume-thread.test.ts", hooks: ["mode-preserve"] },
+    { file: "packages/client-runtime/src/state/resumeThread.test.ts", hooks: ["mode-preserve"] },
     {
-      file: "apps/mobile/src/features/threads/resume-thread.ts",
+      file: "packages/client-runtime/src/state/resumeThread.ts",
       hooks: ["thread-mode-type", "mode-preserve"],
     },
+    { file: "apps/mobile-nitro/src/state/threadRun.ts", hooks: ["mode-preserve"] },
+    { file: "apps/server/src/project/AgentSessionImporter.ts", hooks: ["thread-mode-type"] },
+    {
+      file: "apps/server/src/orchestration-v2/ThreadImportService.ts",
+      hooks: ["thread-mode-type"],
+    },
+    { file: "apps/server/src/workflows/WorkflowAgentLinks.ts", hooks: ["loop-intercept"] },
+    { file: "apps/server/src/workflows/WorkflowAgentThreads.ts", hooks: ["mode-models-send"] },
+    { file: "apps/server/src/workspace/TaskFolders.ts", hooks: ["mode-rank"] },
+    {
+      file: "apps/web/src/components/chat/composerCommandKey.test.ts",
+      hooks: ["composer-mode-props"],
+    },
+    {
+      file: "apps/web/src/components/onboarding/WelcomePage.import.browser.test.tsx",
+      hooks: ["welcome-walkthrough", "agent-carousel"],
+    },
+    { file: "apps/web/src/branding.logic.ts", hooks: ["stable-build"] },
     {
       file: "apps/mobile/src/lib/projectThreadStartTurn.ts",
       hooks: ["thread-mode-type", "mode-models-send"],
@@ -846,7 +863,7 @@ export default {
     { file: "apps/web/src/components/GitHubStarPrompt.tsx", hooks: ["brand-star-repository"] },
     {
       file: "apps/web/src/components/Sidebar.logic.ts",
-      hooks: ["thread-mode-compare", "orchestrator-hidden"],
+      hooks: ["thread-mode-compare"],
     },
     {
       file: "apps/web/src/components/chat/MessagesTimeline.logic.ts",
@@ -1154,10 +1171,6 @@ export default {
     },
     { file: "packages/client-runtime/src/state/threadShell.ts", hooks: ["orchestrator-hidden"] },
     { file: "apps/web/src/components/ThreadRouteView.tsx", hooks: ["orchestrator-hidden"] },
-    {
-      file: "apps/web/src/components/chat/TimelinePendingApprovalRow.tsx",
-      hooks: ["approval-detail"],
-    },
     {
       file: "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
       hooks: ["approval-detail-browser"],
@@ -1607,7 +1620,7 @@ export default {
       "apps/web/src/keybindings.test.ts",
       "apps/web/src/components/settings/KeybindingsSettings.logic.test.ts",
       "apps/desktop/src/wsl/DesktopWslBackend.test.ts",
-      "apps/mobile/src/features/threads/resume-thread.test.ts",
+      "packages/client-runtime/src/state/resumeThread.test.ts",
       "apps/mobile/src/state/thread-outbox.test.ts",
       "apps/server/src/kodo/enforcementTable.test.ts",
       "apps/server/src/kodo/interactionMode.test.ts",

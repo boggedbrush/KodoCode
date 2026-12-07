@@ -21,6 +21,7 @@ import {
   KODO_USAGE_METER_MAX_ENTRIES,
   type KodoUsageMeterEntry,
 } from "./usageMeter.logic";
+import { T, Var, useGT } from "gt-react";
 
 const providerLabel = (driver: string) =>
   (PROVIDER_DISPLAY_NAMES as Record<string, string | undefined>)[driver] ?? driver;
@@ -47,6 +48,7 @@ function MeterRow({
 
 /** Quiet by default: appears in the sidebar footer only while a provider's limit is getting close. */
 export const KodoSidebarUsageMeter = memo(function KodoSidebarUsageMeter() {
+  const gt = useGT();
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   const nowMinute = useNowMinute();
   const navigate = useNavigate();
@@ -61,14 +63,18 @@ export const KodoSidebarUsageMeter = memo(function KodoSidebarUsageMeter() {
     openKodoUsageLimits(navigate);
   };
   return (
-    <SidebarMenu data-kodo-usage-meter="true" aria-label="Usage limits getting close">
+    <SidebarMenu data-kodo-usage-meter="true" aria-label={gt`Usage limits getting close`}>
       {shown.map((entry) => (
         <MeterRow key={entry.key} entry={entry} now={now} onOpen={open} />
       ))}
       {hidden > 0 ? (
         <SidebarMenuItem>
           <SidebarMenuButton onClick={open} size="sm">
-            <span className="text-xs text-muted-foreground">+{hidden} more near their limit</span>
+            <span className="text-xs text-muted-foreground">
+              <T>
+                +<Var>{hidden}</Var> more near their limit
+              </T>
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       ) : null}

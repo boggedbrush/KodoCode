@@ -31,7 +31,7 @@ import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../compo
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
 import { Command, CommandGroup, CommandGroupLabel, CommandItem, CommandList } from "../ui/command";
-import { kodoSlashRuns } from "../../kodo/slashGroups"; // KODO: slash-groups
+import { kodoSlashGroupLabel, kodoSlashRuns } from "../../kodo/slashGroups"; // KODO: slash-groups
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -248,7 +248,9 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
             ).map((run) => (
               <CommandGroup key={run.heading ?? "all"}>
                 {run.heading === null ? null : (
-                  <CommandGroupLabel data-kodo-slash-heading>{run.heading}</CommandGroupLabel>
+                  <CommandGroupLabel data-kodo-slash-heading>
+                    {kodoSlashGroupLabel(run.heading, m)}
+                  </CommandGroupLabel>
                 )}
                 {run.items.map((item) => (
                   <ComposerCommandMenuItem

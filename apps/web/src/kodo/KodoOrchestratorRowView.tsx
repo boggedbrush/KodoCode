@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { KODO_ORCHESTRATOR_DOT_CLASS } from "./orchestrator.logic";
+import { T, useGT } from "gt-react";
 
 /** The status dot: a static colour, three states, announced by its label rather than its hue. */
 export function KodoOrchestratorDot(props: { readonly state: KodoOrchestratorState }) {
@@ -30,6 +31,7 @@ export function KodoOrchestratorRowView(props: {
   readonly onOpen: () => void;
   readonly inboxSlot?: ReactNode;
 }) {
+  const gt = useGT();
   const label = KODO_ORCHESTRATOR_STATE_LABEL[props.state];
   const unavailable = props.unavailable ?? null;
   const button = (
@@ -37,12 +39,18 @@ export function KodoOrchestratorRowView(props: {
       isActive={props.active}
       disabled={props.opening}
       size="lg"
-      aria-label={`Shō (将), ${label}${props.statusLine === label ? "" : `, ${props.statusLine}`}`}
+      aria-label={
+        props.statusLine === label
+          ? gt`Shō (将), ${{ label }}`
+          : gt`Shō (将), ${{ label }}, ${{ statusLine: props.statusLine }}`
+      }
       onClick={props.onOpen}
     >
       <KodoOrchestratorDot state={props.state} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">Shō (将)</span>
+        <span className="truncate font-medium">
+          <T>Shō (将)</T>
+        </span>
         <span
           data-kodo-orchestrator-status
           className="truncate text-xs font-normal text-sidebar-muted-foreground"

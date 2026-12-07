@@ -3,6 +3,9 @@
 import { KODO_PROMPT_ENHANCE_MAX_CHARS, type KodoPromptEnhancePreset } from "@t3tools/contracts";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 
 export interface KodoPromptEnhancePresetOption {
   readonly preset: KodoPromptEnhancePreset;
@@ -14,23 +17,27 @@ export interface KodoPromptEnhancePresetOption {
 export const KODO_PROMPT_ENHANCE_PRESET_OPTIONS: ReadonlyArray<KodoPromptEnhancePresetOption> = [
   {
     preset: "minimal",
-    label: "Minimal",
-    tagline: "Tighten wording, keep your voice",
-    description:
+    label: msg("Minimal"),
+    tagline: msg("Tighten wording, keep your voice"),
+    description: msg(
       "Fixes grammar and removes ambiguity while staying close to your original phrasing and length.",
+    ),
   },
   {
     preset: "balanced",
-    label: "Balanced",
-    tagline: "Clear, compact, explicit constraints",
-    description: "Clarifies intent and surfaces implicit constraints without bloating the prompt.",
+    label: msg("Balanced"),
+    tagline: msg("Clear, compact, explicit constraints"),
+    description: msg(
+      "Clarifies intent and surfaces implicit constraints without bloating the prompt.",
+    ),
   },
   {
     preset: "vibe",
-    label: "Vibe",
-    tagline: "Expand rough ideas into a full spec",
-    description:
+    label: msg("Vibe"),
+    tagline: msg("Expand rough ideas into a full spec"),
+    description: msg(
       "Turns casual notes into a structured prompt with concrete steps, edge cases, and acceptance criteria.",
+    ),
   },
 ];
 
@@ -140,38 +147,47 @@ export function resolvePromptEnhanceOutcome(
 }
 
 /** The line shown when the request fails. The draft is untouched either way. */
-export function describePromptEnhanceFailure(error: unknown): string {
+export function describePromptEnhanceFailure(error: unknown, resolve: MessageResolver = m): string {
   const tagged = error as { readonly _tag?: string; readonly status?: number; message?: string };
   switch (tagged?._tag) {
     case "KodoPromptEnhanceError":
-      return tagged.message ?? "The model could not rewrite this prompt.";
+      return tagged.message ?? resolve(msg("The model could not rewrite this prompt."));
     case "RemoteEnvironmentAuthUndeclaredStatusError":
       return tagged.status === 404
-        ? "This environment's server is too old to enhance prompts. Update it and try again."
-        : "The environment could not enhance this prompt.";
+        ? resolve(
+            msg(
+              "This environment's server is too old to enhance prompts. Update it and try again.",
+            ),
+          )
+        : resolve(msg("The environment could not enhance this prompt."));
     case "RemoteEnvironmentAuthTimeoutError":
-      return "The model took too long to answer.";
+      return resolve(msg("The model took too long to answer."));
     case "EnvironmentInternalError":
-      return "The environment could not enhance this prompt.";
+      return resolve(msg("The environment could not enhance this prompt."));
     default:
       return error instanceof Error && error.message.length > 0
         ? error.message
-        : "The prompt could not be enhanced.";
+        : resolve(msg("The prompt could not be enhanced."));
   }
 }
 
 /** Why Enhance cannot run for this composer right now, in the words its tooltip shows. */
-export function promptEnhanceUnavailableReason(input: {
-  readonly noProviderAvailable: boolean;
-  readonly canOperateThread: boolean;
-  readonly environmentUnavailable: boolean;
-  readonly projectSelectionRequired: boolean;
-  readonly sendBusy: boolean;
-}): string | null {
-  if (input.noProviderAvailable) return "Enable a provider in Settings to enhance prompts";
-  if (!input.canOperateThread) return "This device cannot run prompts on this environment";
-  if (input.environmentUnavailable) return "This environment is unavailable";
-  if (input.projectSelectionRequired) return "Choose a project first";
-  if (input.sendBusy) return "Wait for the message to finish sending";
+export function promptEnhanceUnavailableReason(
+  input: {
+    readonly noProviderAvailable: boolean;
+    readonly canOperateThread: boolean;
+    readonly environmentUnavailable: boolean;
+    readonly projectSelectionRequired: boolean;
+    readonly sendBusy: boolean;
+  },
+  resolve: MessageResolver = m,
+): string | null {
+  if (input.noProviderAvailable)
+    return resolve(msg("Enable a provider in Settings to enhance prompts"));
+  if (!input.canOperateThread)
+    return resolve(msg("This device cannot run prompts on this environment"));
+  if (input.environmentUnavailable) return resolve(msg("This environment is unavailable"));
+  if (input.projectSelectionRequired) return resolve(msg("Choose a project first"));
+  if (input.sendBusy) return resolve(msg("Wait for the message to finish sending"));
   return null;
 }

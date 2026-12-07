@@ -6,6 +6,7 @@ import { ProviderInstanceIcon, providerTextColor } from "../components/chat/Prov
 import { Button } from "../components/ui/button";
 import { observeResize } from "../lib/observeResize";
 import type { welcomeAgentState } from "../onboarding/welcomePage.logic";
+import { msg, useGT, useMessages } from "gt-react";
 
 // Enough tiles that one copy of the loop is wider than the card.
 const MIN_LOOP_LENGTH = 12;
@@ -30,16 +31,16 @@ export interface KodoCarouselAgent {
 }
 
 const TAGLINES: Readonly<Record<string, string>> = {
-  codex: "OpenAI’s coding agent, from the terminal to your threads.",
-  claudeAgent: "Anthropic’s Claude Code, with every mode it knows.",
-  cursor: "Cursor’s agent, out of the editor and into your threads.",
-  grok: "xAI’s Grok, put to work on your code.",
-  opencode: "The open source terminal agent that works with many models.",
-  kiro: "The spec-driven agent from AWS.",
-  antigravity: "Google’s agent-first coding tool.",
-  pi: "A small terminal agent you can bend to your workflow.",
-  ollama: "Models that run on your own machine.",
-  acpRegistry: "An agent from the ACP Registry.",
+  codex: msg("OpenAI’s coding agent, from the terminal to your threads."),
+  claudeAgent: msg("Anthropic’s Claude Code, with every mode it knows."),
+  cursor: msg("Cursor’s agent, out of the editor and into your threads."),
+  grok: msg("xAI’s Grok, put to work on your code."),
+  opencode: msg("The open source terminal agent that works with many models."),
+  kiro: msg("The spec-driven agent from AWS."),
+  antigravity: msg("Google’s agent-first coding tool."),
+  pi: msg("A small terminal agent you can bend to your workflow."),
+  ollama: msg("Models that run on your own machine."),
+  acpRegistry: msg("An agent from the ACP Registry."),
 };
 
 // A found agent that needs you gets a mark, since its row is not listed under the carousel.
@@ -50,12 +51,12 @@ const BADGES: Partial<Record<AgentState, "ready" | "needs">> = {
 };
 
 const STATE_LINES: Readonly<Record<AgentState, string>> = {
-  ready: "Ready",
-  checking: "Checking…",
-  install: "Not installed yet",
-  signIn: "Waiting for you to sign in",
-  disabled: "Turned off on this computer",
-  attention: "Needs a look",
+  ready: msg("Ready"),
+  checking: msg("Checking…"),
+  install: msg("Not installed yet"),
+  signIn: msg("Waiting for you to sign in"),
+  disabled: msg("Turned off on this computer"),
+  attention: msg("Needs a look"),
 };
 
 /**
@@ -68,6 +69,8 @@ export function KodoAgentCarousel({
 }: {
   readonly agents: ReadonlyArray<KodoCarouselAgent>;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const [openId, setOpenId] = useState<string | null>(null);
   const spotlightId = useId();
   if (agents.length === 0) return null;
@@ -92,7 +95,7 @@ export function KodoAgentCarousel({
         <div data-kodo-agent-scroller className="overflow-x-auto py-4">
           <div
             role="group"
-            aria-label="Agents"
+            aria-label={gt`Agents`}
             data-kodo-agent-track
             data-paused={open ? "" : undefined}
             className="flex"
@@ -113,7 +116,7 @@ export function KodoAgentCarousel({
                     aria-label={
                       badge === undefined
                         ? agent.name
-                        : `${agent.name}: ${STATE_LINES[agent.state]}`
+                        : `${agent.name}: ${m(STATE_LINES[agent.state])}`
                     }
                     aria-expanded={echo ? undefined : agent.id === openId}
                     aria-controls={echo ? undefined : spotlightId}
@@ -149,7 +152,7 @@ export function KodoAgentCarousel({
           <Button
             size="icon-sm"
             variant="glass"
-            aria-label="Scroll agents left"
+            aria-label={gt`Scroll agents left`}
             onClick={(event) => nudge(event.currentTarget, -1)}
           >
             <ChevronLeftIcon />
@@ -159,7 +162,7 @@ export function KodoAgentCarousel({
           <Button
             size="icon-sm"
             variant="glass"
-            aria-label="Scroll agents right"
+            aria-label={gt`Scroll agents right`}
             onClick={(event) => nudge(event.currentTarget, 1)}
           >
             <ChevronRightIcon />
@@ -182,6 +185,8 @@ function AgentSpotlight({
   readonly agent: KodoCarouselAgent;
   readonly onClose: () => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const color = providerTextColor(agent.driver);
   return (
     <div data-kodo-agent-spotlight className="mb-3 flex items-center gap-4 rounded-2xl border p-4">
@@ -200,7 +205,7 @@ function AgentSpotlight({
       <div className="min-w-0 flex-1">
         <p className="truncate text-base font-medium text-foreground">{agent.name}</p>
         <p className="text-sm text-muted-foreground">
-          {TAGLINES[agent.driver] ?? "Works in your threads like every other agent here."}
+          {m(TAGLINES[agent.driver] ?? msg("Works in your threads like every other agent here."))}
         </p>
         <p
           className={
@@ -222,7 +227,7 @@ function AgentSpotlight({
       <Button
         size="icon-xs"
         variant="ghost"
-        aria-label={`Close ${agent.name}`}
+        aria-label={gt`Close ${{ name: agent.name }}`}
         className="shrink-0 self-start"
         onClick={onClose}
       >

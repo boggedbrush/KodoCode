@@ -481,6 +481,15 @@ it("checks an agent again once its install command finishes in the setup termina
     { ...readyClaude, installed: false, status: "error", auth: { status: "unknown" } },
   ]);
   await using _screen = await mountWelcome({ initialStep: "agents" });
+  // KODO: agent-carousel - agents live in the carousel; opening the Claude tile reveals its Install action.
+  const claudeTile = await vi.waitFor(() => {
+    const el = document.querySelector<HTMLButtonElement>(
+      'button[data-kodo-agent-tile]:not([data-kodo-agent-echo])[aria-label^="Claude"]',
+    );
+    if (!el) throw new Error("Missing Claude carousel tile");
+    return el;
+  });
+  await act(async () => claudeTile.click());
   await vi.waitFor(() => button("Install"));
   await click("Install");
   await vi.waitFor(() => expect(state.writeTerminal).toHaveBeenCalledOnce());

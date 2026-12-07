@@ -1575,6 +1575,60 @@
       }
     ]
   ],
+  "aef5df95b3f3c660": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["MCP サーバーを ", ["count"], " 回確認しました"]
+      }
+    ]
+  ],
+  "888e374f90f72c5c": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["MCP サーバーの確認を ", ["count"], " 回試みました"]
+      }
+    ]
+  ],
+  "e9b9f9db57cc859f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["MCP サーバーを ", ["count"], " 件設定しました"]
+      }
+    ]
+  ],
+  "f80b4b6d124f8863": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["MCP サーバー ", ["count"], " 件の設定を試みました"]
+      }
+    ]
+  ],
+  "b4bd920198f2446f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["MCP サーバーを ", ["count"], " 件削除しました"]
+      }
+    ]
+  ],
+  "b9a1b086b2f18ed6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["MCP サーバー ", ["count"], " 件の削除を試みました"]
+      }
+    ]
+  ],
   "615176df27d7c853": [
     [
       "count",
@@ -5004,6 +5058,48 @@
       }
     ]
   ],
+  "51963f5d0bd9ccdf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "MCP サーバーを一覧表示しました",
+        "declined": "MCP サーバーの一覧表示は拒否されました",
+        "failed": "MCP サーバーを一覧表示できませんでした",
+        "inProgress": "MCP サーバーを一覧表示しています",
+        "other": "MCP サーバーを一覧表示しています",
+        "stopped": "MCP サーバーの一覧表示を中止しました"
+      }
+    ]
+  ],
+  "e6cda34a73899236": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "MCP サーバーを設定しました",
+        "declined": "MCP サーバーの設定は拒否されました",
+        "failed": "MCP サーバーを設定できませんでした",
+        "inProgress": "MCP サーバーを設定しています",
+        "other": "MCP サーバーを設定しています",
+        "stopped": "MCP サーバーの設定を中止しました"
+      }
+    ]
+  ],
+  "5ab61492f25b40ff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "MCP サーバーを削除しました",
+        "declined": "MCP サーバーの削除は拒否されました",
+        "failed": "MCP サーバーを削除できませんでした",
+        "inProgress": "MCP サーバーを削除しています",
+        "other": "MCP サーバーを削除しています",
+        "stopped": "MCP サーバーの削除を中止しました"
+      }
+    ]
+  ],
   "18b653ce619754d2": [
     [
       "status",
@@ -5432,6 +5528,9 @@
   "4dd1e2dd1d52ded5": "環境の設定を更新",
   "ed540e076c53684e": "テーマを読み取る",
   "d2adc348f98c2ee6": "テーマを設定",
+  "97c5edf5963a188d": "MCP サーバーを一覧表示",
+  "eb9a5eca00ab1289": "MCP サーバーを設定",
+  "8c543c73a3b7c3f5": "MCP サーバーを削除",
   "5d0073f8f89c6872": "プロジェクトのスレッドを起動",
   "4409a4deca3eda41": "プロジェクトを一覧表示",
   "f9e808763f69d497": "プロジェクトを読み取る",
@@ -6150,6 +6249,7 @@
   "04c97ae61f290b83": "サイドチャットは最初のメッセージの後に開始できます。",
   "48b6684ebd5e0190": "スレッドのワークツリーの準備ができると利用できます。",
   "f8abce94738017ae": "コンテキストを圧縮できませんでした。",
+  "b5c3bd0f05b3cde3": "チャットは現在入力を受け付けられません。",
   "a4207f6bc2774754": [
     [
       "count",
@@ -6231,6 +6331,11 @@
   "c239ef746faef305": "他のアプリで T3 Code を使用 (MCP)",
   "c4a57796810f295b": "ワークフローを開く",
   "cb786d50180baabf": "使用量を開く",
+  "4ea7323d2851158c": ["Open ", ["orchestrator"]],
+  "89945fb4aec776fb": "Show what needs you",
+  "91f68f9e7f892afd": "Toggle sub-agents",
+  "ca238566fb4e2e4a": "キーボードショートカット",
+  "44173190be192a82": "Open usage limits",
   "43bf8f748f083289": "次のワークスペース領域にフォーカス",
   "b67bb846c01caafa": "前のワークスペース領域にフォーカス",
   "534ca1f3a56c84db": "設定を開く",
@@ -7233,6 +7338,7 @@
   "c3117cc485d775d5": "iOS シミュレーターまたは Android エミュレーターを表示します。",
   "e00d3a5841d2ccdc": "このスレッドの作業を続けたまま、別の質問をします。",
   "39727ba5f67a4a40": [["label"], " のスレッド"],
+  "879e4616c9c496c7": "Swarm",
   "f95dc5670367329e": "承認が必要",
   "89d8a5ccb300286d": "入力が必要",
   "d619870e078d6648": "実行中",
@@ -8314,6 +8420,614 @@
   "f61766fb193b1c87": "ピン留め解除を元に戻せませんでした",
   "94a54b6af4ff09a7": "対応済みを元に戻せませんでした",
   "d87195520fdeccd9": "スレッド「このスレッド」を削除しますか？",
+  "2b9b3b17a1306411": "OpenAI’s coding agent, from the terminal to your threads.",
+  "9d7937c94f8ef77f": "Anthropic’s Claude Code, with every mode it knows.",
+  "ebe366dd9ae8ce96": "Cursor’s agent, out of the editor and into your threads.",
+  "38374f13ed1b4c8e": "xAI’s Grok, put to work on your code.",
+  "03c68b34036e5e53": "The open source terminal agent that works with many models.",
+  "13203143d59357ff": "The spec-driven agent from AWS.",
+  "35e4559b3685b928": "Google’s agent-first coding tool.",
+  "2347516c30d4998b": "A small terminal agent you can bend to your workflow.",
+  "b2f5d26f08557d2f": "Models that run on your own machine.",
+  "4e99ece7e16230d1": "An agent from the ACP Registry.",
+  "5d91deb6e6c5cb88": "Ready",
+  "98221e86b713e652": "確認しています…",
+  "d0830e72c983ddbe": "Not installed yet",
+  "257ef67752522169": "Waiting for you to sign in",
+  "5f4124af9515106e": "Turned off on this computer",
+  "0c9a652698e900e5": "Needs a look",
+  "d0f696e6a4865f38": "Works in your threads like every other agent here.",
+  "ee4d104c54e60bd3": "エージェント",
+  "b0f95e45dfe5d710": "Scroll agents left",
+  "39015e175c1c236f": "Scroll agents right",
+  "da160fc1ca06fab5": ["Close ", ["name"]],
+  "1b6082715b081d89": "Shō (将) · Cross-project orchestrator",
+  "ca9601464002b51d": "Sub-agents",
+  "73a05bf465dadfe0": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "1 worker quiet",
+        "other": [["count"], " workers quiet"]
+      }
+    ]
+  ],
+  "1435ad11b1e8a56b": "Swarm",
+  "6b9d949363bfc7ed": "Worker of",
+  "b8a476b047eed214": "High",
+  "1385dbf1d12edecf": "Medium",
+  "864a3c4e018e6a72": "Low",
+  "4dae7e054f5e2965": "Review findings",
+  "4fe4e47a44133f64": [
+    "Fix:",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "958b3266afb45674": "Complete",
+  "690e3dfd030e7288": "Not complete",
+  "6bff827ecb11c011": "Loop stages",
+  "024c4b74d5b49773": "Tokens by model",
+  "113dc31e7648feab": "Loop and sub-agent savings are unavailable from this environment.",
+  "7aac5b4d454b1500": "Loading loop and sub-agent savings.",
+  "41489e7d485c3042": "Last 30 days",
+  "3ab4f889a53e08cf": "All time",
+  "32b87eb72994d94d": "Loop and sub-agent savings",
+  "60f55d847f2aab80": "None recorded.",
+  "9e52ad717010b9ca": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " reported."
+  ],
+  "65633c2dd8bf997d": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " tokens"
+  ],
+  "368ea8ca7a24855f": [
+    "No loops or sub-agent work recorded yet. ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b86264c1bd0feecf": "Loop and sub-agent savings",
+  "52ed015c8b7a208d": [
+    "Ran for $",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "; the same tokens on",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " would cost $",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    "."
+  ],
+  "61479c97fc0e86c1": [
+    "Not priced, so left out: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "6c56e3a34a88eec5": "An estimate: a stronger model would use different token counts.",
+  "3b9fa74efe44ddfa": [
+    "Pricing is unavailable for ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", so no savings estimate is shown. Token share is below."
+  ],
+  "c8d751c818fd1b27": "Set a Judge or Review model in Settings to compare against; no estimate is shown.",
+  "36c14246712d88e5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " tokens (",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    ")"
+  ],
+  "e8aaa0f8f5d95187": "Limit readings around each stage",
+  "2d128da746d26950": "Other work on the account moves them too.",
+  "ea07b28345afc07d": [["label"], ", hide what the stage was told"],
+  "f75b82ba1c319155": [["label"], ", show what the stage was told"],
+  "c2779873f184b875": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " round run"],
+        "other": [["count"], " rounds run"]
+      }
+    ]
+  ],
+  "b90e87f4b7125237": "詳細",
+  "76f7e1f0fab3a659": "Still outstanding after the last judgement",
+  "f674228bf2a4ae95": [
+    "and ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " more"
+  ],
+  "e735841035e77cc2": [
+    "Round ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "756c15a59e4df59a": [
+    "Cache reads, not counted by the token cap:",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "015fca7222602e6e": "Don’t see a familiar face? Let’s add more.",
+  "616ec985c9a18180": [["name"], " を追加"],
+  "b4707ca271ed6492": "拒否",
+  "a33947f17a81a235": "承認",
+  "a78c8455ab1af621": "承認の判断を送信できませんでした。",
+  "afa4db333449df0d": "The provider process is gone. Open the thread to respond.",
+  "7e8c6cc5079bdfe4": "This request has no detail to read here. Open the thread to respond.",
+  "e2cb02ed6fe92736": "Open the thread to read all of this before you answer.",
+  "06df2f0b2a2814ee": "Needs you, nothing waiting",
+  "ce5255daa2d6b367": ["Needs you, ", ["count"], " waiting"],
+  "980cdf95c883661b": "Open",
+  "1b7c524fccf06537": "Needs you",
+  "72aa52db6b4ca047": "Nothing is waiting on you.",
+  "e90ca7fcd26ad5f0": [
+    "No limit data from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": they report no subscription limits for the current sign-in."
+  ],
+  "fdce1bf1f55da8cc": ["Open Shō (将), ", ["label"]],
+  "ce49bf2bb6b3e51f": [
+    "Shō (将), your cross-project orchestrator (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
+  "b9beb7caa147ed55": ["Shō (将), ", ["label"]],
+  "0536718f2055d968": ["Shō (将), ", ["label"], ", ", ["statusLine"]],
+  "4807c456db4b6fa3": "Shō (将)",
+  "032a170c12997100": [
+    "No recent agent history found on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " yet."
+  ],
+  "47c2def7465ba199": "You can open any project folder right after setup.",
+  "4613958e305723c0": [["more"], " more"],
+  "16f29b33fca42d5f": [
+    "Bringing ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " project"],
+        "other": [["count"], " projects"]
+      }
+    ],
+    " over, threads included."
+  ],
+  "4938dad2120bb082": "and",
+  "49c0e6e171cf7247": "or",
+  "6bb1afe8b8795bb1": [
+    "Right where you left off in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "8695e4857f72c8a5": [
+    "Want to keep working on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "8b60bad730a468c8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is ready to pick up right where you left off."
+  ],
+  "266a1aaa86a66588": [
+    "Found in your ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " history."
+  ],
+  "8ddd422665112e60": "Something new?",
+  "3bbb7b0f2e9c57c5": "Start fresh instead of importing past history.",
+  "b0218088cb0cf61f": "Keyboard shortcuts",
+  "af2cbf8b00f62a88": "Change any of them in Settings, under Keybindings.",
+  "488e6673a9c83508": "Not assigned",
+  "25e5fbe77d7cc75c": "or",
+  "0dade3558f46f43e": "Sub-agents is on. This thread designs, delegates to workers, and verifies their results instead of editing files itself.",
+  "238ee041c78ad408": "Sub-agents is off. Turn it on and this thread leads workers instead of doing the work itself.",
+  "462b5d8067bab41d": "Sub-agents: on",
+  "5fb810ed165512b8": "Sub-agents: off",
+  "6d489104392990d3": "Sub-agents",
+  "c8f0cc71cb8051b2": "Usage limits getting close",
+  "9c088982a4daf8ce": [
+    "+",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " more near their limit"
+  ],
+  "2e6e0c1cb456c10d": [["providerLabel"], " ", ["label"], " limit reached"],
+  "2956c0768cd87657": [["providerLabel"], " ", ["label"], ": ", ["remainingPercent"], "% left"],
+  "3c6384667faa808e": [["summary"], ", ", ["resetsIn"], ". Open usage limits"],
+  "769bbdc86b1f5afe": [["summary"], ". Open usage limits"],
+  "64f79fe2dbe172da": "Out",
+  "774af84588e0306d": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " accounts pooled"
+  ],
+  "96fbe7536ef428bb": "Last reading may be out of date",
+  "2e2db5059c528f47": "参照",
+  "409d88c5c6a1eabc": "何でも聞いてください...",
+  "9133aab202ae40be": ["モデル: ", ["model"]],
+  "088ae5e5f1ceda6c": "Permissions: Full access",
+  "c91034d67f55464e": "Undo enhance",
+  "3b7486a683c8c8a9": ["Enhance prompt (", ["presetLabel"], ")"],
+  "2fbd20f64abf9531": ["Enhance style: ", ["presetLabel"]],
+  "6ed1f6ebea9e3f63": "メッセージを送信",
+  "5574c20e473ddb5b": "Full access",
+  "f941b2d09f53c61b": "Minimal",
+  "90e56673def50b4d": "Tightens wording, zero fluff.",
+  "61918b75e76d6335": "バランス",
+  "2cb2f89e64528846": "Adds clear scope & test criteria.",
+  "197f705db3bcdbab": "Vibe",
+  "c2095edc5a75c4c5": "Full spec, edge cases & verification.",
+  "8dd9d6a52f3dd876": "Replay",
+  "b9791fbd86eb0203": "Questions about your code. Nothing changes.",
+  "1facb7925a7248d8": "Work out what to build, decisions, and criteria before any edit.",
+  "1c1c33b1092d8cf2": "Makes the change in your workspace.",
+  "1ab579ae5a62e7dd": "Checks your working changes.",
+  "d020d406aacdaeaa": "Approve a Design to hand its decisions and acceptance criteria straight into Code.",
+  "315e2c58e2e70e7d": "Review checks your diffs against the acceptance criteria carried down from Design.",
+  "736d1676e255f227": "Modes",
+  "474ec9436189f20f": "Edits your files",
+  "7f6f9b99a8c94ea4": "Enhance prompt",
+  "8447661fb4470e2d": "Four modes in every thread",
+  "06caa91fbe213160": "Switch between Ask, Design, Code, and Review right inside the composer.",
+  "7395dbe383487bf0": "Code with intention.",
+  "c2d6ce6d8ff73931": "A calm, intentional studio for your coding agents.",
+  "2acac0a91a7a20f6": "Begin",
+  "33b8ceeeac1a016c": "Skip to setup",
+  "3d301c3fa5704095": "Are you sure?",
+  "5646bfd6deff76d5": "There may be some features that you might not know about.",
+  "5d33e031cd7c759a": "Skip anyway",
+  "4a32724beb684a1b": "Take the tour",
+  "32f47ed89434ad8f": "Design",
+  "6eefc4a4a2fea182": "コード",
+  "80eea8bf570080ab": "Review",
+  "c854729e8601fdde": "Judge",
+  "98c5f9644157cc95": "Design gate: Ask first",
+  "550b8977a104c6c5": "Design gate: Automatic",
+  "f7b26de05574bb3a": "Approve & continue",
+  "708b43402007121c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Round ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "4ce1da7e6db23a96": "Shuffle models",
+  "d9a2472d4b8f2fc2": "Switch",
+  "ba26b5c90cbac8f4": "Ask, design, code, or review…",
+  "70823bc015236ec8": ["Working across ", ["repo"]],
+  "1ce84d99ff70304e": "Cross-project orchestrator",
+  "9e33460556bfde77": "Ask Shō to coordinate across projects…",
+  "6020eee942ef7e7b": "Discover",
+  "c3d8d2c3bec5635f": "セットアップ",
+  "41f7784294ee8a3b": "Onboarding steps",
+  "5daf9f7d2703f04e": [
+    " Your ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " selected project"],
+        "other": [["count"], " selected projects"]
+      }
+    ],
+    " will import when you click Start."
+  ],
+  "06061088ebfd8216": [
+    "Step ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "96cee14839734078": "Four modes.",
+  "a314502164d9f955": "Right inside every thread.",
+  "b1bc479e5f757fc6": "Switch between Ask, Design, Code, and Review, with per-mode model assignment.",
+  "3e1681c6d7165675": "Prompt Enhance.",
+  "b4b4bb7ece10b8d3": "Sharper prompts in one click.",
+  "870c0dae5635b12c": "Pick your default style (Minimal, Balanced, or Vibe) and keep every @file and $skill intact.",
+  "762dc43f11c4706a": "Meet Shō (将).",
+  "11446219ddfaed0d": "Your cross-project orchestrator.",
+  "bca4aed31cff7082": "Pinned above all your workspaces, always asking before starting work.",
+  "3fae479666f0fc36": "Sub-agents & Swarm.",
+  "8e8e123e7734462b": "Parallel workers in one thread.",
+  "7f8c0288fe2fdde0": "Split complex tasks across isolated branches and coordinate live on the Swarm board.",
+  "cfd62e37fd5cadb3": "/loop delivery.",
+  "70d0ff367300007f": "Design, Code, Review, Judge.",
+  "413acd9b2b22d97c": "Chain multi-stage delivery with optional Design approval and automatic budget caps.",
+  "1a469e2157f30065": [
+    "Set up ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "0b93e218dd695c0b": "Bring your coding agents.",
+  "cb6b0df5a66beec7": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " runs the agents you already subscribe to, with no lock-in."
+  ],
+  "560cb1ebb1e2d553": "Your workspaces.",
+  "e94a035228b9c245": "Bring your work over.",
+  "6c25ad21e1780104": [
+    "Pick up where you left off on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", threads included."
+  ],
+  "1fdd42ac97878592": "Stay connected.",
+  "9ed1d241968cad58": [
+    "Take ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " with you."
+  ],
+  "e9026df793539336": "Check on threads and approvals from your phone.",
+  "d87f14c8d9a1e099": "Overview",
+  "8bd7c4a230951341": "Board",
+  "7cbb077c92b90863": "Members",
+  "f242dfad85671384": "Graph",
+  "61b5461c9ce727f0": "Swarm views",
+  "f8962773eb6a6afc": "Ask",
+  "3b3ef227bf68c34d": "Read-only. Ask questions about the code; nothing is changed.",
+  "4d25ae4d9f9eade7": "Read-only. Work out what to build, key decisions, and acceptance criteria before changing files.",
+  "c1e7d06b8dc83f67": "Implements changes in your workspace.",
+  "393d397877dfcaaa": "Read-only review of your working changes.",
+  "fffb258670d01b1b": "Switch to Ask mode. Read-only. Ask questions about the code; nothing is changed.",
+  "ea1c387feb23b1a2": "Switch to Design mode. Read-only. Work out what to build, key decisions, and acceptance criteria before changing files.",
+  "d79b7dde72d55fb6": "Switch to Code mode. Implements changes in your workspace.",
+  "869e41b27aa6f1b9": "Switch to Review mode. Read-only review of your working changes.",
+  "4f4303cdceac73db": "Alias for /design. Switch to Design mode.",
+  "eef559e1fd1b2b7a": "Lead",
+  "5f57f3ac58f21b31": "Mode",
+  "c3a8566d9b75e9c3": "picked",
+  "1b9056303c8fdae9": [
+    "You picked this model for the next message. ",
+    ["label"],
+    " runs on ",
+    ["model"],
+    "; it applies again after you send."
+  ],
+  "e66c739cd5d9d908": [
+    "You picked this model for the next message. ",
+    ["label"],
+    " defaults to ",
+    ["model"],
+    "; it applies again after you send or switch mode."
+  ],
+  "447d9e946e1665f1": "Lead model unavailable",
+  "2e1cd66c9e223530": [["label"], " default unavailable"],
+  "a111738d78d47f85": [
+    ["model"],
+    " is unavailable (",
+    ["reason"],
+    "), so this message uses the thread's model."
+  ],
+  "3be6c4a37fb3465c": "Lead model",
+  "cd6bf70dec8221a6": [["label"], " default"],
+  "756dd0e1c7cfc317": "This thread leads sub-agents, so its turns run on the Lead / Shō (将) model (Settings, Models by mode).",
+  "4a025c4251e92dac": [["label"], " mode runs on this model (Settings, Models by mode)."],
+  "72e6eaa43ac2f829": "Pick another model to override it for the next message.",
+  "5ebe2d57f633b68d": [
+    "This message runs on ",
+    ["to"],
+    " instead of ",
+    ["from"],
+    ", and the conversation carries over as a summary."
+  ],
+  "516bc3f36817b6f1": [["model"], " on ", ["provider"]],
+  "598b89728c3fc822": ["Used ", ["model"]],
+  "f930cdd5fcb3a908": [["wanted"], " not used: ", ["reason"]],
+  "5c640f0614fbd3ec": "The design did not start.",
+  "366ffa0d0511848e": [
+    ["notStarted"],
+    " The thread also could not return to ",
+    ["returnMode"],
+    ": ",
+    ["detail"]
+  ],
+  "05e415c8db8f9bf5": "Tighten wording, keep your voice",
+  "ef51ca2db333eea6": "Fixes grammar and removes ambiguity while staying close to your original phrasing and length.",
+  "ba1cf5da843b2f14": "Clear, compact, explicit constraints",
+  "309cc20d2f1982a9": "Clarifies intent and surfaces implicit constraints without bloating the prompt.",
+  "738bfd05830f92f6": "Expand rough ideas into a full spec",
+  "cbdba4f025a3a54c": "Turns casual notes into a structured prompt with concrete steps, edge cases, and acceptance criteria.",
+  "069f376665f6ed1f": "The model could not rewrite this prompt.",
+  "996b1e2f66ec2175": "This environment's server is too old to enhance prompts. Update it and try again.",
+  "ddfa39a0d0bd44a5": "The environment could not enhance this prompt.",
+  "705370afb2fdbf42": "The model took too long to answer.",
+  "534e63458127135d": "The prompt could not be enhanced.",
+  "ce77c816f99f8ce4": "Enable a provider in Settings to enhance prompts",
+  "77facabd19b51ea4": "This device cannot run prompts on this environment",
+  "7ed3e55aa8683184": "This environment is unavailable",
+  "7d90f8c7db46c3e9": "まずプロジェクトを選択してください",
+  "a1e807bc2974b796": "Wait for the message to finish sending",
+  "d9f2529d4bb58078": "Review passed",
+  "2b55da85c8332810": [
+    "Review found ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ],
+    ", ",
+    ["high"],
+    " blocking"
+  ],
+  "d977e39cbee44008": [
+    "Review found ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "02bb9f15324a48d4": "Cycle interaction mode (Ask, Design, Code, Review)",
+  "2d829d6e140f7397": "Toggle sub-agents for this thread",
+  "e25650c4872fcbcd": "Open Shō (将)",
+  "20f6a4df9bc1f235": "Open Swarm panel",
+  "3bde3a717b7beac6": "Show keyboard shortcuts",
+  "e30ca0f744ba271e": "Kodo",
+  "78040368b105022f": "Loop",
+  "9eb70e5a9aa02c5c": "Built in",
+  "f51380af56a319d2": "Provider commands",
+  "3625049ca3119da9": "スキル",
+  "e0ce58d2418c66e2": "Open usage and subscription limits",
+  "9cf28c58f7d71b1f": "Failed to start the fixes.",
+  "14a5ba6445d1c523": "The fixes did not start.",
+  "18444e0e92e364e0": "Dismiss review findings",
+  "ef504ed071f69a44": "Starting...",
+  "ec903637e08d19da": "Fix in Code",
+  "07af08a7d074e414": "The thread is not started.",
+  "a4c6f5ef464a6621": "Could not change the mode.",
+  "311b99940acb6f79": "The mode is set by the loop while it runs. Stop the loop to change it.",
+  "8e7842d75bcd2151": "This connection cannot change this thread's mode.",
+  "eafa046d4f2d375f": "The loop could not be changed.",
+  "c9e0a210a70321f9": "Dismiss loop summary",
+  "a27aeabf8121bfdb": [
+    "Run ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " more round"],
+        "other": [["count"], " more rounds"]
+      }
+    ]
+  ],
+  "99c57d29898ee02e": "Approve design",
+  "b3e4610a1a1dfc34": "Retry judge",
+  "0be6b2546df12f66": "停止",
+  "9d1333306f54c5fb": "Shō (将) could not be opened",
+  "d87189f4efe88d9a": "Try again in a moment.",
+  "2acb6e60217d3fa9": "Shō (将) will not run as it is",
+  "8c6627d04a171d27": "Failed to start implementing the design.",
+  "07196685c56248c5": "Design ready",
+  "79c98b37c5fc4ca7": "Ready to implement?",
+  "52d79425048233b8": "Review the design above, then implement it in Code or reply to refine it.",
+  "ba039bf8cd3d40f1": "Implement the design above, or reply to keep designing.",
+  "a11c6c9665ff8f10": "Implement in Code",
+  "a6c9ed5109bbe80a": "Keep designing",
+  "ee91facd6eb19c7e": "The workers could not be stopped.",
+  "dcc7e7bcd246592d": "They run in their own projects, and also show in each project's thread list. Stop all ends every one of them.",
+  "0ae1455c8272d016": "Their results come back here. Stop workers ends them and leaves this turn running.",
+  "90a9287acbfc9f3c": "Stop all",
+  "263b883ea220df52": "Stop workers",
+  "035317ec02e98e29": "Could not enhance prompt",
+  "09daa1f7a3ca5da5": "Nothing to enhance",
+  "261fd6064049d1ed": "The model left this prompt as it was.",
+  "bc1c30b7c77c3192": "Enhance changed your references",
+  "0b6610c2a02155f3": "The rewrite dropped a mention or attachment, so it was not applied. Your prompt is unchanged.",
+  "a0e2ed47175efa8a": [
+    "The rewrite dropped ",
+    ["count"],
+    " mentions or attachments, so it was not applied. Your prompt is unchanged."
+  ],
+  "e0a152d0797c6ac0": "Prompt changed while enhancing",
+  "3d3782cd8be8cb2d": "Your newer edits were kept and the rewrite was discarded.",
+  "271368293f28803c": "ようこそ",
+  "a888d6c704faf977": "Enhance",
+  "61ce93193aded7b6": "Shō",
+  "37594e7aadec2c39": "スマートフォン",
   "73ea724d46b688d0": "サイドバーを表示しました",
   "1ed74c01ee24f8c4": "サイドバーを非表示にしました",
   "6df8a4887307f8cb": "大きすぎてコピーできません。",
@@ -8786,7 +9500,6 @@
   "014fa4b777e09303": "待機中",
   "d3287679a6193a80": "実行中",
   "2188eee8f81b0f51": "サブエージェントを開く",
-  "b90e87f4b7125237": "詳細",
   "16dc67f5429d8bae": "バックグラウンドの作業",
   "cd4d7b3556bc9fdf": "貼り付けた画像のコピーがまだ完了していません。少し待ってからもう一度貼り付けてください。",
   "3a630343c380cc91": "質問への回答にターミナルの出力は追加できません。",
@@ -8798,7 +9511,6 @@
   "971b21465081ce11": "準備ができたら送信",
   "80391d61ed9e0839": "スレッドを再開",
   "c15fea239e040477": "入力欄を開いて圧縮して送信",
-  "6ed1f6ebea9e3f63": "メッセージを送信",
   "ec537f9a128255ed": "スナップショットは利用できなくなりました。",
   "ea6854b703167275": "スナップショットはまだコピーできる状態ではありません。",
   "27462e1470f4846e": "音声入力を準備しています",
@@ -8829,7 +9541,6 @@
   "e2255e49d1938b75": "このサーバーはファイルの添付をサポートしていません。",
   "986d460ef539bde2": "入力欄を展開",
   "8c0b1d41a7ce30df": "設定でプロバイダーを有効にしてください",
-  "409d88c5c6a1eabc": "何でも聞いてください...",
   "5f51a8d065816bd0": "プルリクエストを検索しています...",
   "c1f54d3646d691c0": "ワークスペースのスキルを検索しています...",
   "162c2231ff3c1679": "ワークスペースのファイルを検索しています...",
@@ -8899,7 +9610,6 @@
   "95021203628e2378": "ファイルも元に戻す",
   "c1c9ebabaa960f8c": "巻き戻して変更を保持",
   "a1aa5adb2216d8b8": [["title"], " からの承認"],
-  "a78c8455ab1af621": "承認の判断を送信できませんでした。",
   "3c3c80c2618f768d": [
     {
       "i": 1,
@@ -8955,7 +9665,6 @@
   "71d8b593668d2106": "一致する言語はありません。",
   "f7801b67d901b54d": "ファイルとフォルダー",
   "a1959ad320a84f28": "コマンド",
-  "3625049ca3119da9": "スキル",
   "8f8e68974908693e": "アプリ",
   "1d6a28301430f480": "アプリのスキル",
   "5dbdd54325665f31": "リポジトリ",
@@ -9007,9 +9716,7 @@
   "12cf096dc7f93d43": "標準",
   "1ed68d1bf9db2d7a": "推論レベルはありません",
   "c4a614427d045f96": "キャンセル",
-  "b4707ca271ed6492": "拒否",
   "bf587ec07350b1ba": "このセッションでは常に許可",
-  "a33947f17a81a235": "承認",
   "a8175464e9a87042": "その他の承認オプション",
   "6c11f1262e9345cf": "質問とオプションを表示",
   "8d81f55316b149aa": "質問とオプションを非表示",
@@ -9184,6 +9891,8 @@
   "ddb7e6f8ce99e657": "このマシンでエージェントを実行できる人だけが、送信または拒否できます。",
   "03c1eb603c112f47": "送信しない",
   "653405e4ed498d9f": "送信",
+  "a2d36524ccd2b5fb": [["lineStart"], "–", ["lineEnd"], " 行目"],
+  "f63fb71a692af97e": "ファイルの内容",
   "a74ff7b09cc64019": [
     [
       "count",
@@ -9272,6 +9981,45 @@
   "39aaa5d9fd739713": "消去",
   "ad422c0ee1a91555": "線の色",
   "e1f48e1e3fde408a": "描画を保存できませんでした。もう一度試すか、キャンセルしてください。",
+  "5a31daffe6901cf4": "Not connected to this environment",
+  "cb1bcb0d3ba1710c": ["Enhance style: ", ["label"]],
+  "3b76e1dfd43e675d": ["Enhance prompt (", ["presetLabel"], "): ", ["reason"]],
+  "59ce7160cf13d7a5": [
+    "Enhance prompt (",
+    ["presetLabel"],
+    "): drafts up to ",
+    ["limit"],
+    " characters"
+  ],
+  "65c996054b587835": ["Enhance prompt (", ["presetLabel"], "): write a draft first"],
+  "b323d88090955213": [
+    "Enhance prompt (",
+    ["presetLabel"],
+    "): rewrite it to be clearer and more complete"
+  ],
+  "3bc7b4d118dec9d4": "Enhancing prompt. Click to cancel",
+  "61a899eba214b91e": "Enhancing…",
+  "8261ddb6e1e94048": "Enhancing your prompt. Click to cancel.",
+  "b219a141fe85380b": "Undo enhance",
+  "e66e147bd0f42bfa": "Mode",
+  "91a8b4d1caf3863e": ["Mode: ", ["label"], ", applies from the next turn"],
+  "340dc9cca25bc164": ["Mode: ", ["label"]],
+  "3ce5e0b52cb6c418": [
+    "Mode: ",
+    ["label"],
+    ". The loop sets the mode while it runs. The running turn keeps its earlier mode; this applies from the next turn."
+  ],
+  "9ba4e0b87bfdc80a": ["Mode: ", ["label"], ". The loop sets the mode while it runs."],
+  "0561063b82bd673c": [
+    "Mode: ",
+    ["label"],
+    ". ",
+    ["description"],
+    " The running turn keeps its earlier mode; this applies from the next turn."
+  ],
+  "79d8db14e79afa8a": ["Mode: ", ["label"], ". ", ["description"]],
+  "47dccaa834896adc": "Mode",
+  "b67ed720c9f5cc71": "next turn",
   "a6acbdd310cb0a6e": "この環境にマシンをリンク",
   "3b9e74970ae903b3": ["この環境に ", ["target"], " をリンク"],
   "6f9afd26b0a99540": "マシンを選択…",
@@ -9410,8 +10158,10 @@
     },
     " アプリを読み込めません"
   ],
-  "03266c0790a8be16": [["server"], " にサインインしました"],
   "247271111f0b1553": [["server"], " にサインイン"],
+  "03266c0790a8be16": [["server"], " にサインインしました"],
+  "f52e87345a345e4a": [["server"], " は T3 Code でのサインインが必要です"],
+  "40444c5493b45927": "エージェントがこのサーバーを使うにはサインインが必要です。ブラウザでサインインを完了してください。",
   "8aecbd38f1facf71": "ブラウザーでアクセスを許可してください。その後、読み込まれない場合があるページが開きます。そのページのアドレスをコピーして、ここに貼り付けてください。",
   "2281dc87b05d4a4c": "サインインを開始しています…",
   "f91296e641fed934": "サインインページを開く",
@@ -9669,6 +10419,7 @@
   "181c55b9cc91f9b9": "圧縮をスキップしてこのメッセージを送信",
   "145ee126152c5479": "このコマンドをキューの先頭に移動",
   "e22cc8c6ea3fcab1": "現在のターンに送信",
+  "34b179c2c809fc2b": ["Runs in ", ["mode"]],
   "916d94493a523a44": "キュー内のメッセージの編集をキャンセル",
   "a9c0add2f73225a3": ["入力欄で編集 (", ["shortcut"], ")"],
   "36a859115a6595f4": "入力欄で編集",
@@ -9730,7 +10481,6 @@
   "80c1884a08d542b2": "中断",
   "a004925201ea5f96": ["ターミナルの抜粋、", ["label"]],
   "f983c86e40757526": [["lineStart"], " 行目"],
-  "a2d36524ccd2b5fb": [["lineStart"], "–", ["lineEnd"], " 行目"],
   "5ab46cb99970414f": "キャプチャしたターミナルの出力",
   "557a3ede45db441c": ["ターミナルの抜粋、", ["label"], "、期限切れ"],
   "ebd68575d384a0ee": [
@@ -10226,7 +10976,6 @@
   ],
   "92347683e33e9f02": "このマシンに転送し、ここのどのアプリからも使えるようにする",
   "3c7763243445b28d": "サーバーを停止",
-  "98221e86b713e652": "確認しています…",
   "82bae19370780d87": "再確認",
   "16a8dea865f34121": "移動先プロジェクト",
   "0ee67c40e79362f8": "作業フォルダーが見つかりません",
@@ -10772,6 +11521,9 @@
   "0eb20c05c6f7254f": "添付ファイルの上限に達しました。",
   "ee0fa654072fd5eb": "下書きがこの添付ファイルを拒否しました (重複しているか、添付ファイルの上限に達しています)。",
   "9b9e4718603d7ee4": "このスレッドの応答モデルを切り替え",
+  "622526f9740972e7": "Plan, code, review and judge a request, round after round",
+  "0618e27794975a4b": "Show where this thread's loop is",
+  "efa4edc1e7915e3a": "Stop this thread's loop",
   "7622fc5f36567f48": "新しいサイドチャットで別の質問をする",
   "fc03ea4f0b8998b7": "/side と同じ",
   "cdba0f49a3696806": "新しいセッションを開始します。以前のメッセージは表示されたままです",
@@ -10812,7 +11564,6 @@
   "e18c29458a24c692": "キュー内のメッセージはサイドチャットに移動できません。保存するには /side または /btw を削除してください。",
   "592397da9be96acd": "まず Codex のスレッドを開始してください",
   "bae08e8a0a01c39a": "フィードバックを送信する前にメッセージを送信してください。",
-  "7d90f8c7db46c3e9": "まずプロジェクトを選択してください",
   "b9d6cc05ed639b3c": "この下書きは利用可能なプロジェクトを指していません。",
   "6526628c1a28d2a6": "このメッセージの準備中に下書きが変更されました。内容を確認して、もう一度送信してください。",
   "513b28420718a6d7": "新しいワークツリーのモードで送信する前に、ベースブランチを選択してください。",
@@ -11669,7 +12420,6 @@
   "9b06e8601b5b3727": "メンションをコピー",
   "b0e67819483ba238": "メンションをコピーできませんでした",
   "95acc5776c80a51d": "このプロジェクトのチャットを開いてから、もう一度お試しください。",
-  "b5c3bd0f05b3cde3": "チャットは現在入力を受け付けられません。",
   "da538f16f19de0d3": "読み込んでいます…",
   "4a60f865b23293c1": [["projectName"], " のファイルを検索"],
   "2a318dcf1e4415f9": [["error"], " クリックして再試行してください。"],
@@ -11698,7 +12448,6 @@
       }
     ]
   ],
-  "f63fb71a692af97e": "ファイルの内容",
   "ae286e68c57057fb": "ファイルを読み取れませんでした",
   "ef170ae189520528": "ファイルのプレビューを読み込めません。",
   "bc03e11dd5872fd5": "ワークスペースの画像を読み込めません。",
@@ -11992,7 +12741,6 @@
   "b9c414af6d2a3ed0": "所有者がこのスレッドの共有を停止しました。",
   "f6edcb17e2af24fe": "あなたの名前",
   "f5506b73a24c8877": "あなた",
-  "9133aab202ae40be": ["モデル: ", ["model"]],
   "d850daf1b6b2ef12": "添付ファイル",
   "ef4769c41092fcfd": "メッセージ",
   "9d6809340878123a": "添付するファイル",
@@ -12333,7 +13081,6 @@
   ],
   "b56e9401514cd4dd": "セットアップを完了できませんでした",
   "33d42c9d59f5feb3": "設定を保存できませんでした。もう一度お試しください。",
-  "271368293f28803c": "ようこそ",
   "20ef7845b99603bb": "インポートしています…",
   "e15b25bd53fb80a4": [
     [
@@ -12346,30 +13093,22 @@
   ],
   "642ecfa8af2c8496": "スレッドをインポートして開始",
   "ac9167d5a510730a": "開始",
+  "610a12642878a378": "Start without an agent",
   "1c91c20dd24869e1": [["agent"], " をオンにできませんでした"],
+  "68e7a910cab8558f": ["Could not turn off ", ["agent"]],
   "3389f948f6b748a9": [["action"], ": ", ["agent"]],
   "1f0fe4c400e5f57d": ["オンにする: ", ["agent"]],
+  "46adf586c10a3f54": ["Turn off: ", ["agent"]],
   "2fd5c6bab62300f4": "更新",
   "850c0ee1a4e84cdc": ["セットアップ: ", ["agent"]],
   "d2c60c72dce56502": "サインイン",
   "c1e424b1544bf550": "詳細",
-  "c3d8d2c3bec5635f": "セットアップ",
   "5efc72c86adec3f5": "この接続ではターミナルを操作できません。",
   "441292fac46ad155": "この接続ではエージェントを管理できません。",
-  "ee4d104c54e60bd3": "エージェント",
   "179565d65b7426ab": "エージェントを追加",
   "df94c015517e1027": "エージェントをセットアップ",
   "1f8486f9b5a75976": "使用状況へのアクセスを保存できませんでした",
   "76b95046237ec3d3": ["プロジェクトを確認できませんでした。", ["error"]],
-  "86035892a3da1db2": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 件のプロジェクトとそのスレッドをインポート"]
-      }
-    ]
-  ],
   "c58ba8b3cb30b7ea": "プロジェクトとそのスレッドをインポート",
   "acb2dde56f6e0bf1": "非表示",
   "cd12ee95288b3b73": [
@@ -12391,7 +13130,6 @@
     ]
   ],
   "7f07dbeb56cf7789": ["プロジェクトを再確認できませんでした。", ["error"]],
-  "37594e7aadec2c39": "スマートフォン",
   "a561dea696a57dbd": "iPhone と Android 向けの T3 Code アプリ",
   "d555ef79e7e50037": "T3 Connect を確認",
   "13cf23e550bff7c3": "T3 Connect はオンですが、アプリからこのコンピューターに接続できません。",
@@ -12442,40 +13180,9 @@
     ]
   ],
   "e91952ce5869d80c": "たった今",
-  "edf393ff951b533a": "T3 Code へようこそ",
-  "85e54785ad23f0a9": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " をセットアップしています。"
-  ],
-  "216ab7514aea1d61": "エージェントなしで開始",
-  "501ce2d99da8bfd1": "開始するにはエージェントを 1 つセットアップしてください。",
-  "b089e0792d542bed": [
-    "T3 Code はアプリの改善のために仮名化された製品の使用状況データを収集します。オプトアウトの方法は",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "プライバシーポリシー"
-    },
-    " をご覧ください。"
-  ],
-  "b33f35083757b42c": [
-    {
-      "t": "a",
-      "i": 1,
-      "c": "プライバシーポリシー"
-    },
-    " をご覧ください。"
-  ],
-  "f77d000c0710f066": "オンにする",
-  "4ed27bf946e504db": "セットアップ",
+  "213af6e148b238ba": "Continue without an agent",
+  "a6d3661c2829473e": "Set up one agent to continue.",
+  "a780192787ba0339": "Turn off",
   "d45aa3e45e1f98e3": [
     {
       "i": 1,
@@ -12484,7 +13191,6 @@
     " を確認しています…"
   ],
   "41c978af6006ea19": "ACP Registry のその他のエージェント",
-  "2e2db5059c528f47": "参照",
   "53d6f3510e1d2505": "プロジェクトを取り込む",
   "01c6bbc1f4d6794d": [
     "T3 Code は、",
@@ -14562,7 +15268,6 @@
   "7bad506049b1cd9a": [["name"], " は追加済みです"],
   "2c2a108aee32383b": [["name"], " をダウンロード中"],
   "cdcb2966c3be8c9f": [["name"], " を準備中"],
-  "616ec985c9a18180": [["name"], " を追加"],
   "5ada4dd68270c9ff": "追加済み",
   "74c9bbb10516e2f7": "追加",
   "25a62c0f3cb82bf9": "エージェントを選択",
@@ -14886,7 +15591,6 @@
   "cbff27b770de81c2": "セットアップが必要です",
   "1c5879d287821457": "デフォルトに設定",
   "4082cde5252183e6": "接続先",
-  "61918b75e76d6335": "バランス",
   "60be730d7d5032dc": "パフォーマンス",
   "1cf82eac83527dee": "バッテリーセーバー",
   "a41860df090da07d": "詳細",
@@ -16415,6 +17119,97 @@
   "d3866ead082d14e5": "キーボードショートカットを追加",
   "d4345c90894a3220": "keybindings.json を開く",
   "e56a8d51219efaa0": "検索に一致するキーボードショートカットはありません。",
+  "28c5753217e7dc7e": "The setting could not be saved",
+  "398d054f0e2fc9e8": [
+    "Use your desktop's own window frame and title bar. Off, ",
+    ["app"],
+    " draws the window buttons in its header bar on GNOME, and Chromium draws them elsewhere. Applies at next start."
+  ],
+  "7e575efdbedef7d7": "Use system title bar",
+  "4c63b50a69cef6b6": "The Kodo theme takes GNOME's accent colour. Other themes keep their own. Your desktop does not report an accent colour.",
+  "d0650545fba2a975": "The Kodo theme takes GNOME's accent colour. Other themes keep their own.",
+  "598ae8090ecd9ccc": "Follow the system accent colour",
+  "fe756ed91bcdc2ac": "Continue automatically",
+  "5932fbb44557c363": "Ask me first",
+  "eabe3ce28c4a654e": ["Reset ", ["label"], " to default"],
+  "fbdce32b2ca6d325": "Loop models",
+  "83387e0e179a3657": "Design, Code and Review have no model set above, so a loop runs every stage on the thread's own model and saves nothing. Give Code a cheaper model to make it worth running.",
+  "df71b3250c3b9733": "A loop runs Design, Code, Review and Judge on the models set above. The Judge uses its own model, or the Review model when it has none, and also serves as the reference for the savings estimate.",
+  "db1906934d29cbe0": "Rounds",
+  "1020aeee01f2a845": [
+    "How many design, code, review and judge rounds a loop runs before it stops, 1 to ",
+    ["maxRounds"],
+    ". ",
+    ["command"],
+    " sets it for one loop."
+  ],
+  "066de6891d7771eb": "Default rounds",
+  "bac957aa81caf4e1": "Design approval",
+  "b91c5922ac470b45": "Ask me first holds the loop after the Design stage so you can review the design and plan; approve it to start coding, or stop. Sending a message also stops the loop.",
+  "e76afa50ec34165c": "Stop at usage limit",
+  "643cee4a239acc2d": "Stops before a stage when any usage window of its provider is at or above this share. Needs a reading under two minutes old, else the loop goes on and says so. Fixed when a loop starts.",
+  "ad1f88a1846cd758": "Stop at usage limit percent",
+  "9e93d9803f6da91b": "Cost cap (USD)",
+  "a91f2c4625b34b36": "Stops between stages once priced cost reaches this. Stages without an API price are not counted. Fixed when a loop starts. Blank: no cap.",
+  "0e2ba3babb08b0f3": "Cost cap in US dollars",
+  "902643faaf63bc6a": "No cap",
+  "763d018a470a7025": "Token cap",
+  "41e2fffc778f9e46": "Stops between stages at this many tokens: input, cache writes, output and reported subagent tokens; cache reads excluded. Fixed when a loop starts. Blank: no cap.",
+  "8b1f5e10169040dc": "Questions about the code, without changes.",
+  "839fc3d52205c4db": "Working out the design, decisions, and acceptance criteria before edits.",
+  "c03d98b783fde1cf": "Writing the changes.",
+  "bb2dde257305c29c": "Reviewing the changes.",
+  "20146ae4a474ad65": ["Lead / ", ["orchestrator"]],
+  "6f9631f96fe76e17": [
+    "The model a thread runs on while Sub-agents is on, and the model of ",
+    ["orchestrator"],
+    ", your cross-project orchestrator: it designs, delegates and verifies, and its workers use the Code and Review models. Follows the thread's own model until set."
+  ],
+  "575458de74b95c1c": "Decides, at the end of each /loop round, whether the work is complete and what is outstanding. Follows the Review model until set. It is also the reference for the loop's savings estimate.",
+  "c795fc8d513ff584": "Model not saved",
+  "4164ccc96687b044": "Use the Review model",
+  "fa9d6fc3cf0bbb7e": "Use the thread's model",
+  "a87e7b9eaf311534": ["Reset ", ["title"], " model to default"],
+  "73c208c494de6616": [["title"], " model"],
+  "bb45f1f3e73b1a88": "混在",
+  "3ce0179b0a9e5c69": "利用できるプロバイダーはありません",
+  "cf6359a8045165d1": [
+    "Reset the ",
+    ["orchestrator"],
+    " conversation? It starts again from nothing. Work its workers already did is not touched."
+  ],
+  "6c57007df88f74bb": [["orchestrator"], " conversation was reset"],
+  "b6265ed8e44cfb25": [["orchestrator"], " could not be reset"],
+  "9468f7e317a7ff26": ["Show ", ["orchestrator"]],
+  "ce9ba99a5a8f988a": "Your cross-project orchestrator. One conversation across all your projects. It can read status anywhere and starts work only in a project you name, after you approve it. It never edits files itself.",
+  "8a83fa854f21ab52": ["Reset ", ["orchestrator"], " to default"],
+  "c4246cf4de5c1fc0": ["Ask before ", ["orchestrator"], " starts work"],
+  "1a11dacbadc6b193": [
+    "Each worker it would start waits for your approval in the ",
+    ["orchestrator"],
+    " conversation, with the project, mode and request shown. Off, it starts workers at once. Only you can change this."
+  ],
+  "968c5c962089271d": ["Reset Ask before ", ["orchestrator"], " starts work to default"],
+  "e6c34c5b1e2d0cb2": "Reset conversation",
+  "3a5aa31892e6eb5b": [
+    "Starts the ",
+    ["orchestrator"],
+    " conversation again, and repairs it if it was lost."
+  ],
+  "6d49999f19231b80": "リセット",
+  "0fda680c776d3a15": "Delegate to sub-agents",
+  "4ba6679dfc6cce20": "Reset Sub-agents default to default",
+  "66dba981cfcb23e1": "Reset Sub-agents to off",
+  "2a6a2e46db83aa0e": [
+    "How many workers one lead may have running at once, 1 to ",
+    ["KODO_SUB_AGENTS_MAX_WORKERS_LIMIT"],
+    ". A turn can start at most 8 in all."
+  ],
+  "7a87665a8620710b": "Reset live worker limit to default",
+  "0b937992448666a2": "Live workers per lead",
+  "6c4739d6287a9434": "Minutes a running worker may show no activity before it is marked quiet. Time waiting for your answer does not count. 0 turns it off. A quiet worker is only flagged, never stopped.",
+  "802596f0db52e853": "Reset quiet worker time to default",
+  "f785a3229c3ad904": "Minutes before a worker is marked quiet",
   "30744965b7824336": "オフ",
   "67b629d0f2dcabdb": "依頼したとき",
   "7649181bd2173f19": "自動",
@@ -16422,6 +17217,8 @@
   "a5660eb857f3a3e2": "依頼すると、エージェントが T3 Code についての短いレポートを表示し、承認した場合に T3 チームへ送信します。",
   "f3bab99c3035d8e4": "エージェントが自ら遭遇した T3 Code の問題も報告します。たとえば、T3 ツールの失敗などです。",
   "9d32746c0e493ffb": "ベータ",
+  "d011db065c3f6727": "Show every thread in the sidebar on one line. Off keeps the project, branch and pull request under each active thread's title.",
+  "63d333c625e6b412": "Compact thread list",
   "305873990baf4738": "サイドバーのスレッドをプロジェクトフォルダーにまとめます。ピン留めしたスレッドは上部に残り、スヌーズ中と対応済みはフォルダーの下に表示されます。",
   "ccc1e5c173b087a2": "シンプルなサイドバー(プロジェクトでグループ化)",
   "d15c3375b72fa1de": "フォルダー内のスレッドを 2 行で表示します。1 行目にタイトル、2 行目に「外観」でサイドバーのスレッドカードに配置した項目を表示します。",
@@ -16434,9 +17231,10 @@
   "1740c3938dd7faa9": "各ワークフローが履歴に残すスキップされた実行の数です。古いスキップされた実行は削除されます。何かを行った実行は常に残ります。",
   "a8db80235fa5f820": "保持するスキップされた実行をデフォルトに戻す",
   "b02798098387a77e": "保持するスキップされた実行",
-  "bb45f1f3e73b1a88": "混在",
   "1fdf38562bbcf86e": "Claude または Codex のターンの後、空の入力欄に次のメッセージの予測を表示します。Tab で使用します。毎回、プランでキャッシュされたリクエストが 1 つ追加されます。Codex 0.165 以降が必要です。Claude のスレッドは再起動時に更新されます。",
   "ab8c13ed56c1c28b": "次のプロンプトを提案",
+  "4674823505f89562": "エージェントは T3 Code を経由して HTTP MCP サーバーに接続します。T3 Code がサインインを行い、その情報をエージェントの設定に含めません。他の場所でサインインしたサーバーは、ここで改めてサインインします。開いているスレッドは、エージェントの再起動時に切り替わります。",
+  "889c35cc22f62748": "MCP ゲートウェイ",
   "a9a30551ce8c448f": "Simlock デバイスホスト",
   "852caba091be79ab": "Mac では、すべてのファイルを書き込む代わりに、T3 ホームフォルダーにキャッシュしたチェックアウトから新しいワークツリーを複製します。できない場合は Git の通常のチェックアウトを使います。オフにするとキャッシュは削除されます。",
   "eaa192350a5a77de": "高速ワークツリーチェックアウト",
@@ -16619,6 +17417,59 @@
   "e23483a27292247a": "T3 Code が再起動し、このコンピューターで再びサーバーを実行します。",
   "ad4c0dc7cb149010": "再起動してオフにする",
   "6cf55bab5d92fa90": "再起動してオンにする",
+  "46d479d1b152442f": [["server"], " を保存しました"],
+  "d4a54e392cc7b9aa": [["server"], " を追加しました"],
+  "f59c4eab59b5c8dd": "MCP サーバーを追加",
+  "d3262164682ff1f5": [["server"], " を編集"],
+  "66436082d2f0231b": [["server"], " を T3 Code に追加"],
+  "8c7e8e15a62e2dea": "T3 Code の接続方法",
+  "b9c4c7d3dfe7987e": "クライアント登録",
+  "e97d4e7821636f8b": "保存済み。入力すると置き換わります。",
+  "29dd981bf838aad1": "クライアントにある場合のみ",
+  "a09e9567c6f08d66": ["T3 Code はこれらの設定を引き継ぎません: ", ["settings"], "。"],
+  "be21b2f58d2e4c60": "ヘッダー名",
+  "1894118c5ac15892": "変数名",
+  "3bcdb4aa83c99ebf": "値",
+  "427ae6ae4b00ea39": ["ヘッダー ", ["name"], " の値"],
+  "9d81377ebcc1ad8c": [["name"], " の値"],
+  "305dbd9eab931373": "ヘッダーを削除",
+  "a8f1086a51ee475d": "変数を削除",
+  "6c0859dc1af3b156": "すべてのエージェントが T3 Code から利用します。エージェント自身の設定は変わりません。",
+  "c6441dec648218e1": "この環境のすべてのエージェントが利用します。",
+  "dc634d8a4725cea7": "URL",
+  "4b38d6d240fa28ea": "引数（1 行に 1 つ）",
+  "6447d18e36447191": "ヘッダー",
+  "9cdd790f59a62a8e": "環境変数",
+  "c9ecf66bcd100d79": "ヘッダーを追加",
+  "68a76cecbc1e0b6d": "変数を追加",
+  "51084dc8b78ed141": [
+    {
+      "t": "code",
+      "i": 1,
+      "c": "${NAME}"
+    },
+    " と書くと、ここに保存せずに環境の変数から値を読み取ります。"
+  ],
+  "8bc4b2121710b2ea": "クライアント登録",
+  "5f35cdb6701a255d": "自動",
+  "503855211a14e0ae": "手動",
+  "f119b08bc6441449": "Google など、T3 Code によるクライアント登録を許可しないサーバー向けに、サーバーで登録したクライアントを使います。",
+  "86e96d05466345ab": "サーバーが OAuth でサインインし、許可している場合、T3 Code が自動でクライアントを登録します。",
+  "43c1f0f9ff920a00": "クライアント ID",
+  "c684ff9c409fc8c0": "クライアントシークレット",
+  "2645be659a9140fb": "発行者（サーバー自身と異なる場合）",
+  "7cdd2d273988c65d": "トークンエンドポイント（発行者のアドレスと異なる場合）",
+  "27b44316eab62b46": "サーバーを追加",
+  "47ad995f980033f7": "T3 Code にはこの名前のサーバーがすでにあります。",
+  "d5ae1220fef464ca": "小文字、数字、- と _ を使い、先頭は文字にしてください。",
+  "b8f689eb90bde889": "サーバーを起動するコマンドを入力してください。",
+  "5997d8db800cf069": "サーバーの URL を入力してください。",
+  "eed34bc76fe74838": "http:// または https:// の URL を入力してください。",
+  "7c9b0b2119661b39": "登録したクライアント ID を入力してください。",
+  "c2ac0eee8da337ef": "空白を含まない名前を付けてください。",
+  "25a4a012dd886310": "この名前は上ですでに使われています。",
+  "00d8e3b4b0df9b81": "値を入力するか、削除してください。",
+  "5528dc2da8d80128": "シークレット",
   "cf6dd5eb5d624b4b": "マイク (優先順)",
   "77ed3a8ee4c895f3": [["name"], " を上へ移動"],
   "efea9381e4240de0": [["name"], " を下へ移動"],
@@ -16639,7 +17490,6 @@
   "4da9ab93c5161448": "録音を一時停止",
   "69ec1271f1d3fabd": "録音を再生",
   "ff2669e4562b9ec4": "録音の再生位置",
-  "0be6b2546df12f66": "停止",
   "7dbd7e8943e8931f": "マイクを起動しています…",
   "efa31f38b611e912": "この録音を再生できませんでした。もう一度録音してください。",
   "5e863511e8af63b1": "iPhone と iPad",
@@ -16725,7 +17575,6 @@
   "fccf8a01b9edab46": "デフォルトが異なります。推論レベルを編集するには、環境を 1 つ選択するか共通のモデルを選んでください。",
   "e3423ee388bf3849": "デフォルトのモデルをデフォルトにリセット",
   "0f9de8001f153304": "自動 (混在)",
-  "3ce0179b0a9e5c69": "利用できるプロバイダーはありません",
   "aee9e20e0eff89be": "このプロジェクトの新しいスレッドを開始する場所です。",
   "fe36b9c792852ca1": "新しいスレッドを開始する場所です。プロジェクトとその t3.json で上書きできます。",
   "7e8a1d4610743a59": "デフォルトのワークスペースをデフォルトにリセット",
@@ -17006,7 +17855,6 @@
   "35ec87449559ba42": "セットアップ",
   "7785b9c923092c58": "ランタイム",
   "245c4473a9c5c88f": "モデル",
-  "68a76cecbc1e0b6d": "変数を追加",
   "e141c49816ed7a1f": "このプロジェクトで上書きされています",
   "efdd729d1ffcfa07": [
     {
@@ -17945,6 +18793,9 @@
   "38eb041dfa98da64": "リッチテキスト入力欄をデフォルトにリセット",
   "eeaf7e17a6924e98": "Enter でプロンプトを送信するか改行するかを選択します",
   "9258c0e31a62c306": "送信ショートカットをデフォルトにリセット",
+  "e2108a26700593e5": "How strongly Prompt Enhance rewrites your draft before sending.",
+  "f6bd4500ba5da85c": "Reset enhance style to default",
+  "db1a01654c8b6746": "Enhance style",
   "67684646fd3d0740": "/ コマンドメニューにもスキルを表示します。$ を入力したときは常にスキルが表示されます。",
   "5330d83faeb09d76": "スラッシュメニューのスキルをデフォルトにリセット",
   "35e215c75ee4d42c": "フォローアップ",
@@ -18048,8 +18899,7 @@
   ],
   "f21837892a7c1322": "エージェントの確認、プロジェクトのインポート、スマートフォンのセットアップができます。",
   "4caaafb5bd6e5556": "法的情報",
-  "3f03f3e80b3c8c28": "T3 Code が収集する仮名化された製品の使用状況データを含め、データの取り扱いについて。",
-  "839480a750be0623": ["データの取り扱いについて。", ["telemetryOff"]],
+  "5234b627db14bcdd": "Usage data is only sent when this build is configured with a telemetry endpoint.",
   "54519fa37a8ba2b2": "T3 Code が使用する依存関係、アセット、オプションのツールに関する通知。",
   "e39a57514be028e9": "レビュー",
   "7c0512387c3a42ea": "安定版",
@@ -18077,7 +18927,6 @@
   "126a28a1ad4b2d57": "テキスト生成モデルを選ぶには環境に接続してください。",
   "5fe5a45199fa9c07": "利用できるテキスト生成プロバイダーはありません。",
   "99ceba64591c9257": "診断を表示",
-  "66647e8c8123a51f": "ポリシーを表示",
   "6d59e1e516e53d17": "ライセンスを表示",
   "717fd012104018c8": "アーカイブ済み",
   "d797fbfe831c7e34": "すべての環境を開く",
@@ -18257,7 +19106,20 @@
   "df39fd80b3b9e7e7": "設定の検索結果",
   "be82bbfef472ab44": "一致する設定はありません",
   "6dc60d2bf74253b3": "すべてのナビゲーション項目を表示",
+  "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"],
   "e164e8883d084536": "サイドバーに表示するリンクを選択します。設定は常に表示されます。このデバイスに保存されます。",
+  "7d79f3ae32610465": [
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " 個中 ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 個がオン"
+  ],
   "f9f538bd9cc68303": "サイドバーのスレッドカードに何をどこに表示するかを選びます。",
   "333f3ccf5decfe2b": "サイドバーのスレッド行をデフォルトに戻す",
   "5493cf82a84deb83": [["item"], "を削除しました。"],
@@ -18292,7 +19154,6 @@
   "d2bbafbd1f0b3c3f": "カスタマイズ",
   "d09966287c279086": "サイドバーのスレッド行",
   "7d30d1a52baa9b9e": "各スレッド行に表示する内容と位置を選びます。",
-  "6d49999f19231b80": "リセット",
   "5a0b65cefe9ba43f": "レイアウト · 項目をドラッグして移動",
   "7a867ef413c4517b": "スペーサー",
   "0f7bd4a3bc5eb8e5": "「作業中」や「完了」などのスレッドのステータスは、時間の位置に表示されます。時間を非表示にすると、ステータスは上の行の末尾に残ります。",
@@ -19290,6 +20151,7 @@
   "0de53300d56102e3": "両方を残す",
   "764069b629eec551": "テーマファイル",
   "512f8a349811f09b": "テーマを追加",
+  "d64b34892912ad5c": "Neutral",
   "105b517d6f26eedd": [["label"], " のライトモードを使用"],
   "b7d70c86cfb1f2b3": [["label"], " のダークモードを使用"],
   "705547f361b619a6": "ライトモードのみに使用",
@@ -19421,21 +20283,48 @@
   "fa7d4ad3c25e571f": "スレッド詳細カードに表示する項目を選びます。カード上で右クリックするとこの一覧が開き、項目をドラッグすると移動できます。",
   "924e03e2b25540c1": "スレッドの詳細をデフォルトにリセット",
   "6376ba05eace0f70": ["スレッドの詳細: ", ["total"], " 個中 ", ["enabled"], " 個がオン"],
-  "7d79f3ae32610465": [
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " 個中 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 個がオン"
-  ],
   "101fae6e491fcc9e": "新規作成・再生成するスレッドタイトルのプロンプトに追加されます。",
   "c8d5543577ecec87": "スレッドタイトルの指示をデフォルトにリセット",
   "4a1a459e284d0d3e": "タイトルは数語にしてください。主な話題を先頭にしてください。",
+  "66029954dc3532cb": "MCP サーバー",
+  "f0636125267e255b": ["サインアウトできませんでした: ", ["server"]],
+  "7f29049c25857579": ["サインアウトしました: ", ["server"]],
+  "50c4ca8304c74866": [["server"], " を削除できませんでした"],
+  "e63d54d19bfab6c5": [["server"], " を削除しました"],
+  "3945df5ce3096fc9": ["サインアウト: ", ["server"]],
+  "ca1bdac0c5379462": [["server"], " を再確認"],
+  "4f9386d0bebc066a": [["server"], " のその他の操作"],
+  "68175de4e6df4d1d": [["server"], " を削除しますか？"],
+  "ed16b7112186fcee": "エージェントで見つかったサーバー",
+  "ac0e43322ffe0fa7": "表示するサーバーの取得元",
+  "7146ffd6532f52e0": ["T3 Code に追加済み。", ["agents"], " から。"],
+  "2df577e0378886e8": ["T3 Code が対応していない SSE を使っています。", ["agents"], " から。"],
+  "79f1be4f3baf28e9": [["agents"], " から。"],
+  "d7bf7c4fdd617190": "MCP サーバーを確認しています…",
+  "0b5843cf39b250c2": "MCP サーバーを確認できませんでした",
+  "91024f68f8908901": "MCP サーバーはありません",
+  "cdbde8a55afbeccc": "ここで追加するか、下のエージェントが使っているサーバーから追加してください。",
+  "ce3e67b64d87bb9c": "サインアウトしています…",
+  "b8754f7527d78d38": "エージェントは T3 Code から利用できなくなり、T3 Code はサインアウトします。",
+  "e1c877654d08f0ac": "エージェントは T3 Code から利用できなくなります。",
+  "e9527838e38b52d1": "設定でオフになっています。T3 Code はサインインを保持しています。",
+  "3c68f10b11e4853c": "設定でオフになっています。",
+  "17362e8085667426": "このマシンで動作し、エージェントが自分で起動します。",
+  "03e5beb5c9f04c32": "別のマシンへの暗号化されていない HTTP のため、T3 Code はサインイン情報を送りません。",
+  "473f599abfbde3ca": "サインイン済み。エージェントが使うには Labs → MCP ゲートウェイをオンにしてください。",
+  "541922f7002fad01": "ここでサインインするには Labs → MCP ゲートウェイをオンにしてください。",
+  "3813b5c58b2276b0": "サインイン済み。すべてのエージェントが T3 Code 経由で利用します。",
+  "b693502ec1a40dde": "OAuth でサインインします。一度サインインすれば、すべてのエージェントが利用できます。",
+  "42c76af5160f47ba": "サインインの有無を確認するために接続できませんでした。",
+  "eda816c2b93ad4bc": "ここで設定したヘッダーを使います。すべてのエージェントが利用できます。",
+  "881e38e7ede78c94": "サインインは不要です。すべてのエージェントが利用できます。",
+  "a50daba49bf3deeb": "エージェントが自身の設定から読み込むサーバーです。T3 Code に追加すると、T3 Code が保持する 1 回のサインインで、すべてのエージェントが利用できます。エージェント自身の設定は変わりません。",
+  "7d15dc75ec276b91": "エージェントの設定を読み込んでいます…",
+  "14f96c8b70800339": "エージェントの設定を読み込めませんでした",
+  "afa0931235ed3081": "MCP サーバーが見つかりません",
+  "4002187b09b9de57": "Claude、Codex、Grok Build、Kiro、Antigravity、fx のいずれの設定にもサーバーがありません。",
+  "3a47c1420ef44a91": "すべてのエージェント",
+  "11d647aba8edc375": "T3 Code に追加",
   "885c3f0f158e54e3": "システムの等幅フォント",
   "fcb3d30a4941a9ff": "インターフェイスのフォントをデフォルトにリセット",
   "cd06083d34011f56": "コードブロックとターミナル以外のすべて。",
@@ -19820,6 +20709,7 @@
   "057b5e3a90013be0": "差分とプルリクエスト",
   "6cc80e231e32f6d3": "キーボードショートカット",
   "c1d65ff684515b18": "スケジュールタスク",
+  "6d094f19f872ffda": "ツール",
   "d539069ef50b4453": "ソース管理と Issue",
   "e3c934558953f8ae": "共有とアクセス",
   "cb42df13dee0dc91": "シークレット",
@@ -19830,7 +20720,6 @@
   "b9bb3d505fb6423f": "ソース管理と Issue",
   "b5833e5aa46f8faa": "共有とアクセス",
   "aba29d437ae25c42": "環境設定",
-  "6eefc4a4a2fea182": "コード",
   "b35682794f0edef1": "接続",
   "b9ffed6cd6a28aed": [["label"], " のアカウントとトークン"],
   "867dca6444e71536": [["label"], " の認証情報"],
@@ -19847,6 +20736,9 @@
   "6a8eb002d70c2a5f": "デフォルトのモデル",
   "467875da50db85b7": "新しいスレッド プロジェクト プロバイダー 推論レベル new thread reasoning effort",
   "7faaa0f1c83fec5b": "フォールバック エージェント プロバイダー 使用量切れ 新しいスレッド fallback",
+  "fb0339594354ac32": "Models by mode",
+  "aff98dad2f006ece": [["orchestrator"], " and Judge models"],
+  "644bbac6b0fe3d66": "Quiet worker time",
   "6d8e3d01a4c7a48f": "新しいスレッド デフォルト 実行モード 要承認 承認 編集を自動承認 フルアクセス supervised auto accept full access",
   "07b88f0e514ec75b": "配色",
   "814fc53dfb629524": "外観 ライト ダーク システム モード appearance light dark",
@@ -19886,6 +20778,7 @@
   "250a9fc4b7e8bbda": "ベータ ワークフロー 永続 実行 自動化 ステップ スケジュール webhook フォルダー beta workflow",
   "ad9c3407cab83d7a": "ワークフロー 履歴 保持 削除 古い スキップ 実行 webhook workflow history retention skipped runs",
   "7e4e0b984dd8e00d": "ベータ Tab 補完 次のメッセージを予測 Claude Codex ゴーストテキスト autocomplete",
+  "68cb5aca87d53d1d": "ベータ mcp サーバー ゲートウェイ サインイン oauth トークン claude codex コネクタ プロキシ",
   "6c09c8eca7fa5da8": "Simlock デバイスホスト (アルファ版)",
   "f64cfb78d6194173": "ベータ アルファ simlock callstack シミュレーター エミュレーター iOS Android プール リース ゲートウェイ simulator",
   "53893f6abff70b43": "ベータ 高速 ワークツリー チェックアウト クローン APFS コピーオンライト キャッシュ macOS 速度 fast worktree",
@@ -19972,6 +20865,8 @@
   "4789486105d5b4aa": "モデル API APIキー OpenAI OpenRouter Anthropic Ollama LM Studio カスタム エンドポイント ベース URL スレッドタイトル コミットメッセージ model api",
   "ba742ef27be1950e": "ヘルスチェックの間隔",
   "17705d2a5c2f4986": "更新 可用性 バージョン 認証状態 モデル バックグラウンド プローブ 秒 オフ refresh",
+  "d0a704131bf21945": "ツール tools mcp サーバー 追加 編集 削除 サインイン サインアウト oauth ゲートウェイ コネクタ トークン 取り消し",
+  "152ac21fae301582": "インポート 取り込み mcp サーバー claude codex grok cursor kiro antigravity 設定",
   "9218dce2812c9f0d": "許可 無効 有効 開く 操作 プレビュー ツール セッション プロジェクト 上書き preview",
   "81aca3de1b2118ca": "デバイス ホスト SSH リモート Mac mini ID キー 接続 EAS Expo クラウド simlock プール ゲートウェイ ローカル シミュレーター device hosts",
   "13af20be1cca2a7e": "エージェントによるデバイスの使用",
@@ -20097,9 +20992,9 @@
   "a294d1740aa48375": "ショートカットを押してください…",
   "9648647691fbd9e4": "ショートカットを変更",
   "5d79960ab601b701": "ショートカットを選択",
+  "c0e287e4508ed785": "サイドバーの表示を切り替え",
   "2fbd421139ce3c29": "戻る",
   "c4828c33d09ed09c": "進む",
-  "18600b36873c0a35": "T3 Code ホーム",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20667,7 +21562,6 @@
   "8f4c3f16439debac": "サイドバーの表示を切り替え",
   "5e7d5c2a89f66d14": "ドラッグしてサイドバーのサイズを変更",
   "0cf0be5f9640aeb9": "モバイルのサイドバーを表示します。",
-  "c0e287e4508ed785": "サイドバーの表示を切り替え",
   "f1e337dc6545b197": "エラーメッセージをコピーする際にクリップボード API を利用できませんでした。",
   "5405ebf5286bcdb1": "エラーメッセージをクリップボードにコピーできませんでした。",
   "413f7381578f8980": "エラーをコピーしました",
@@ -21042,7 +21936,6 @@
       }
     ]
   ],
-  "ca238566fb4e2e4a": "キーボードショートカット",
   "cae5c3205c01d062": [
     {
       "t": "span",
@@ -21381,6 +22274,91 @@
   "eeb1387135b7fac1": "ブートストラップ後、認証済みセッションの待機がタイムアウトしました。",
   "aee0d3fc14ca731a": "続行するにはペアリングトークンを入力してください。",
   "819c3ca502415a0b": "ローカル環境は無効になっています。",
+  "4d8b2007abdec7e5": "Failed to load Swarm",
+  "a8f1053eaed805af": "Loading Swarm…",
+  "4b4347a583a51a97": "Needs you",
+  "13de75e54231d1f7": "Live",
+  "153d78e8e83b45b4": "Refresh Swarm",
+  "cc61c0e08d01bcfe": "All",
+  "07e8ae52b6630710": "Briefs",
+  "e2409a74e480d0c1": "Blocked",
+  "a96c965691fabc66": "Posts",
+  "10376207e422f366": "Search board posts",
+  "023471db5ec643a3": "Toggle board filters",
+  "86fc9294cf571d67": "Filter by member",
+  "a388d4212aee9852": "All members",
+  "8c336b49bf5ec03b": [
+    "No board posts yet. Post below or let agents coordinate with ",
+    ["tool"],
+    "."
+  ],
+  "efe8ad39bcb89a19": "No posts match the current search or filter.",
+  "5dbbf8dfce81c5ba": "Post to the swarm board…",
+  "d196972b58850c08": "Send board post",
+  "f3c8d923aeb98bbd": "Jump to start",
+  "52e575be08a97d90": "Previous post",
+  "6c73949f088402b7": "Pause replay",
+  "0da9519a8485f42d": "Play replay",
+  "cc7b3073993d7ffb": "Next post",
+  "5684df3975904516": "Timeline post scrubber",
+  "4fe0311aa1f91f51": "Replay speed",
+  "2d237dd846f4f42c": "Swarm Hive graph",
+  "3f1dd84083fc4374": "Swarm Mentions graph",
+  "9a06fd459ce858b9": "Live",
+  "10948eedb94a17bf": [
+    {
+      "t": "strong",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        " posts"
+      ]
+    },
+    " ",
+    "over ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
+  "517506611a6a28e0": "Hive",
+  "38a46867af3fe370": "Mentions",
+  "84847411d9d45523": "Hide inactive",
+  "b3476d3c0da6b0fb": "Expand @all",
+  "b1badf755106ac70": "Tasks done",
+  "e33a223a88dce361": "Message just sent",
+  "342ad694a899722b": "Waiting on",
+  "c5d41fe20fdad641": "→ @mention, width = count",
+  "2ab24e689b17f2e3": "--> via @all",
+  "f032195ff30093fc": "◌ posted with no mention",
+  "bceb283e5f665bcf": "Search members",
+  "7eab380b2b1695ce": "Search swarm members",
+  "9c465cacf8174991": [
+    "RETIRED ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b59cb308b2c8136c": "No delegated workstreams yet. Ask Shō (将) to delegate tasks and they will appear here automatically.",
+  "43ecc80d217b35cd": "No delegated workstreams yet. Ask this lead to delegate tasks and they will appear here automatically.",
+  "16d86be8274969b7": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "0aae18b221231a52": "tasks done",
+  "7de6cc7b1fe0d9e6": "Threads",
+  "40a21b333769def6": "The team",
   "79183ccad52902e4": "ターミナルの入力",
   "44d5235a44eca3e1": "ターミナルのスクロールバック",
   "b10c32722fb81062": ["スライド ", ["number"]],
@@ -21527,204 +22505,5 @@
   "8a7fde7c3ead39fc": "レビューガイドの準備ができました",
   "6d7f7e9d1c304fbf": "レビューガイドの作成に失敗しました",
   "3c0251c48f1b09b1": "ガイドを開く",
-  "f105ebba00bd4f07": "レビューガイドを開始できませんでした",
-  "4674823505f89562": "エージェントは T3 Code を経由して HTTP MCP サーバーに接続します。T3 Code がサインインを行い、その情報をエージェントの設定に含めません。他の場所でサインインしたサーバーは、ここで改めてサインインします。開いているスレッドは、エージェントの再起動時に切り替わります。",
-  "889c35cc22f62748": "MCP ゲートウェイ",
-  "68cb5aca87d53d1d": "ベータ mcp サーバー ゲートウェイ サインイン oauth トークン claude codex コネクタ プロキシ",
-  "f0636125267e255b": ["サインアウトできませんでした: ", ["server"]],
-  "7f29049c25857579": ["サインアウトしました: ", ["server"]],
-  "3945df5ce3096fc9": ["サインアウト: ", ["server"]],
-  "d7bf7c4fdd617190": "MCP サーバーを確認しています…",
-  "0b5843cf39b250c2": "MCP サーバーを確認できませんでした",
-  "91024f68f8908901": "MCP サーバーはありません",
-  "ce3e67b64d87bb9c": "サインアウトしています…",
-  "17362e8085667426": "このマシンで動作し、エージェントが自分で起動します。",
-  "03e5beb5c9f04c32": "別のマシンへの暗号化されていない HTTP のため、T3 Code はサインイン情報を送りません。",
-  "473f599abfbde3ca": "サインイン済み。エージェントが使うには Labs → MCP ゲートウェイをオンにしてください。",
-  "541922f7002fad01": "ここでサインインするには Labs → MCP ゲートウェイをオンにしてください。",
-  "6d094f19f872ffda": "ツール",
-  "e9527838e38b52d1": "設定でオフになっています。T3 Code はサインインを保持しています。",
-  "3c68f10b11e4853c": "設定でオフになっています。",
-  "46d479d1b152442f": [["server"], " を保存しました"],
-  "d4a54e392cc7b9aa": [["server"], " を追加しました"],
-  "f59c4eab59b5c8dd": "MCP サーバーを追加",
-  "d3262164682ff1f5": [["server"], " を編集"],
-  "66436082d2f0231b": [["server"], " を T3 Code に追加"],
-  "8c7e8e15a62e2dea": "T3 Code の接続方法",
-  "a09e9567c6f08d66": ["T3 Code はこれらの設定を引き継ぎません: ", ["settings"], "。"],
-  "be21b2f58d2e4c60": "ヘッダー名",
-  "1894118c5ac15892": "変数名",
-  "e97d4e7821636f8b": "保存済み。入力すると置き換わります。",
-  "3bcdb4aa83c99ebf": "値",
-  "427ae6ae4b00ea39": ["ヘッダー ", ["name"], " の値"],
-  "9d81377ebcc1ad8c": [["name"], " の値"],
-  "305dbd9eab931373": "ヘッダーを削除",
-  "a8f1086a51ee475d": "変数を削除",
-  "6c0859dc1af3b156": "すべてのエージェントが T3 Code から利用します。エージェント自身の設定は変わりません。",
-  "c6441dec648218e1": "この環境のすべてのエージェントが利用します。",
-  "dc634d8a4725cea7": "URL",
-  "4b38d6d240fa28ea": "引数（1 行に 1 つ）",
-  "6447d18e36447191": "ヘッダー",
-  "9cdd790f59a62a8e": "環境変数",
-  "c9ecf66bcd100d79": "ヘッダーを追加",
-  "51084dc8b78ed141": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": "${NAME}"
-    },
-    " と書くと、ここに保存せずに環境の変数から値を読み取ります。"
-  ],
-  "27b44316eab62b46": "サーバーを追加",
-  "47ad995f980033f7": "T3 Code にはこの名前のサーバーがすでにあります。",
-  "d5ae1220fef464ca": "小文字、数字、- と _ を使い、先頭は文字にしてください。",
-  "b8f689eb90bde889": "サーバーを起動するコマンドを入力してください。",
-  "5997d8db800cf069": "サーバーの URL を入力してください。",
-  "eed34bc76fe74838": "http:// または https:// の URL を入力してください。",
-  "c2ac0eee8da337ef": "空白を含まない名前を付けてください。",
-  "25a4a012dd886310": "この名前は上ですでに使われています。",
-  "00d8e3b4b0df9b81": "値を入力するか、削除してください。",
-  "5528dc2da8d80128": "シークレット",
-  "66029954dc3532cb": "MCP サーバー",
-  "ed16b7112186fcee": "エージェントで見つかったサーバー",
-  "50c4ca8304c74866": [["server"], " を削除できませんでした"],
-  "e63d54d19bfab6c5": [["server"], " を削除しました"],
-  "4f9386d0bebc066a": [["server"], " のその他の操作"],
-  "68175de4e6df4d1d": [["server"], " を削除しますか？"],
-  "7146ffd6532f52e0": ["T3 Code に追加済み。", ["agents"], " から。"],
-  "2df577e0378886e8": ["T3 Code が対応していない SSE を使っています。", ["agents"], " から。"],
-  "79f1be4f3baf28e9": [["agents"], " から。"],
-  "cdbde8a55afbeccc": "ここで追加するか、下のエージェントが使っているサーバーから追加してください。",
-  "b8754f7527d78d38": "エージェントは T3 Code から利用できなくなり、T3 Code はサインアウトします。",
-  "e1c877654d08f0ac": "エージェントは T3 Code から利用できなくなります。",
-  "7d15dc75ec276b91": "エージェントの設定を読み込んでいます…",
-  "14f96c8b70800339": "エージェントの設定を読み込めませんでした",
-  "afa0931235ed3081": "MCP サーバーが見つかりません",
-  "4002187b09b9de57": "Claude、Codex、Grok Build、Kiro、Antigravity、fx のいずれの設定にもサーバーがありません。",
-  "11d647aba8edc375": "T3 Code に追加",
-  "d0a704131bf21945": "ツール tools mcp サーバー 追加 編集 削除 サインイン サインアウト oauth ゲートウェイ コネクタ トークン 取り消し",
-  "152ac21fae301582": "インポート 取り込み mcp サーバー claude codex grok cursor kiro antigravity 設定",
-  "ca1bdac0c5379462": [["server"], " を再確認"],
-  "3813b5c58b2276b0": "サインイン済み。すべてのエージェントが T3 Code 経由で利用します。",
-  "b693502ec1a40dde": "OAuth でサインインします。一度サインインすれば、すべてのエージェントが利用できます。",
-  "42c76af5160f47ba": "サインインの有無を確認するために接続できませんでした。",
-  "eda816c2b93ad4bc": "ここで設定したヘッダーを使います。すべてのエージェントが利用できます。",
-  "881e38e7ede78c94": "サインインは不要です。すべてのエージェントが利用できます。",
-  "29dd981bf838aad1": "クライアントにある場合のみ",
-  "43c1f0f9ff920a00": "クライアント ID",
-  "c684ff9c409fc8c0": "クライアントシークレット",
-  "2645be659a9140fb": "発行者（サーバー自身と異なる場合）",
-  "7cdd2d273988c65d": "トークンエンドポイント（発行者のアドレスと異なる場合）",
-  "7c9b0b2119661b39": "登録したクライアント ID を入力してください。",
-  "b9c4c7d3dfe7987e": "クライアント登録",
-  "8bc4b2121710b2ea": "クライアント登録",
-  "5f35cdb6701a255d": "自動",
-  "503855211a14e0ae": "手動",
-  "f119b08bc6441449": "Google など、T3 Code によるクライアント登録を許可しないサーバー向けに、サーバーで登録したクライアントを使います。",
-  "86e96d05466345ab": "サーバーが OAuth でサインインし、許可している場合、T3 Code が自動でクライアントを登録します。",
-  "ac0e43322ffe0fa7": "表示するサーバーの取得元",
-  "a50daba49bf3deeb": "エージェントが自身の設定から読み込むサーバーです。T3 Code に追加すると、T3 Code が保持する 1 回のサインインで、すべてのエージェントが利用できます。エージェント自身の設定は変わりません。",
-  "3a47c1420ef44a91": "すべてのエージェント",
-  "40444c5493b45927": "エージェントがこのサーバーを使うにはサインインが必要です。ブラウザでサインインを完了してください。",
-  "f52e87345a345e4a": [["server"], " は T3 Code でのサインインが必要です"],
-  "8c543c73a3b7c3f5": "MCP サーバーを削除",
-  "97c5edf5963a188d": "MCP サーバーを一覧表示",
-  "aef5df95b3f3c660": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["MCP サーバーを ", ["count"], " 回確認しました"]
-      }
-    ]
-  ],
-  "51963f5d0bd9ccdf": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "MCP サーバーを一覧表示しました",
-        "declined": "MCP サーバーの一覧表示は拒否されました",
-        "failed": "MCP サーバーを一覧表示できませんでした",
-        "inProgress": "MCP サーバーを一覧表示しています",
-        "other": "MCP サーバーを一覧表示しています",
-        "stopped": "MCP サーバーの一覧表示を中止しました"
-      }
-    ]
-  ],
-  "b4bd920198f2446f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["MCP サーバーを ", ["count"], " 件削除しました"]
-      }
-    ]
-  ],
-  "eb9a5eca00ab1289": "MCP サーバーを設定",
-  "e6cda34a73899236": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "MCP サーバーを設定しました",
-        "declined": "MCP サーバーの設定は拒否されました",
-        "failed": "MCP サーバーを設定できませんでした",
-        "inProgress": "MCP サーバーを設定しています",
-        "other": "MCP サーバーを設定しています",
-        "stopped": "MCP サーバーの設定を中止しました"
-      }
-    ]
-  ],
-  "e9b9f9db57cc859f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["MCP サーバーを ", ["count"], " 件設定しました"]
-      }
-    ]
-  ],
-  "5ab61492f25b40ff": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "MCP サーバーを削除しました",
-        "declined": "MCP サーバーの削除は拒否されました",
-        "failed": "MCP サーバーを削除できませんでした",
-        "inProgress": "MCP サーバーを削除しています",
-        "other": "MCP サーバーを削除しています",
-        "stopped": "MCP サーバーの削除を中止しました"
-      }
-    ]
-  ],
-  "f80b4b6d124f8863": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["MCP サーバー ", ["count"], " 件の設定を試みました"]
-      }
-    ]
-  ],
-  "b9a1b086b2f18ed6": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["MCP サーバー ", ["count"], " 件の削除を試みました"]
-      }
-    ]
-  ],
-  "888e374f90f72c5c": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["MCP サーバーの確認を ", ["count"], " 回試みました"]
-      }
-    ]
-  ],
-  "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"]
+  "f105ebba00bd4f07": "レビューガイドを開始できませんでした"
 }

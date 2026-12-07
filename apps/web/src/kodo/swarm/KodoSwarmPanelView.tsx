@@ -8,6 +8,7 @@ import { SwarmBoardTab } from "./SwarmBoardTab";
 import { SwarmGraphTab } from "./SwarmGraphTab";
 import { SwarmMembersTab } from "./SwarmMembersTab";
 import { SwarmOverviewTab } from "./SwarmOverviewTab";
+import { useGT } from "gt-react";
 
 export type KodoSwarmTab = "overview" | "board" | "members" | "graph";
 
@@ -20,6 +21,7 @@ export function KodoSwarmPanelView(props: {
   readonly onPostMessage?: (body: string) => Promise<void> | void;
   readonly posting?: boolean;
 }) {
+  const gt = useGT();
   const { snapshot } = props;
   const [boardMemberFilter, setBoardMemberFilter] = useState<string | null>(null);
   const projection = projectKodoSwarmTimeline(snapshot, null);
@@ -36,10 +38,10 @@ export function KodoSwarmPanelView(props: {
     readonly label: string;
     readonly count?: number;
   }> = [
-    { id: "overview", label: "Overview" },
-    { id: "board", label: "Board", count: snapshot.posts.length },
-    { id: "members", label: "Members", count: activeMemberCount },
-    { id: "graph", label: "Graph" },
+    { id: "overview", label: gt`Overview` },
+    { id: "board", label: gt`Board`, count: snapshot.posts.length },
+    { id: "members", label: gt`Members`, count: activeMemberCount },
+    { id: "graph", label: gt`Graph` },
   ];
 
   return (
@@ -71,12 +73,12 @@ export function KodoSwarmPanelView(props: {
                     : "bg-muted-foreground/60",
               )}
             />
-            {hasNeedsYou ? "Needs you" : snapshot.live ? "Live" : "Idle"}
+            {hasNeedsYou ? gt`Needs you` : snapshot.live ? gt`Live` : gt`Idle`}
           </span>
           {props.onRefresh ? (
             <button
               type="button"
-              aria-label="Refresh Swarm"
+              aria-label={gt`Refresh Swarm`}
               onClick={props.onRefresh}
               className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
             >
@@ -89,7 +91,7 @@ export function KodoSwarmPanelView(props: {
       {/* Sub-tabs */}
       <div
         role="tablist"
-        aria-label="Swarm views"
+        aria-label={gt`Swarm views`}
         className="flex items-center gap-4 border-b border-border/60 px-4"
       >
         {tabs.map((tab) => {

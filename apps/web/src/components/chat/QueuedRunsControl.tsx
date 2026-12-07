@@ -374,7 +374,7 @@ export function QueuedRunsControl({
                 ) : null}
                 {item.modeLabel !== null ? (
                   // KODO: queued-run-mode
-                  <span className="px-1">Runs in {item.modeLabel}</span>
+                  <span className="px-1">{gt`Runs in ${{ mode: item.modeLabel }}`}</span>
                 ) : null}
                 {item.pending ? (
                   <span className="flex items-center gap-1 px-1">

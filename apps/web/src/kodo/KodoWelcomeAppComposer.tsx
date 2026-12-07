@@ -19,6 +19,7 @@ import {
   KODO_PROMPT_ENHANCE_PRESET_OPTIONS,
   kodoPromptEnhancePresetOption,
 } from "./promptEnhance.logic";
+import { T, useGT, useMessages } from "gt-react";
 
 export interface KodoWelcomeAppComposerProps {
   readonly interactionMode: KodoInteractionMode;
@@ -73,7 +74,9 @@ function isKodoInteractionMode(mode: ThreadInteractionMode): mode is KodoInterac
 
 export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
   const preset = props.enhancePreset ?? "balanced";
-  const presetLabel = kodoPromptEnhancePresetOption(preset).label;
+  const gt = useGT();
+  const m = useMessages();
+  const presetLabel = m(kodoPromptEnhancePresetOption(preset).label);
   const hasDraft = props.draft.trim().length > 0;
   const modelColor = providerTextColor(props.modelDriver);
 
@@ -110,7 +113,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                 </span>
               ) : (
                 <span className="text-placeholder">
-                  {props.placeholder ?? "Ask anything..."}
+                  {props.placeholder ?? gt`Ask anything...`}
                   {props.showCaret ? <span data-kodo-caret="" aria-hidden="true" /> : null}
                 </span>
               )}
@@ -128,7 +131,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                 />
                 <ComposerControl
                   size="sm"
-                  aria-label={`Model: ${props.modelLabel}`}
+                  aria-label={gt`Model: ${{ model: props.modelLabel }}`}
                   onClick={props.onModelClick}
                 >
                   <span
@@ -143,9 +146,11 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                   </span>
                   <span data-composer-control-label>{props.modelLabel}</span>
                 </ComposerControl>
-                <ComposerControl size="sm" aria-label="Permissions: Full access">
+                <ComposerControl size="sm" aria-label={gt`Permissions: Full access`}>
                   <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span data-composer-control-label>Full access</span>
+                  <span data-composer-control-label>
+                    <T>Full access</T>
+                  </span>
                 </ComposerControl>
               </div>
 
@@ -158,7 +163,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                         size="icon-sm"
                         variant="ghost"
                         data-kodo-enhance="undo"
-                        aria-label="Undo enhance"
+                        aria-label={gt`Undo enhance`}
                         onClick={props.onUndoClick}
                       >
                         <Undo2Icon />
@@ -171,7 +176,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                       data-kodo-enhance="idle"
                       data-kodo-wand-btn=""
                       data-bursting={props.wandBursting ? "true" : undefined}
-                      aria-label={`Enhance prompt (${presetLabel})`}
+                      aria-label={gt`Enhance prompt (${{ presetLabel }})`}
                       onClick={props.onWandClick}
                     >
                       <WandIcon />
@@ -184,7 +189,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                             size="icon-xs"
                             variant="ghost"
                             data-kodo-enhance="preset-trigger"
-                            aria-label={`Enhance style: ${presetLabel}`}
+                            aria-label={gt`Enhance style: ${{ presetLabel }}`}
                           />
                         }
                       >
@@ -198,9 +203,9 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
                           >
                             <span className="flex w-full items-center justify-between gap-3">
                               <span className="grid gap-0.5">
-                                <span className="font-medium">{option.label}</span>
+                                <span className="font-medium">{m(option.label)}</span>
                                 <span className="text-xs text-muted-foreground">
-                                  {option.tagline}
+                                  {m(option.tagline)}
                                 </span>
                               </span>
                               {preset === option.preset ? (
@@ -216,7 +221,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
 
                 <button
                   type="button"
-                  aria-label="Send message"
+                  aria-label={gt`Send message`}
                   disabled={!hasDraft}
                   onClick={props.onSendClick}
                   className={cn(

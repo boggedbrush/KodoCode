@@ -21,10 +21,12 @@ export function resolveHostedAppChannelLabel(channel: string | null | undefined)
 export function resolveWebAppStageLabel(input: {
   readonly hostedAppChannel: string | null | undefined;
   readonly development: boolean;
+  readonly releaseStageLabel?: string; // KODO: stable-build
 }): string {
   return (
+    resolveHostedAppChannelLabel(input.hostedAppChannel) ??
     // oxlint-disable-next-line t3code/no-untranslated-copy -- release channel name, part of the product name
-    resolveHostedAppChannelLabel(input.hostedAppChannel) ?? (input.development ? "Dev" : "Beta")
+    (input.development ? "Dev" : (input.releaseStageLabel ?? "Beta"))
   );
 }
 

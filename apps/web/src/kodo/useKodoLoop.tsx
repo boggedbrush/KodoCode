@@ -14,6 +14,8 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { KodoLoopCard } from "./KodoLoopCard";
 import { readDismissedLoopIds, rememberDismissedLoop } from "./loopDismissal";
 import { isKodoLoopRunning, kodoLoopActions, kodoLoopTitle } from "./loopCard.logic";
+import { T, msg, part, plural, useGT } from "gt-react";
+import { m } from "../i18n/messages";
 
 const DEFAULT_EXTEND_ROUNDS = 3;
 
@@ -31,6 +33,7 @@ export function useKodoLoop(input: {
   readonly threadIdle: boolean;
   readonly setThreadError: (threadId: ThreadId, message: string | null) => void;
 }): ComposerBannerStackItem | null {
+  const gt = useGT();
   const control = useOrchestrationCommand(threadEnvironment.controlLoop, { reportFailure: false });
   const [dismissed, setDismissed] = useState(readDismissedLoopIds);
   const [busy, setBusy] = useState(false);
@@ -55,7 +58,7 @@ export function useKodoLoop(input: {
       const error = squashAtomCommandFailure(result);
       input.setThreadError(
         threadId,
-        error instanceof Error ? error.message : "The loop could not be changed.",
+        error instanceof Error ? error.message : m(msg("The loop could not be changed.")),
       );
     },
   );
@@ -78,7 +81,7 @@ export function useKodoLoop(input: {
     ...(running
       ? {}
       : {
-          dismissLabel: "Dismiss loop summary",
+          dismissLabel: gt`Dismiss loop summary`,
           onDismiss: () => setDismissed((current) => rememberDismissedLoop(current, loop.loopId)),
         }),
     ...(hasActions
@@ -87,12 +90,12 @@ export function useKodoLoop(input: {
             <>
               {actions.approve ? (
                 <Button size="xs" disabled={busy} onClick={() => void send("approve")}>
-                  Approve design
+                  <T>Approve design</T>
                 </Button>
               ) : null}
               {actions.retryJudge ? (
                 <Button size="xs" disabled={busy} onClick={() => void send("retry-judge")}>
-                  Retry judge
+                  <T>Retry judge</T>
                 </Button>
               ) : null}
               {actions.extendBy > 0 ? (
@@ -101,7 +104,13 @@ export function useKodoLoop(input: {
                   disabled={busy}
                   onClick={() => void send({ extend: actions.extendBy })}
                 >
-                  Run {actions.extendBy} more round{actions.extendBy === 1 ? "" : "s"}
+                  {gt`Run ${plural(
+                    { count: actions.extendBy },
+                    {
+                      one: part`${{ count: actions.extendBy }} more round`,
+                      other: part`${{ count: actions.extendBy }} more rounds`,
+                    },
+                  )}`}
                 </Button>
               ) : null}
               {actions.stop ? (
@@ -112,7 +121,7 @@ export function useKodoLoop(input: {
                   onClick={() => void send("stop")}
                 >
                   <CircleStopIcon aria-hidden />
-                  Stop
+                  <T>Stop</T>
                 </Button>
               ) : null}
             </>

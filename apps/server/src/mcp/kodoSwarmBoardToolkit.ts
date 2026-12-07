@@ -11,6 +11,7 @@ import { kodoSwarmHandleFor } from "@t3tools/shared/kodoSwarmBoard";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
 
 import { KodoSwarmBoard } from "../kodo/swarm/swarmBoardService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
@@ -53,7 +54,8 @@ const SwarmBoardReadTool = Tool.make("t3_swarm_board_read", {
   .annotate(Tool.Title, "Read swarm board")
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false)
-  .annotate(Tool.Idempotent, true);
+  .annotate(Tool.Idempotent, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const SwarmPlanSetTool = Tool.make("t3_swarm_plan_set", {
   description:

@@ -8,6 +8,7 @@ import { cn } from "../lib/utils";
 import { KodoWelcomeAppComposer } from "./KodoWelcomeAppComposer";
 import { handleSpotlightPointerMove, prefersReducedMotion } from "./welcomeMotion";
 import { pickRandomWelcomeProvider, type WelcomeProviderChoice } from "./welcomeProviderPool";
+import { T, msg, useMessages } from "gt-react";
 
 type EnhancePhase = "typing-raw" | "bursting" | "retyping" | "done" | "raw";
 
@@ -16,9 +17,13 @@ const PRESET_OPTIONS: ReadonlyArray<{
   readonly label: string;
   readonly tagline: string;
 }> = [
-  { preset: "minimal", label: "Minimal", tagline: "Tightens wording, zero fluff." },
-  { preset: "balanced", label: "Balanced", tagline: "Adds clear scope & test criteria." },
-  { preset: "vibe", label: "Vibe", tagline: "Full spec, edge cases & verification." },
+  { preset: "minimal", label: msg("Minimal"), tagline: msg("Tightens wording, zero fluff.") },
+  {
+    preset: "balanced",
+    label: msg("Balanced"),
+    tagline: msg("Adds clear scope & test criteria."),
+  },
+  { preset: "vibe", label: msg("Vibe"), tagline: msg("Full spec, edge cases & verification.") },
 ];
 
 const ENHANCE_EXAMPLES: ReadonlyArray<{
@@ -59,6 +64,7 @@ function isEnhancePreset(value: unknown): value is KodoPromptEnhancePreset {
 }
 
 export function KodoWelcomeEnhanceStep() {
+  const m = useMessages();
   const settings = useClientSettings();
   const storedPreset = (settings as { readonly kodoPromptEnhancePreset?: unknown })
     .kodoPromptEnhancePreset;
@@ -175,7 +181,7 @@ export function KodoWelcomeEnhanceStep() {
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" onClick={replay}>
             <RotateCcwIcon className="size-3" />
-            Replay
+            <T>Replay</T>
           </Button>
         </div>
 
@@ -194,8 +200,10 @@ export function KodoWelcomeEnhanceStep() {
               )}
               onClick={() => selectPreset(option.preset)}
             >
-              <span className="block text-sm font-semibold text-foreground">{option.label}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{option.tagline}</span>
+              <span className="block text-sm font-semibold text-foreground">{m(option.label)}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                {m(option.tagline)}
+              </span>
             </button>
           ))}
         </div>

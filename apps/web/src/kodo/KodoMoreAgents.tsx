@@ -6,6 +6,7 @@ import { ProviderInstanceIcon } from "../components/chat/ProviderInstanceIcon";
 import { isConfiguredAcpRegistryAgent } from "../components/settings/AddProviderInstanceDialog.logic";
 import { useEnvironmentQuery } from "../state/query";
 import { serverEnvironment } from "../state/server";
+import { msg, useGT } from "gt-react";
 
 const ACP_REGISTRY_DRIVER = ProviderDriverKind.make("acpRegistry");
 // Fetched once for the welcome page; enough to fill the fold after filtering.
@@ -17,7 +18,7 @@ const FIRST_CLASS_REGISTRY_AGENT_IDS = new Set(
   providerClients.definitions.flatMap((definition) => definition.acpRegistryAgentIds ?? []),
 );
 
-export const KODO_MORE_AGENTS_LABEL = "Don’t see a familiar face? Let’s add more.";
+export const KODO_MORE_AGENTS_LABEL = msg("Don’t see a familiar face? Let’s add more.");
 
 interface RegistryAgent {
   readonly id: string;
@@ -98,6 +99,7 @@ export function KodoRegistryAgents({
   readonly disabled: boolean;
   readonly onAdd: () => void;
 }) {
+  const gt = useGT();
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-2 py-2 sm:grid-cols-2" aria-busy>
@@ -116,7 +118,7 @@ export function KodoRegistryAgents({
           type="button"
           data-kodo-registry-agent
           disabled={disabled}
-          aria-label={`Add ${agent.name}`}
+          aria-label={gt`Add ${{ name: agent.name }}`}
           style={{ "--kodo-step": index } as CSSProperties}
           className="flex min-w-0 items-center gap-3 rounded-xl border bg-background/40 p-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-60"
           onClick={onAdd}

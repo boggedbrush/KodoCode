@@ -37,11 +37,13 @@ import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
 import { DispatchModeLimit } from "./DispatchModeLimit.ts";
+import * as EffectOutbox from "./EffectOutbox.ts";
 import * as EffectWorker from "./EffectWorker.ts";
 import * as EventSink from "./EventSink.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import { userFacingDispatchErrorMessage } from "./UserFacingErrors.ts";
 import { makeKodoLoopService } from "../kodo/loop/LoopService.ts";
 import {
@@ -243,6 +245,12 @@ interface Ctx {
   readonly orchestrator: Orchestrator.OrchestratorV2["Service"];
   readonly worker: EffectWorker.OrchestrationEffectWorkerV2["Service"];
   readonly sink: EventSink.EventSinkV2["Service"];
+  /** Waits until a run's turn-end checkpoint capture has committed (or right away without one). */
+  readonly awaitCapture: (runId: string) => Effect.Effect<void>;
+  /** Runs under the thread's command lock, as the orchestrator's own writes do. */
+  readonly withThreadLock: <A, Err, R>(
+    effect: Effect.Effect<A, Err, R>,
+  ) => Effect.Effect<A, Err, R>;
   readonly threadId: ThreadId;
   readonly name: string;
   readonly cwd: string;
@@ -286,7 +294,13 @@ const withLoopHarness = <A, E>(
         const orchestrator = yield* Orchestrator.OrchestratorV2;
         const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
         const sink = yield* EventSink.EventSinkV2;
+        const outbox = yield* EffectOutbox.EffectOutboxV2;
+        const awaitCapture = (runId: string) =>
+          outbox.awaitSettled(`effect:checkpoint.capture:${runId}`).pipe(Effect.orDie);
         const threadId = ThreadId.make(`thread:${name}`);
+        const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
+        const withThreadLock = <A, Err, R>(effect: Effect.Effect<A, Err, R>) =>
+          threadCommands.withLock(threadId, effect);
         yield* orchestrator.dispatch({
           type: "thread.create",
           createdBy: "user",
@@ -318,6 +332,8 @@ const withLoopHarness = <A, E>(
           orchestrator,
           worker,
           sink,
+          awaitCapture,
+          withThreadLock,
           threadId,
           name,
           cwd,
@@ -391,13 +407,16 @@ const endTurn = (ctx: Ctx, how: "completed" | "interrupted" = "completed") =>
     if (finish === null) return yield* Effect.die("no active turn");
     const ended = yield* ctx.orchestrator.streamDomainEvents.pipe(
       Stream.filter((event) => event.type === "run.updated" && event.payload.status === how),
-      Stream.take(1),
-      Stream.runDrain,
+      Stream.runHead,
       Effect.forkScoped({ startImmediately: true }),
     );
     yield* finish;
-    yield* Fiber.join(ended);
+    const event = yield* Fiber.join(ended);
     yield* ctx.worker.drain();
+    // The capture may run on the harness's daemon, so a drain alone does not wait for it.
+    if (event._tag === "Some" && event.value.type === "run.updated") {
+      yield* ctx.awaitCapture(event.value.payload.id);
+    }
   });
 
 /** Settles, then lets the provider answer the stage that started, until the loop ends. */
@@ -410,8 +429,13 @@ const runToEnd = (
       const before = (yield* Ref.get(ctx.state)).started.length;
       const started = yield* watchTurnStart(ctx);
       const result = yield* settle(ctx, stepper);
-      if ((yield* Ref.get(ctx.state)).started.length > before) yield* Fiber.join(started);
-      else yield* Fiber.interrupt(started);
+      // The harness's daemon may hold the start effect, so a drain can return before the turn starts.
+      const starting = (yield* projectionOf(ctx)).runs.some(
+        (run) => run.status === "preparing" || run.status === "starting",
+      );
+      if (starting || (yield* Ref.get(ctx.state)).started.length > before) {
+        yield* Fiber.join(started);
+      } else yield* Fiber.interrupt(started);
       if ((yield* Ref.get(ctx.state)).finishActive === null) return result;
       yield* ctx.worker.drain();
       yield* endTurn(ctx);
@@ -786,20 +810,23 @@ it.live("a run waiting on a request holds the loop, and answering it lets it con
       yield* settle(ctx, stepper);
       yield* Fiber.join(started);
       const run = (yield* projectionOf(ctx)).runs[0]!;
+      // Under the lock, so it lands after the run's start has checked that the run is still its own.
       const setRunStatus = (status: "waiting" | "running", id: string) =>
-        ctx.sink.write({
-          events: [
-            {
-              id: EventId.make(id),
-              type: "run.updated",
-              threadId: ctx.threadId,
-              runId: run.id,
-              providerInstanceId: run.providerInstanceId,
-              occurredAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
-              payload: { ...run, status },
-            },
-          ],
-        });
+        ctx.withThreadLock(
+          ctx.sink.write({
+            events: [
+              {
+                id: EventId.make(id),
+                type: "run.updated",
+                threadId: ctx.threadId,
+                runId: run.id,
+                providerInstanceId: run.providerInstanceId,
+                occurredAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
+                payload: { ...run, status },
+              },
+            ],
+          }),
+        );
       yield* setRunStatus("waiting", "hold-waiting");
       yield* settle(ctx, stepper);
       let loop = yield* requireLoop(ctx);
@@ -1583,6 +1610,7 @@ it.live(
             },
             restartContinuationPending: ctx.orchestrator.restartContinuationPending,
             kodoLoopStageSelection: ctx.orchestrator.kodoLoopStageSelection,
+            hasUnsettledCheckpointCapture: ctx.orchestrator.hasUnsettledCheckpointCapture,
           },
           dispatch: ctx.orchestrator.dispatch,
           readDiff: () => Effect.succeed({ kind: "unavailable", reason: "none" }),
@@ -1765,8 +1793,12 @@ it.live(
       {
         modeModels: { review: selection("big-model") },
         replies: [REPLIES.plan, "## Plan\n1. Resumed plan."],
-        // The resumed attempt reports; the interrupted one is written below.
-        usages: [undefined, usage({ inputTokens: 30_000, outputTokens: 3_000 })],
+        // Both attempts report: the restart interrupts the first attempt's turn, which reports what
+        // it spent so far (the same partial usage is also written below, as recovery would find it).
+        usages: [
+          usage({ inputTokens: 70_000, outputTokens: 7_000, usageStatus: "partial" }),
+          usage({ inputTokens: 30_000, outputTokens: 3_000 }),
+        ],
       },
       (ctx) =>
         Effect.gen(function* () {
@@ -1783,48 +1815,51 @@ it.live(
           const run = (yield* projectionOf(ctx)).runs[0]!;
           const firstTurn = (yield* projectionOf(ctx)).providerTurns[0]!;
           const commandId = CommandId.make("command:kodo-loop-usage-restart:recover");
-          // The first attempt spent tokens before the restart ended it.
-          yield* ctx.sink.writeWithEffects({
-            commandId,
-            events: [
-              {
-                id: EventId.make("usage-restart-turn"),
-                type: "provider-turn.updated",
-                threadId: ctx.threadId,
-                occurredAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
-                payload: {
-                  ...firstTurn,
-                  turnTokenUsage: usage({
-                    inputTokens: 70_000,
-                    outputTokens: 7_000,
-                    usageStatus: "partial",
-                  }),
+          // The first attempt spent tokens before the restart ended it. Written under the lock, so it
+          // lands after the run's start has checked that the run is still its own.
+          yield* ctx.withThreadLock(
+            ctx.sink.writeWithEffects({
+              commandId,
+              events: [
+                {
+                  id: EventId.make("usage-restart-turn"),
+                  type: "provider-turn.updated",
+                  threadId: ctx.threadId,
+                  occurredAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
+                  payload: {
+                    ...firstTurn,
+                    turnTokenUsage: usage({
+                      inputTokens: 70_000,
+                      outputTokens: 7_000,
+                      usageStatus: "partial",
+                    }),
+                  },
                 },
-              },
-              {
-                id: EventId.make("usage-restart-run"),
-                type: "run.updated",
-                threadId: ctx.threadId,
-                runId: run.id,
-                providerInstanceId: run.providerInstanceId,
-                occurredAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
-                payload: {
-                  ...run,
-                  status: "cancelled",
-                  queuePosition: null,
-                  completedAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
+                {
+                  id: EventId.make("usage-restart-run"),
+                  type: "run.updated",
+                  threadId: ctx.threadId,
+                  runId: run.id,
+                  providerInstanceId: run.providerInstanceId,
+                  occurredAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
+                  payload: {
+                    ...run,
+                    status: "cancelled",
+                    queuePosition: null,
+                    completedAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)),
+                  },
                 },
-              },
-            ],
-            effects: [
-              {
-                id: `effect:restart-continuation:${run.id}`,
-                commandId,
-                threadId: ctx.threadId,
-                request: { type: "provider-runtime.continue", sourceRunId: run.id },
-              },
-            ],
-          });
+              ],
+              effects: [
+                {
+                  id: `effect:restart-continuation:${run.id}`,
+                  commandId,
+                  threadId: ctx.threadId,
+                  request: { type: "provider-runtime.continue", sourceRunId: run.id },
+                },
+              ],
+            }),
+          );
           const resumed = yield* watchTurnStart(ctx);
           yield* ctx.worker.drain();
           yield* Fiber.join(resumed);
@@ -1867,7 +1902,7 @@ it.live(
         const loop = yield* requireLoop(ctx);
         assert.equal(loop.status, "stopped");
         assert.equal(loop.stopReason, "budget");
-        assert.equal(loop.stopDetail, "Grok 5-hour window at 92%, limit 90%.");
+        assert.equal(loop.stopDetail, "Grok Build (legacy ACP) 5-hour window at 92%, limit 90%.");
         assert.deepEqual(
           loop.stages.map((record) => record.stage),
           ["plan"],
@@ -2148,7 +2183,7 @@ it.live(
           yield* settle(ctx, stepper);
           const loop = yield* requireLoop(ctx);
           assert.equal(loop.stopReason, "budget");
-          assert.equal(loop.stopDetail, "Grok 5-hour window at 97%, limit 90%.");
+          assert.equal(loop.stopDetail, "Grok Build (legacy ACP) 5-hour window at 97%, limit 90%.");
           assert.equal((yield* Ref.get(ctx.state)).started.length, 1, "no Code stage started");
         }),
     ),
@@ -2179,7 +2214,7 @@ it.live(
         yield* settle(ctx, stepper);
         const loop = yield* requireLoop(ctx);
         assert.equal(loop.stopReason, "budget");
-        assert.equal(loop.stopDetail, "Grok 5-hour window at 95%, limit 90%.");
+        assert.equal(loop.stopDetail, "Grok Build (legacy ACP) 5-hour window at 95%, limit 90%.");
         assert.equal(yield* Ref.get(asked), 1);
         assert.deepEqual((yield* Ref.get(ctx.state)).started, []);
       }),

@@ -711,7 +711,8 @@ export const OrchestratorMcpThreadImportInput = Schema.Struct({
   title: TrimmedNonEmptyString.check(Schema.isMaxLength(512)),
   modelSelection: ModelSelection,
   runtimeMode: Schema.optional(RuntimeMode),
-  interactionMode: Schema.optional(ProviderInteractionMode),
+  // KODO: thread-mode-type - handoff preserves Kodo ask/plan/code/review modes
+  interactionMode: Schema.optional(ThreadInteractionMode),
   /** The checkout the thread works in here, already prepared. Omit for the project root. */
   worktreePath: Schema.optional(TrimmedNonEmptyString),
   branch: Schema.optional(GitRefName),

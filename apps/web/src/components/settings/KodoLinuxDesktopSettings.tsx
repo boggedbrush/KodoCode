@@ -1,6 +1,8 @@
+import { msg, useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
 import { APP_BASE_NAME } from "../../branding";
+import { m } from "../../i18n/messages";
 import { isElectron } from "../../env";
 import {
   setFollowSystemAccent,
@@ -18,6 +20,7 @@ import { SettingsRow } from "./settingsLayout";
  * where the bridge has no Linux part.
  */
 export function KodoLinuxDesktopSettings() {
+  const gt = useGT();
   const setting = useSearchableSetting();
   const bridge = isElectron ? window.desktopBridge?.kodoLinuxDesktop : undefined;
   const [useSystemTitleBar, setUseSystemTitleBar] = useState<boolean | null>(null);
@@ -41,7 +44,7 @@ export function KodoLinuxDesktopSettings() {
     <>
       <SettingsRow
         {...setting("system-title-bar")}
-        description={`Use your desktop's own window frame and title bar. Off, ${APP_BASE_NAME} draws the window buttons in its header bar on GNOME, and Chromium draws them elsewhere. Applies at next start.`}
+        description={gt`Use your desktop's own window frame and title bar. Off, ${{ app: APP_BASE_NAME }} draws the window buttons in its header bar on GNOME, and Chromium draws them elsewhere. Applies at next start.`}
         control={
           <Switch
             checked={useSystemTitleBar === true}
@@ -52,21 +55,28 @@ export function KodoLinuxDesktopSettings() {
               bridge.setUseSystemTitleBar(next).catch(() => {
                 // Writes land in order, so what is saved is what the last successful toggle asked for.
                 void bridge.getUseSystemTitleBar().then(setUseSystemTitleBar);
-                toastManager.add({ type: "error", title: "The setting could not be saved" });
+                toastManager.add({
+                  type: "error",
+                  title: m(msg("The setting could not be saved")),
+                });
               });
             }}
-            aria-label="Use system title bar"
+            aria-label={gt`Use system title bar`}
           />
         }
       />
       <SettingsRow
         {...setting("system-accent")}
-        description={`The Kodo theme takes GNOME's accent colour. Other themes keep their own.${systemAccent === null ? " Your desktop does not report an accent colour." : ""}`}
+        description={
+          systemAccent === null
+            ? gt`The Kodo theme takes GNOME's accent colour. Other themes keep their own. Your desktop does not report an accent colour.`
+            : gt`The Kodo theme takes GNOME's accent colour. Other themes keep their own.`
+        }
         control={
           <Switch
             checked={followAccent}
             onCheckedChange={(checked) => setFollowSystemAccent(Boolean(checked))}
-            aria-label="Follow the system accent colour"
+            aria-label={gt`Follow the system accent colour`}
           />
         }
       />

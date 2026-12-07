@@ -36,12 +36,22 @@ import {
   setKodoInboxOpen,
   subscribeKodoInbox,
 } from "./orchestrator.logic";
+import { T, msg, useGT, useMessages, type Msg } from "gt-react";
 
 // Approve and Decline only: "always allow" would outlive what the person read here.
 const INBOX_DEFAULT_OPTIONS = [
-  { decision: "decline", label: "Decline" },
-  { decision: "accept", label: "Approve" },
-] satisfies ReadonlyArray<ProviderApprovalOption>;
+  {
+    decision: "decline",
+    label: msg({ context: "verb, response to an approval request" })`Decline`,
+  },
+  {
+    decision: "accept",
+    label: msg({ context: "verb, response to an approval request" })`Approve`,
+  },
+] satisfies ReadonlyArray<{
+  readonly decision: ProviderApprovalOption["decision"];
+  readonly label: string | Msg;
+}>;
 
 /**
  * One approval of a thread that is waiting, answered with the command its own card uses
@@ -56,6 +66,8 @@ function InboxApproval(props: {
   const approval = useAtomValue(environmentThreadDetails.pendingRequestsAtom(ref))?.approvals[0];
   const canRespond = useEnvironmentScope(props.environmentId, AuthOrchestrationOperateScope);
   const respond = useAtomCommand(kodoInboxApprovalCommand, { reportFailure: false });
+  const gt = useGT();
+  const m = useMessages();
   const [responding, setResponding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (approval === undefined) return null;
@@ -73,10 +85,10 @@ function InboxApproval(props: {
       {!answerable || view.collapsible || approval.responseCapability !== "live" ? (
         <p className="text-xs text-muted-foreground">
           {approval.responseCapability !== "live"
-            ? "The provider process is gone. Open the thread to respond."
+            ? gt`The provider process is gone. Open the thread to respond.`
             : !answerable
-              ? "This request has no detail to read here. Open the thread to respond."
-              : "Open the thread to read all of this before you answer."}
+              ? gt`This request has no detail to read here. Open the thread to respond.`
+              : gt`Open the thread to read all of this before you answer.`}
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -85,9 +97,10 @@ function InboxApproval(props: {
             isResponding={responding}
             canRespond
             disabled={!canRespond}
-            options={(approval.options ?? INBOX_DEFAULT_OPTIONS).filter(
-              (option) => option.decision === "accept" || option.decision === "decline",
-            )}
+            options={(
+              approval.options ??
+              INBOX_DEFAULT_OPTIONS.map((option) => ({ ...option, label: m(option.label) }))
+            ).filter((option) => option.decision === "accept" || option.decision === "decline")}
             onRespondToApproval={async (requestId, decision) => {
               if (!canRespond || responding) return;
               setResponding(true);
@@ -101,7 +114,7 @@ function InboxApproval(props: {
                 setError(
                   failure instanceof Error
                     ? failure.message
-                    : "Failed to submit approval decision.",
+                    : m(msg("Failed to submit approval decision.")),
                 );
               }
               setResponding(false);
@@ -144,7 +157,7 @@ function InboxRow(props: {
           </span>
         </div>
         <InlineButton tone="muted" onClick={props.onOpen}>
-          Open
+          <T context="verb, opens the thread">Open</T>
         </InlineButton>
       </div>
       {item.kind === "approval" || item.kind === "start-approval" ? (
@@ -166,12 +179,15 @@ export function KodoNeedsYouInbox(props: {
   const navigate = useNavigate();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this row as the inbox's host with the palette and keybinding, which live outside React's tree
   useEffect(() => registerKodoInboxHost(), []);
+  const gt = useGT();
   const count = props.items.length;
   return (
     <Popover open={open} onOpenChange={setKodoInboxOpen}>
       <PopoverTrigger
         data-kodo-inbox-trigger
-        aria-label={count === 0 ? "Needs you, nothing waiting" : `Needs you, ${count} waiting`}
+        aria-label={
+          count === 0 ? gt`Needs you, nothing waiting` : gt`Needs you, ${{ count }} waiting`
+        }
         render={<Button size="xs" variant="ghost-muted" />}
       >
         <InboxIcon aria-hidden className="size-3.5" />
@@ -184,10 +200,12 @@ export function KodoNeedsYouInbox(props: {
       <PopoverPopup side="right" align="start" width="md" padding="none">
         <div data-kodo-inbox className="flex w-full min-w-0 flex-col">
           <h2 className="px-3 pt-2.5 pb-1.5 text-xs font-medium text-muted-foreground">
-            Needs you
+            <T>Needs you</T>
           </h2>
           {count === 0 ? (
-            <p className="px-3 pb-3 text-sm text-muted-foreground">Nothing is waiting on you.</p>
+            <p className="px-3 pb-3 text-sm text-muted-foreground">
+              <T>Nothing is waiting on you.</T>
+            </p>
           ) : (
             <ul className="max-h-[min(28rem,70vh)] overflow-y-auto">
               {props.items.map((item) => (

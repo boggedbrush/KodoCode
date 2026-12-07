@@ -1,3 +1,5 @@
+import { msg, useGT, T } from "gt-react-native";
+import { m } from "../../i18n/messages";
 import type { ServerConfig, ThreadId } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { kodoSubAgentsToggle } from "@t3tools/shared/kodoDelegation";
@@ -24,6 +26,7 @@ export function KodoSubAgentsRow(props: {
   readonly thread: EnvironmentThreadShell;
   readonly serverConfig: Pick<ServerConfig, "providers"> | null;
 }) {
+  const gt = useGT();
   const { thread } = props;
   const setLead = useAtomCommand(threadEnvironment.setKodoLead, { reportFailure: false });
   const own = kodoThreadOwnModel(thread);
@@ -48,14 +51,16 @@ export function KodoSubAgentsRow(props: {
         creationSource: "mobile",
       },
     });
-    if (result._tag === "Failure") Dialog.alert("Could not change Sub-agents");
+    if (result._tag === "Failure") Dialog.alert(m(msg("Could not change Sub-agents")));
   };
   return (
     <View className="mx-4 overflow-hidden rounded-2xl bg-grouped-card">
       <View className="min-h-11 flex-row items-center justify-between px-4 py-1">
-        <Text className="text-sm font-t3-medium text-foreground">Sub-agents</Text>
+        <Text className="text-sm font-t3-medium text-foreground">
+          <T>Sub-agents</T>
+        </Text>
         <ThemedSwitch
-          accessibilityLabel="Sub-agents"
+          accessibilityLabel={gt`Sub-agents`}
           disabled={toggle.disabled}
           onValueChange={(on) => void change(on)}
           value={toggle.checked}
@@ -63,7 +68,7 @@ export function KodoSubAgentsRow(props: {
       </View>
       <Text className="px-4 pb-3 text-xs text-foreground-muted">
         {toggle.reason ??
-          "This thread designs and delegates to Code and Review workers on the models set for those modes."}
+          gt`This thread designs and delegates to Code and Review workers on the models set for those modes.`}
       </Text>
     </View>
   );

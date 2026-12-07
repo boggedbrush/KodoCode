@@ -1,3 +1,6 @@
+import { KODO_ORCHESTRATOR_TITLE } from "@t3tools/contracts";
+import { msg, useGT } from "gt-react-native";
+import { m } from "../../i18n/messages";
 import {
   AuthOrchestrationOperateScope,
   type EnvironmentId,
@@ -52,6 +55,7 @@ function EnvironmentOrchestratorRow(props: {
   readonly environmentId: EnvironmentId;
   readonly onOpen: (environmentId: EnvironmentId, threadId: ThreadId) => void;
 }) {
+  const gt = useGT();
   const { environmentId } = props;
   const enabled = useAtomValue(
     serverEnvironment.settingsValueAtom(environmentId),
@@ -107,7 +111,10 @@ function EnvironmentOrchestratorRow(props: {
   const open = async () => {
     if (opening) return;
     if (!readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) {
-      Dialog.alert("Shō (将) could not be opened", "This connection cannot change threads.");
+      Dialog.alert(
+        m(msg`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} could not be opened`),
+        m(msg("This connection cannot change threads.")),
+      );
       return;
     }
     setOpening(true);
@@ -116,15 +123,20 @@ function EnvironmentOrchestratorRow(props: {
     if (result._tag === "Success") {
       props.onOpen(environmentId, result.value.threadId);
       if (result.value.warning !== undefined) {
-        Dialog.alert("Shō (将) will not run as it is", result.value.warning);
+        Dialog.alert(
+          m(msg`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} will not run as it is`),
+          result.value.warning,
+        );
       }
       return;
     }
     // The server's own reason: a missing default model, a provider that cannot receive the tools, a setting that is off.
     const error = result._tag === "Failure" ? squashAtomCommandFailure(result) : undefined;
     Dialog.alert(
-      "Shō (将) could not be opened",
-      error instanceof Error && error.message.length > 0 ? error.message : "Try again in a moment.",
+      m(msg`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} could not be opened`),
+      error instanceof Error && error.message.length > 0
+        ? error.message
+        : m(msg("Try again in a moment.")),
     );
   };
 
@@ -133,14 +145,14 @@ function EnvironmentOrchestratorRow(props: {
       <View className="min-h-11 flex-row items-center gap-3 rounded-2xl bg-grouped-card px-4">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Shō (将), ${label}, ${statusLine}`}
+          accessibilityLabel={gt`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}, ${{ label }}, ${{ statusLine }}`}
           disabled={opening}
           onPress={() => void open()}
           className="min-h-11 flex-1 flex-row items-center gap-3"
           style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
         >
           <View className={`size-2.5 rounded-full ${DOT_CLASS[state]}`} />
-          <Text className="text-sm font-t3-medium text-foreground">Shō (将)</Text>
+          <Text className="text-sm font-t3-medium text-foreground">{KODO_ORCHESTRATOR_TITLE}</Text>
           <Text className="shrink text-xs text-foreground-muted" numberOfLines={1}>
             {statusLine}
           </Text>
@@ -148,7 +160,7 @@ function EnvironmentOrchestratorRow(props: {
         {needsYou.length === 0 ? null : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Needs you, ${needsYou.length} waiting`}
+            accessibilityLabel={gt`Needs you, ${{ count: needsYou.length }} waiting`}
             accessibilityState={{ expanded: showNeedsYou }}
             onPress={() => setShowNeedsYou(!showNeedsYou)}
             className="min-h-11 min-w-11 items-center justify-center"

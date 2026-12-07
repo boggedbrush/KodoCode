@@ -3,22 +3,24 @@ import type { KodoLoopVerdict, KodoReviewResult } from "@t3tools/contracts";
 import { Badge } from "../components/ui/badge";
 import { KodoInlineText } from "./KodoInlineText";
 import { kodoFindingLocation, kodoFindingsTitle, sortKodoFindings } from "./reviewFindings.logic";
+import { msg, useGT, useMessages } from "gt-react";
 
 const SEVERITY_BADGE = {
-  high: { label: "High", variant: "error" },
-  medium: { label: "Medium", variant: "warning" },
-  low: { label: "Low", variant: "secondary" },
+  high: { label: msg("High"), variant: "error" },
+  medium: { label: msg("Medium"), variant: "warning" },
+  low: { label: msg("Low"), variant: "secondary" },
 } as const;
 
 /** A review's findings inside its own reply: compact, with no action. The newest one has the card. */
 export function KodoInlineFindings(props: { readonly review: KodoReviewResult }) {
+  const m = useMessages();
   const findings = sortKodoFindings(props.review.findings);
   return (
     <div
       data-kodo-inline-findings
       className="my-2 grid gap-1 rounded-md border bg-muted/30 px-3 py-2 text-sm"
     >
-      <div className="font-medium">{kodoFindingsTitle(props.review)}</div>
+      <div className="font-medium">{kodoFindingsTitle(props.review, m)}</div>
       {props.review.summary.length === 0 ? null : (
         <p className="text-muted-foreground">
           <KodoInlineText text={props.review.summary} />
@@ -33,7 +35,7 @@ export function KodoInlineFindings(props: { readonly review: KodoReviewResult })
               <li key={finding.id} className="grid gap-0.5">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <Badge size="sm" variant={badge.variant}>
-                    {badge.label}
+                    {m(badge.label)}
                   </Badge>
                   <span className="min-w-0 font-medium wrap-anywhere">
                     <KodoInlineText text={finding.title} />
@@ -56,13 +58,14 @@ export function KodoInlineFindings(props: { readonly review: KodoReviewResult })
 
 /** The Judge's verdict inside its own reply: complete or not, and what is still outstanding. */
 export function KodoInlineVerdict(props: { readonly verdict: KodoLoopVerdict }) {
+  const gt = useGT();
   const { verdict } = props;
   return (
     <div
       data-kodo-inline-verdict
       className="my-2 grid gap-1 rounded-md border bg-muted/30 px-3 py-2 text-sm"
     >
-      <div className="font-medium">{verdict.complete ? "Complete" : "Not complete"}</div>
+      <div className="font-medium">{verdict.complete ? gt`Complete` : gt`Not complete`}</div>
       {verdict.summary.length === 0 ? null : (
         <p className="text-muted-foreground">
           <KodoInlineText text={verdict.summary} />

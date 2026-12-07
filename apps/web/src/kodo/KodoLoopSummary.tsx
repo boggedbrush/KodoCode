@@ -9,6 +9,7 @@ import {
   summarizeKodoLoop,
 } from "./loopCard.logic";
 import { KodoLoopSavingsPanel } from "./KodoLoopSavingsPanel";
+import { T, Var, part, plural, useGT } from "gt-react";
 
 /**
  * What a finished loop did, collapsed to why it stopped, one line of totals and the savings headline.
@@ -20,6 +21,7 @@ export function KodoLoopSummary(props: {
   readonly loop: KodoLoop;
   readonly stopText: string | null;
 }) {
+  const gt = useGT();
   const summary = summarizeKodoLoop(props.loop);
   const outstanding = kodoLoopOutstanding(props.loop);
   const latest = summary.rounds.at(-1)?.round;
@@ -37,16 +39,24 @@ export function KodoLoopSummary(props: {
         </p>
       )}
       <details data-kodo-loop-details className="group">
-        <summary className="w-fit cursor-pointer text-muted-foreground">Details</summary>
+        <summary className="w-fit cursor-pointer text-muted-foreground">
+          <T>Details</T>
+        </summary>
         <ComposerBanner.Scroll>
           <div className="mt-1 grid gap-2 border-t border-border/60 pt-2">
             <p className="text-foreground">
-              {summary.roundsRun} round{summary.roundsRun === 1 ? "" : "s"} run
+              {gt`${plural(
+                { count: summary.roundsRun },
+                {
+                  one: part`${{ count: summary.roundsRun }} round run`,
+                  other: part`${{ count: summary.roundsRun }} rounds run`,
+                },
+              )}`}
             </p>
             {outstanding === null ? null : (
               <div data-kodo-loop-outstanding className="grid gap-0.5 text-muted-foreground">
                 <p className="font-medium text-foreground">
-                  Still outstanding after the last judgement
+                  <T>Still outstanding after the last judgement</T>
                 </p>
                 {outstanding.summary === null ? null : (
                   <p className="wrap-anywhere">
@@ -63,14 +73,22 @@ export function KodoLoopSummary(props: {
                     </li>
                   ))}
                 </ul>
-                {outstanding.more === 0 ? null : <p>and {outstanding.more} more</p>}
+                {outstanding.more === 0 ? null : (
+                  <p>
+                    <T>
+                      and <Var>{outstanding.more}</Var> more
+                    </T>
+                  </p>
+                )}
               </div>
             )}
             <div className="grid gap-1">
               {summary.rounds.map((round) => (
                 <details key={round.round} open={round.round === latest} className="group">
                   <summary className="cursor-pointer text-muted-foreground">
-                    Round {round.round}
+                    <T>
+                      Round <Var>{round.round}</Var>
+                    </T>
                   </summary>
                   <ul role="list" className="mt-0.5 grid gap-0.5 ps-3">
                     {round.stages.map((entry) => (
@@ -89,8 +107,10 @@ export function KodoLoopSummary(props: {
             <div data-kodo-loop-usage className="grid gap-0.5 text-muted-foreground">
               {summary.cacheReadTokens === null || summary.cacheReadTokens === 0 ? null : (
                 <p>
-                  Cache reads, not counted by the token cap:{" "}
-                  {formatKodoTokens(summary.cacheReadTokens)}.
+                  <T>
+                    Cache reads, not counted by the token cap:{" "}
+                    <Var>{formatKodoTokens(summary.cacheReadTokens)}</Var>.
+                  </T>
                 </p>
               )}
               {summary.usageNotes.map((note) => (

@@ -1348,12 +1348,12 @@ export function ChatSettingsPanel() {
         {/* KODO: prompt-enhance-preset */}
         <SettingsRow
           {...setting("kodo-prompt-enhance-preset")}
-          description="How strongly Prompt Enhance rewrites your draft before sending."
+          description={gt`How strongly Prompt Enhance rewrites your draft before sending.`}
           resetAction={
             settings.kodoPromptEnhancePreset !==
             DEFAULT_UNIFIED_SETTINGS.kodoPromptEnhancePreset ? (
               <SettingResetButton
-                ariaLabel="Reset enhance style to default"
+                ariaLabel={gt`Reset enhance style to default`}
                 onClick={() =>
                   updateSettings({
                     kodoPromptEnhancePreset: DEFAULT_UNIFIED_SETTINGS.kodoPromptEnhancePreset,
@@ -1375,7 +1375,7 @@ export function ChatSettingsPanel() {
               <SelectTrigger
                 size="sm"
                 className="w-auto min-w-0 max-w-full"
-                aria-label="Enhance style"
+                aria-label={gt`Enhance style`}
               >
                 <SelectValue>
                   {kodoPromptEnhancePresetOption(settings.kodoPromptEnhancePreset).label}
@@ -2107,7 +2107,6 @@ export function ThreadsSettingsPanel() {
           <SnoozePresetsRow />
         </SettingsSection>
       ) : null}
-
       <SettingsSection id="usage-limits" title={gt`Usage limits`}>
         <SettingsRow
           serverScoped
@@ -2242,7 +2241,6 @@ export function ThreadsSettingsPanel() {
           ) : null}
         </SettingsSection>
       ) : null}
-
       <SettingsSection id="text-generation" title={gt`Text generation`}>
         <SettingsRow
           serverScoped
@@ -2614,7 +2612,7 @@ export function AboutSettingsPanel() {
           // KODO: telemetry-copy - no upstream privacy-policy link; telemetry needs a configured endpoint
           description={
             telemetryOff ??
-            "Usage data is only sent when this build is configured with a telemetry endpoint."
+            gt`Usage data is only sent when this build is configured with a telemetry endpoint.`
           }
         />
         <SettingsRow

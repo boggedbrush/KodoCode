@@ -6,7 +6,11 @@ import { T, useGT, useLocale, useMessages, plural, part } from "gt-react-native"
 import * as Dialog from "../../components/ui/Dialog";
 import { createV5StackNavigator as createNativeStackNavigator } from "../../native/createV5StackNavigator";
 import { useSheetStackOptions } from "../layout/nested-stacks";
-import { DEFAULT_KODO_MODE_MODELS, DEFAULT_SERVER_SETTINGS, ProviderInstanceId } from "@t3tools/contracts";
+import {
+  DEFAULT_KODO_MODE_MODELS,
+  DEFAULT_SERVER_SETTINGS,
+  ProviderInstanceId,
+} from "@t3tools/contracts";
 import { kodoModeHasDefault, kodoThreadOwnModel } from "@t3tools/shared/kodoModeModel"; // KODO: mode-models-send
 import {
   modelPreferencesMigrationPatch,
@@ -1136,7 +1140,7 @@ function ThreadSettingsOptionsItem(props: {
         // KODO: sub-agents-mobile
         <>
           <Text className="px-5 pb-2 pt-7 text-sm font-t3-medium text-foreground-muted">
-            Delegation
+            <T>Delegation</T>
           </Text>
           {session.kodoSubAgents}
         </>

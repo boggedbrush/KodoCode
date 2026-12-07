@@ -1,3 +1,6 @@
+import { KODO_ORCHESTRATOR_TITLE } from "@t3tools/contracts";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { m } from "../../i18n/messages";
 import type { KodoModeModelSlot, ModelSelection } from "@t3tools/contracts";
 import { createModelSelection } from "@t3tools/shared/model";
 
@@ -25,35 +28,39 @@ import {
 
 const MODE_SLOTS: ReadonlyArray<{
   readonly slot: KodoModeModelSlot;
-  readonly title: string;
-  readonly description: string;
+  readonly title: string | Msg;
+  readonly description: string | Msg;
 }> = [
-  { slot: "ask", title: "Ask", description: "Questions about the code, without changes." },
+  {
+    slot: "ask",
+    title: msg("Ask"),
+    description: msg("Questions about the code, without changes."),
+  },
   {
     slot: "plan",
-    title: "Design",
-    description: "Working out the design, decisions, and acceptance criteria before edits.",
+    title: msg("Design"),
+    description: msg("Working out the design, decisions, and acceptance criteria before edits."),
   },
-  { slot: "code", title: "Code", description: "Writing the changes." },
-  { slot: "review", title: "Review", description: "Reviewing the changes." },
+  { slot: "code", title: msg("Code"), description: msg("Writing the changes.") },
+  { slot: "review", title: msg("Review"), description: msg("Reviewing the changes.") },
 ];
 
 const ROLE_SLOTS: ReadonlyArray<{
   readonly slot: KodoModeModelSlot;
-  readonly title: string;
-  readonly description: string;
+  readonly title: string | Msg;
+  readonly description: string | Msg;
 }> = [
   {
     slot: "orchestrator",
-    title: "Lead / Shō (将)",
-    description:
-      "The model a thread runs on while Sub-agents is on, and the model of Shō (将), your cross-project orchestrator: it designs, delegates and verifies, and its workers use the Code and Review models. Follows the thread's own model until set.",
+    title: msg`Lead / ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}`,
+    description: msg`The model a thread runs on while Sub-agents is on, and the model of ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}, your cross-project orchestrator: it designs, delegates and verifies, and its workers use the Code and Review models. Follows the thread's own model until set.`,
   },
   {
     slot: "judge",
-    title: "Judge",
-    description:
+    title: msg("Judge"),
+    description: msg(
       "Decides, at the end of each /loop round, whether the work is complete and what is outstanding. Follows the Review model until set. It is also the reference for the loop's savings estimate.",
+    ),
   },
 ];
 
@@ -62,6 +69,8 @@ const ROLE_SLOTS: ReadonlyArray<{
  * With `only`, just that slot's row, for a settings section that owns its slot.
  */
 export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlot } = {}) {
+  const gt = useGT();
+  const messages = useMessages();
   const setting = useSearchableSetting();
   const { target, connectedEnvironments } = useSettingsScope();
   const settings = useScopedSettings();
@@ -91,13 +100,14 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
   const setSlot = (slot: KodoModeModelSlot, value: ModelSelection | null) => {
     const reason = value ? modelDisabledReason(value.instanceId, value.model) : null;
     if (reason) {
-      toastManager.add({ type: "error", title: "Model not saved", description: reason });
+      toastManager.add({ type: "error", title: m(msg("Model not saved")), description: reason });
       return;
     }
     updateSettings({ modeModelSelections: { [slot]: value } });
   };
 
   const renderRow = (row: (typeof MODE_SLOTS)[number]) => {
+    const title = messages(row.title);
     const stored = settings.modeModelSelections[row.slot];
     const shown = stored ?? fallbackSelection;
     const entry = entries.find((candidate) => candidate.instanceId === shown?.instanceId);
@@ -107,19 +117,19 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
       shown?.instanceId,
       shown?.model,
     );
-    const unsetLabel = row.slot === "judge" ? "Use the Review model" : "Use the thread's model";
+    const unsetLabel = row.slot === "judge" ? gt`Use the Review model` : gt`Use the thread's model`;
     return (
       <SettingsRow
         key={row.slot}
         serverScoped
         settingKeys={["modeModelSelections"]}
         mixed={mixed}
-        title={row.title}
-        description={row.description}
+        title={title}
+        description={messages(row.description)}
         resetAction={
           mixed || stored !== null ? (
             <SettingResetButton
-              ariaLabel={`Reset ${row.title} model to default`}
+              ariaLabel={gt`Reset ${{ title }} model to default`}
               onClick={() => setSlot(row.slot, null)}
             />
           ) : null
@@ -135,9 +145,9 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
                 instanceEntries={entries}
                 modelOptionsByInstance={options}
                 triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-                triggerAriaLabel={`${row.title} model`}
+                triggerAriaLabel={gt`${{ title }} model`}
                 {...(mixed
-                  ? { triggerLabel: "Mixed" }
+                  ? { triggerLabel: gt`Mixed` }
                   : stored === null
                     ? { triggerLabel: unsetLabel }
                     : {})}
@@ -165,7 +175,7 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
             </div>
           ) : (
             <span className="text-sm text-muted-foreground">
-              {unavailable ? "Connect an environment" : "No providers available"}
+              {unavailable ? gt`Connect an environment` : gt`No providers available`}
             </span>
           )
         }
@@ -180,9 +190,7 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
 
   return (
     <>
-      <SettingsSection {...setting("mode-models")}>
-        {MODE_SLOTS.map(renderRow)}
-      </SettingsSection>
+      <SettingsSection {...setting("mode-models")}>{MODE_SLOTS.map(renderRow)}</SettingsSection>
       <SettingsSection {...setting("mode-model-roles")}>
         {ROLE_SLOTS.map(renderRow)}
       </SettingsSection>

@@ -6,6 +6,9 @@ import {
   type ThreadInteractionMode,
 } from "@t3tools/contracts";
 import { parseKodoReview } from "@t3tools/shared/kodoLoopOutput";
+import { msg, part, plural } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 
 /** A settled Review run's findings, parsed from its final reply. */
 export interface KodoFindingsOffer {
@@ -74,16 +77,25 @@ export function kodoFindingLocation(finding: KodoReviewFinding): string | null {
   return finding.line === undefined ? finding.file : `${finding.file}:${finding.line}`;
 }
 
-const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-
 /** The card's one-line title: what the review found, most serious first. */
-export function kodoFindingsTitle(review: KodoReviewResult): string {
-  const total = review.findings.length;
-  if (total === 0) return "Review passed";
+export function kodoFindingsTitle(review: KodoReviewResult, resolve: MessageResolver = m): string {
+  const count = review.findings.length;
+  if (count === 0) return resolve(msg("Review passed"));
   const high = review.findings.filter((finding) => finding.severity === "high").length;
-  const found = plural(total, "finding");
-  if (review.verdict === "blocking") return `Review found ${found}, ${high} blocking`;
-  return `Review found ${found}`;
+  if (review.verdict === "blocking") {
+    return resolve(
+      msg`Review found ${plural(
+        { count },
+        { one: part`${{ count }} finding`, other: part`${{ count }} findings` },
+      )}, ${{ high }} blocking`,
+    );
+  }
+  return resolve(
+    msg`Review found ${plural(
+      { count },
+      { one: part`${{ count }} finding`, other: part`${{ count }} findings` },
+    )}`,
+  );
 }
 
 /** Findings can be handed to Code only when the review listed some. */
@@ -103,6 +115,7 @@ export function buildFindingsFixTurn(review: KodoReviewResult) {
     ].join("\n");
   });
   return {
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- sent to the agent as the prompt
     text: `A review of the working changes found these issues. Fix each one, changing only what it needs; if a finding is wrong, say so instead of changing the code.\n\n${lines.join("\n\n")}`,
     interactionMode: "code" as const,
   };

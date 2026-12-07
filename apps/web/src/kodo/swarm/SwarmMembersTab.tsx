@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { SwarmMemberAvatar } from "./SwarmIcons";
+import { T, Var, useGT } from "gt-react";
 
 function MemberRow(props: {
   readonly member: KodoSwarmMember;
@@ -53,6 +54,7 @@ export function SwarmMembersTab(props: {
   readonly snapshot: KodoSwarmSnapshot;
   readonly onOpenThread: (threadId: ThreadId) => void;
 }) {
+  const gt = useGT();
   const [query, setQuery] = useState("");
   const [retiredOpen, setRetiredOpen] = useState(true);
 
@@ -74,8 +76,8 @@ export function SwarmMembersTab(props: {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search members"
-          aria-label="Search swarm members"
+          placeholder={gt`Search members`}
+          aria-label={gt`Search swarm members`}
           className="h-8 w-full rounded-lg border border-border/70 bg-muted/40 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
         />
       </div>
@@ -93,7 +95,11 @@ export function SwarmMembersTab(props: {
             onClick={() => setRetiredOpen((v) => !v)}
             className="flex w-full items-center justify-between px-1 pb-2 text-2xs font-semibold tracking-wider text-muted-foreground uppercase hover:text-foreground"
           >
-            <span>RETIRED {retiredMembers.length}</span>
+            <span>
+              <T>
+                RETIRED <Var>{retiredMembers.length}</Var>
+              </T>
+            </span>
             {retiredOpen ? (
               <ChevronUpIcon className="size-3.5" />
             ) : (

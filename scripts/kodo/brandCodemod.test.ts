@@ -170,6 +170,28 @@ describe("brand codemod skip rules", () => {
     assert.include(result.output, "const m = `${APP_BASE_NAME}`;");
     assert.strictEqual(result.kept, 1);
   });
+
+  it("rewrites gt-i18n msg() calls and msg tagged templates with appName variable", () => {
+    const source = [
+      'import { msg } from "gt-i18n";',
+      'const a = msg("T3 Code could not start");',
+      "const b = msg`T3 Code ${{ version }} is available.`;",
+      "const c = msg({ context: 'menu' })`Quit T3 Code`;",
+    ].join("\n");
+    const result = run(source);
+    assert.strictEqual(result.rewritten, 3);
+    assert.deepStrictEqual(result.reports, []);
+    assert.include(result.output, "const a = msg`${{ appName: APP_BASE_NAME }} could not start`;");
+    assert.include(
+      result.output,
+      "const b = msg`${{ appName: APP_BASE_NAME }} ${{ version }} is available.`;",
+    );
+    assert.include(
+      result.output,
+      "const c = msg({ context: 'menu' })`Quit ${{ appName: APP_BASE_NAME }}`;",
+    );
+    assert.strictEqual(run(result.output).rewritten, 0);
+  });
 });
 
 describe("normalized tokens", () => {

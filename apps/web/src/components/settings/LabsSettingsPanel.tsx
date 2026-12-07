@@ -57,18 +57,19 @@ export function LabsSettingsPanel() {
 
 // KODO: compact-thread-list
 function CompactThreadListRow() {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   return (
     <SettingsRow
       {...searchableSetting("compact-thread-list")}
-      description="Show every thread in the sidebar on one line. Off keeps the project, branch and pull request under each active thread's title."
+      description={gt`Show every thread in the sidebar on one line. Off keeps the project, branch and pull request under each active thread's title.`}
       control={
         <Switch
           checked={settings.kodoCompactThreadList}
           onCheckedChange={(checked) => updateSettings({ kodoCompactThreadList: Boolean(checked) })}
-          aria-label="Compact thread list"
+          aria-label={gt`Compact thread list`}
         />
       }
     />

@@ -23,6 +23,7 @@ import { SwarmMembersTab } from "./swarm/SwarmMembersTab";
 import { SwarmOverviewTab } from "./swarm/SwarmOverviewTab";
 import { handleSpotlightPointerMove, prefersReducedMotion } from "./welcomeMotion";
 import { pickDistinctWelcomeProviders, type WelcomeProviderChoice } from "./welcomeProviderPool";
+import { T, msg, useGT, useMessages } from "gt-react";
 
 type SwarmTab = "overview" | "board" | "members" | "graph";
 
@@ -34,6 +35,7 @@ const VERIFIER_THREAD_ID = ThreadId.make("welcome-swarm-verifier");
 const DEMO_PROJECT_ID = ProjectId.make("welcome-swarm-project");
 const BASE_TIME = "2026-04-01T12:00:00.000Z";
 
+/* oxlint-disable t3code/no-untranslated-copy -- simulated swarm snapshot: thread titles, goals and posts are agent-authored content, not UI copy */
 function buildSimulatedSnapshot(
   phase: number,
   extraPosts: ReadonlyArray<KodoSwarmBoardPost>,
@@ -294,14 +296,18 @@ function buildSimulatedSnapshot(
   };
 }
 
+/* oxlint-enable t3code/no-untranslated-copy */
+
 const TABS: ReadonlyArray<{ readonly id: SwarmTab; readonly label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "board", label: "Board" },
-  { id: "members", label: "Members" },
-  { id: "graph", label: "Graph" },
+  { id: "overview", label: msg("Overview") },
+  { id: "board", label: msg("Board") },
+  { id: "members", label: msg("Members") },
+  { id: "graph", label: msg("Graph") },
 ];
 
 export function KodoWelcomeSwarmStep() {
+  const gt = useGT();
+  const m = useMessages();
   const [phase, setPhase] = useState(() => (prefersReducedMotion() ? 3 : 0));
   const [tab, setTab] = useState<SwarmTab>("overview");
   const [memberFilter, setMemberFilter] = useState<string | null>(null);
@@ -351,7 +357,7 @@ export function KodoWelcomeSwarmStep() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-2.5">
           <div
             role="tablist"
-            aria-label="Swarm views"
+            aria-label={gt`Swarm views`}
             className="flex flex-wrap items-center gap-1"
           >
             {TABS.map((item) => {
@@ -381,7 +387,7 @@ export function KodoWelcomeSwarmStep() {
                   }}
                 >
                   <Icon className="size-3.5" />
-                  {item.label}
+                  {m(item.label)}
                   {item.id === "board" ? (
                     <span className="rounded-full bg-background/80 px-1.5 text-2xs text-muted-foreground tabular-nums">
                       {snapshot.posts.length}
@@ -405,7 +411,7 @@ export function KodoWelcomeSwarmStep() {
               }
             >
               <ShuffleIcon className="size-3" />
-              Shuffle models
+              <T>Shuffle models</T>
             </Button>
             <Button
               size="xs"
@@ -422,7 +428,7 @@ export function KodoWelcomeSwarmStep() {
               }}
             >
               <RotateCcwIcon className="size-3" />
-              Replay
+              <T>Replay</T>
             </Button>
           </div>
         </div>

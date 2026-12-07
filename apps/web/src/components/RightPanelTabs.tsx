@@ -651,7 +651,7 @@ function surfaceTitle(
     case "linked-thread":
       return linkedThreadTitle(surface, resolve(msg`Thread on ${{ label: surface.label }}`));
     case "swarm":
-      return "Swarm"; // KODO: hachi-swarm-panel
+      return resolve(msg("Swarm")); // KODO: hachi-swarm-panel
     case "preview": {
       const snapshot = surface.resourceId ? sessions[surface.resourceId] : null;
       if (!snapshot || snapshot.navStatus._tag === "Idle") return resolve(msg("Browser"));

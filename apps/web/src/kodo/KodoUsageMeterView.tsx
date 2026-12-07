@@ -4,6 +4,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/u
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { cn } from "../lib/utils";
 import { type KodoUsageLevel, type KodoUsageMeterEntry, kodoUsageTone } from "./usageMeter.logic";
+import { T, Var, useGT } from "gt-react";
 
 // An out-of-date reading is drawn muted: its warning colour would claim a state nobody has confirmed.
 const TONE_TEXT: Record<KodoUsageLevel | "stale", string> = {
@@ -33,18 +34,24 @@ export function KodoUsageMeterRowView({
   readonly resetsAt: string | null;
   readonly onOpen: () => void;
 }) {
+  const gt = useGT();
   const tone = kodoUsageTone(entry);
+  const { providerLabel, label, remainingPercent } = entry;
   const summary =
     entry.level === "exhausted"
-      ? `${entry.providerLabel} ${entry.label} limit reached`
-      : `${entry.providerLabel} ${entry.label}: ${entry.remainingPercent}% left`;
+      ? gt`${{ providerLabel }} ${{ label }} limit reached`
+      : gt`${{ providerLabel }} ${{ label }}: ${{ remainingPercent }}% left`;
   return (
     <SidebarMenuItem>
       <Tooltip>
         <TooltipTrigger
           render={
             <SidebarMenuButton
-              aria-label={`${summary}${resetsIn ? `, ${resetsIn}` : ""}. Open usage limits`}
+              aria-label={
+                resetsIn
+                  ? gt`${{ summary }}, ${{ resetsIn }}. Open usage limits`
+                  : gt`${{ summary }}. Open usage limits`
+              }
               data-kodo-usage-level={entry.level}
               data-kodo-usage-tone={tone}
               onClick={onOpen}
@@ -65,7 +72,7 @@ export function KodoUsageMeterRowView({
               />
             </span>
             <span className={cn("w-8 shrink-0 text-end font-medium tabular-nums", TONE_TEXT[tone])}>
-              {entry.level === "exhausted" ? "Out" : `${entry.remainingPercent}%`}
+              {entry.level === "exhausted" ? gt`Out` : `${entry.remainingPercent}%`}
             </span>
           </span>
         </TooltipTrigger>
@@ -78,10 +85,16 @@ export function KodoUsageMeterRowView({
               </span>
             ) : null}
             {entry.accountCount > 1 ? (
-              <span className="text-muted-foreground">{entry.accountCount} accounts pooled</span>
+              <span className="text-muted-foreground">
+                <T>
+                  <Var>{entry.accountCount}</Var> accounts pooled
+                </T>
+              </span>
             ) : null}
             {entry.stale ? (
-              <span className="text-muted-foreground">Last reading may be out of date</span>
+              <span className="text-muted-foreground">
+                <T>Last reading may be out of date</T>
+              </span>
             ) : null}
           </span>
         </TooltipPopup>
