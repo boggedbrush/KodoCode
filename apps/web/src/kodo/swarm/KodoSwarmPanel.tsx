@@ -60,9 +60,11 @@ export function KodoSwarmPanel(props: {
         input: { threadId: props.threadId, body },
       });
       refresh();
-    } finally {
+    } catch (error) {
       setPosting(false);
+      throw error;
     }
+    setPosting(false);
   };
 
   if (AsyncResult.isFailure(result)) {

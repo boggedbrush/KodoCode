@@ -2,12 +2,84 @@ import type { ProviderDriverKind, ProviderReplayTranscript } from "@t3tools/cont
 
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 
+// KODO: replay-plan-mode-instructions
 import { KODO_PLAN_MODE_INSTRUCTIONS } from "../../kodo/interactionMode.ts";
 
-export function materializeReplayTranscriptRuntimeInstructions(
+// KODO: replay-plan-mode-instructions
+function replaceKodoPlanModePlaceholder(text: string): string {
+  return text.replace("<kodo_plan_mode_instructions>", () => KODO_PLAN_MODE_INSTRUCTIONS);
+}
+
+// KODO: replay-plan-mode-instructions
+function replaceTextItemsPlaceholder(items: ReadonlyArray<unknown>): ReadonlyArray<unknown> {
+  let changed = false;
+  const next = items.map((item) => {
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      "type" in item &&
+      item.type === "text" &&
+      "text" in item &&
+      typeof item.text === "string" &&
+      item.text.includes("<kodo_plan_mode_instructions>")
+    ) {
+      changed = true;
+      return { ...item, text: replaceKodoPlanModePlaceholder(item.text) };
+    }
+    return item;
+  });
+  return changed ? next : items;
+}
+
+// KODO: replay-plan-mode-instructions
+function materializeKodoPlanModeTranscript(
   transcript: ProviderReplayTranscript,
+): ProviderReplayTranscript {
+  return {
+    ...transcript,
+    entries: transcript.entries.map((entry) => {
+      if (entry.type !== "expect_outbound") return entry;
+      const frame = entry.frame;
+      if (typeof frame !== "object" || frame === null) return entry;
+      if (
+        "method" in frame &&
+        frame.method === "turn/start" &&
+        "params" in frame &&
+        typeof frame.params === "object" &&
+        frame.params !== null &&
+        "input" in frame.params &&
+        Array.isArray(frame.params.input)
+      ) {
+        const nextInput = replaceTextItemsPlaceholder(frame.params.input);
+        return nextInput === frame.params.input
+          ? entry
+          : { ...entry, frame: { ...frame, params: { ...frame.params, input: nextInput } } };
+      }
+      if (
+        "type" in frame &&
+        frame.type === "session.promptAsync" &&
+        "input" in frame &&
+        typeof frame.input === "object" &&
+        frame.input !== null &&
+        "parts" in frame.input &&
+        Array.isArray(frame.input.parts)
+      ) {
+        const nextParts = replaceTextItemsPlaceholder(frame.input.parts);
+        return nextParts === frame.input.parts
+          ? entry
+          : { ...entry, frame: { ...frame, input: { ...frame.input, parts: nextParts } } };
+      }
+      return entry;
+    }),
+  };
+}
+
+export function materializeReplayTranscriptRuntimeInstructions(
+  rawTranscript: ProviderReplayTranscript,
   runtime: { readonly driver: ProviderDriverKind; readonly model: string },
 ): ProviderReplayTranscript {
+  // KODO: replay-plan-mode-instructions
+  const transcript = materializeKodoPlanModeTranscript(rawTranscript);
   const harness =
     runtime.driver === "cursor"
       ? "Cursor"
@@ -36,6 +108,7 @@ export function materializeReplayTranscriptRuntimeInstructions(
         "message" in frame &&
         typeof frame.message === "string"
       ) {
+        // KODO: replay-plan-mode-instructions
         const prompt = frame.message.replace(
           "<kodo_plan_mode_instructions>",
           () => KODO_PLAN_MODE_INSTRUCTIONS,

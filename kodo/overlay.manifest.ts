@@ -766,6 +766,10 @@ export default {
       file: "apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.ts",
       hooks: ["mode-resolver", "mode-models-turn"],
     },
+    {
+      file: "apps/server/src/orchestration-v2/testkit/ReplayRuntimeInstructions.ts",
+      hooks: ["replay-plan-mode-instructions"],
+    },
     { file: "apps/server/src/peer/PeerForwarding.test.ts", hooks: ["mode-read-only-tools"] },
     { file: "apps/server/src/peer/PeerForwarding.ts", hooks: ["mode-peer-limit"] },
     { file: "apps/server/src/peer/PeerMcpClient.ts", hooks: ["mode-peer-limit"] },
