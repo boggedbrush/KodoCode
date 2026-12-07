@@ -18,7 +18,7 @@ import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
 import { KodoModeModelsSettings } from "./KodoModeModelsSettings";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import {
   useScopedSettings,
@@ -36,6 +36,7 @@ const WORKERS_RUNNING =
  * same setting.
  */
 export function KodoOrchestratorSettings() {
+  const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const mixed = useScopedSettingsMixed(["kodoOrchestratorEnabled"]);
@@ -75,7 +76,7 @@ export function KodoOrchestratorSettings() {
   };
 
   return (
-    <SettingsSection {...searchableSetting("orchestrator")}>
+    <SettingsSection {...setting("orchestrator")}>
       <SettingsRow
         serverScoped
         settingKeys={["kodoOrchestratorEnabled"]}
@@ -96,7 +97,7 @@ export function KodoOrchestratorSettings() {
         resetAction={
           settings.kodoOrchestratorEnabled ? null : (
             <SettingResetButton
-              label="Shō (将)"
+              ariaLabel="Reset Shō (将) to default"
               tooltip="Show Shō (将)"
               onClick={() => updateSettings({ kodoOrchestratorEnabled: true })}
             />
@@ -121,7 +122,7 @@ export function KodoOrchestratorSettings() {
         resetAction={
           settings.kodoOrchestratorAskBeforeStart ? null : (
             <SettingResetButton
-              label="Ask before Shō (将) starts work"
+              ariaLabel="Reset Ask before Shō (将) starts work to default"
               tooltip="Ask before Shō (将) starts work"
               onClick={() => updateSettings({ kodoOrchestratorAskBeforeStart: true })}
             />

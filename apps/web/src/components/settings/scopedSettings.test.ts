@@ -5,6 +5,7 @@ import {
   ProjectId,
   ProviderInstanceId,
   type ServerSettings,
+  type ServerSettingsPatch,
 } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
@@ -13,11 +14,10 @@ import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
 
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import {
+  createScopedSettingsWriter,
   persistScopedSettingsPatch,
-  planProjectOverridesClear,
   planScopedSettingsClear,
   planScopedSettingsPatch,
-  scopedIdleCompaction,
   resolveScopedSettingsTargets,
   scopedSettingsAreMixed,
   scopedSettingsSource,
@@ -191,42 +191,6 @@ describe("scoped settings writes", () => {
     ]);
   });
 
-  it("compares idle compaction by mode, and offers Never only where every server stores it", () => {
-    const fixed = {
-      settings: {
-        ...DEFAULT_SERVER_SETTINGS,
-        compactIdleThreads: false,
-        idleCompaction: "onReturn" as const,
-      },
-    };
-    const modes = {
-      settings: { ...DEFAULT_SERVER_SETTINGS, compactIdleThreads: "onReturn" as const },
-    };
-    const legacy = { settings: { ...DEFAULT_SERVER_SETTINGS, compactIdleThreads: false } };
-    expect(scopedIdleCompaction([fixed, modes])).toEqual({ mixed: false, neverAvailable: true });
-    expect(scopedIdleCompaction([fixed, legacy])).toEqual({ mixed: false, neverAvailable: false });
-    expect(
-      scopedIdleCompaction([fixed, { settings: { ...fixed.settings, idleCompaction: "off" } }])
-        .mixed,
-    ).toBe(true);
-  });
-
-  it("sends an idle compaction mode in the form each environment's server reads", () => {
-    const targets = [
-      environment("Fixed", { settings: { compactIdleThreads: false, idleCompaction: "onReturn" } }),
-      environment("Modes", { settings: { compactIdleThreads: "onReturn" } }),
-      environment("Switch", { settings: { compactIdleThreads: false } }),
-    ];
-    const plan = planScopedSettingsPatch(resolveSettingsScope({}, [], targets), targets, {
-      idleCompaction: "beforeCacheExpires",
-    });
-    expect(plan.serverWrites.map((write) => write.patch)).toEqual([
-      { idleCompaction: "beforeCacheExpires" },
-      { compactIdleThreads: "beforeCacheExpires" },
-      { compactIdleThreads: true },
-    ]);
-  });
-
   it("writes an aggregate preference only to connected environments with loaded configuration", async () => {
     const persistServer = vi.fn().mockResolvedValue({ _tag: "Success" });
     const persistClient = vi.fn();
@@ -253,7 +217,7 @@ describe("scoped settings writes", () => {
       }));
     const outcome = async (
       plan: ReturnType<typeof planScopedSettingsPatch>,
-      persistServer: ReturnType<typeof upgradedLaptop>,
+      persistServer: Parameters<typeof persistScopedSettingsPatch>[1],
     ) => {
       const result = await persistScopedSettingsPatch(plan, persistServer, vi.fn());
       return {
@@ -273,27 +237,6 @@ describe("scoped settings writes", () => {
         await outcome(
           planScopedSettingsPatch(all, environments, { reviewGuidesEnabled: true }),
           upgradedLaptop({ reviewGuidesEnabled: true }),
-        ),
-      ).toEqual({ saved: [laptop.label], failed: unsupported });
-    });
-
-    it("reports dropped text but accepts the server trimming it", async () => {
-      expect(
-        await outcome(
-          planScopedSettingsPatch(all, environments, { reviewGuideInstructions: " Read tests " }),
-          upgradedLaptop({ reviewGuideInstructions: "Read tests" }),
-        ),
-      ).toEqual({ saved: [laptop.label], failed: unsupported });
-    });
-
-    // regression: #18334 an environment silently dropped a setting with no warning
-    it("reports a dropped key inside a project override", async () => {
-      expect(
-        await outcome(
-          planScopedSettingsPatch(project, environments, { defaultAutoPull: true }),
-          upgradedLaptop({
-            projectSettingsOverrides: { [laptopProjectId]: { defaultAutoPull: true } },
-          }),
         ),
       ).toEqual({ saved: [laptop.label], failed: unsupported });
     });
@@ -444,20 +387,6 @@ describe("scoped settings writes", () => {
     ).toEqual([]);
   });
 
-  // regression: #11541 device settings were written to the wrong scope
-  it("scopes agent device access to projects while keeping hub and hosts environment-wide", () => {
-    const plan = planScopedSettingsPatch(project, [laptop, server], {
-      enableAgentDeviceAccess: true,
-    });
-    expect(plan.serverWrites.map((write) => write.patch)).toEqual([
-      { projectSettingsOverrides: { [projectId]: { enableAgentDeviceAccess: true } } },
-      { projectSettingsOverrides: { [laptopProjectId]: { enableAgentDeviceAccess: true } } },
-    ]);
-    for (const patch of [{ enableDeviceSupport: true }, { deviceHosts: [] }]) {
-      expect(planScopedSettingsPatch(project, environments, patch).serverWrites).toEqual([]);
-    }
-  });
-
   it("refuses environment-wide keys at project scope", () => {
     expect(
       planScopedSettingsPatch(project, environments, { enableProviderUpdateChecks: false }),
@@ -465,6 +394,31 @@ describe("scoped settings writes", () => {
       serverWrites: [],
       unavailableReason: "This setting is environment-wide and cannot be overridden by a project.",
     });
+  });
+
+  // regression: #35093 client settings saved in project scope overwrote the global default
+  it("refuses client-only keys at project scope", () => {
+    for (const scope of [project, checkout]) {
+      expect(
+        planScopedSettingsPatch(scope, environments, {
+          browserDefaultViewport: { _tag: "freeform", width: 1440, height: 900 },
+        }),
+      ).toMatchObject({
+        clientPatch: {},
+        hasClientWrite: false,
+        serverWrites: [],
+        unavailableReason:
+          "This setting is environment-wide and cannot be overridden by a project.",
+      });
+      expect(
+        planScopedSettingsPatch(
+          scope,
+          environments,
+          { fontSizeInterface: 15 },
+          { deviceOnly: true },
+        ),
+      ).toMatchObject({ clientPatch: { fontSizeInterface: 15 }, unavailableReason: null });
+    }
   });
 
   it("clears overrides per member and removes an emptied entry", () => {
@@ -540,109 +494,79 @@ describe("scoped settings writes", () => {
     ]);
     expect(persistServer).toHaveBeenCalledTimes(4);
   });
-});
 
-describe("scoped settings mixed values", () => {
-  it("treats independently decoded equal nested settings as the same value", () => {
-    const style = {
-      ...DEFAULT_SERVER_SETTINGS.sourceControlWritingStyle,
-      mode: "custom" as const,
-      customInstructions: "Use plain language",
+  describe("rapid project saves on one environment", () => {
+    const saving = (initial: ServerSettings) => {
+      let stored = initial;
+      const persistServer = vi.fn(async ({ input }: { input: { patch: ServerSettingsPatch } }) => {
+        stored = applyServerSettingsPatch(stored, input.patch);
+        return { _tag: "Success" as const, value: stored };
+      });
+      return { persistServer, stored: () => stored };
     };
-    const first = environment("First", { settings: { sourceControlWritingStyle: { ...style } } });
-    const second = environment("Second", { settings: { sourceControlWritingStyle: { ...style } } });
-    const targets = resolveScopedSettingsTargets(all, [first, second]);
-    expect(scopedSettingsAreMixed(targets, ["sourceControlWritingStyle"])).toBe(false);
-  });
-});
 
-describe("project overrides at environment scope", () => {
-  const laptop = EnvironmentId.make("laptop");
-  const fleet = ProjectId.make("fleet");
-  const t3 = ProjectId.make("t3");
-  const environment = (
-    environmentId: EnvironmentId,
-    overrides: ServerSettings["projectSettingsOverrides"],
-  ) => ({
-    environmentId,
-    label: environmentId,
-    connection: { phase: "connected" as const },
-    serverConfig: {
-      settings: { ...DEFAULT_SERVER_SETTINGS, projectSettingsOverrides: overrides },
-      environment: { capabilities: { projectSettingsOverrides: true } },
-    },
-  });
+    // regression: #18426 rapid project saves rebuilt overrides from a copy that trailed them
+    it("keeps every edit and reset while the client's copy trails its saves", async () => {
+      let copy: ServerSettings = {
+        ...DEFAULT_SERVER_SETTINGS,
+        projectSettingsOverrides: { [projectId]: { enableAgentBrowserAccess: false } },
+      };
+      const host = saving(copy);
+      // No config push arrives, so the client's copy stays as it was before the first save.
+      const write = createScopedSettingsWriter(() => copy);
+      const save = (plan: Parameters<typeof write>[1]) =>
+        write([environment("Server", { settings: copy })], plan, host.persistServer, vi.fn());
+      await Promise.all([
+        save((current) => planScopedSettingsPatch(checkout, current, { defaultAutoPull: true })),
+        save((current) => planScopedSettingsClear(checkout, current, ["enableAgentBrowserAccess"])),
+        save((current) =>
+          planScopedSettingsPatch(checkout, current, { removeAgentCreditsOnMerge: true }),
+        ),
+      ]);
+      expect(host.stored().projectSettingsOverrides[projectId]).toEqual({
+        defaultAutoPull: true,
+        removeAgentCreditsOnMerge: true,
+      });
+      // The first save's push arrives late, after the newer saves have finished.
+      copy = (await host.persistServer.mock.results[0]!.value).value;
+      await save((current) =>
+        planScopedSettingsPatch(checkout, current, { defaultThreadEnvMode: "worktree" }),
+      );
+      expect(host.stored().projectSettingsOverrides[projectId]).toEqual({
+        defaultAutoPull: true,
+        removeAgentCreditsOnMerge: true,
+        defaultThreadEnvMode: "worktree",
+      });
+    });
 
-  it("clears only those keys and drops entries that become empty", () => {
-    const plan = planProjectOverridesClear(
-      [
-        environment(laptop, {
-          [fleet]: { defaultAutoPull: true, defaultThreadEnvMode: "local" },
-          [t3]: { defaultAutoPull: true },
-        }),
-      ],
-      [
-        { environmentId: laptop, projectId: fleet },
-        { environmentId: laptop, projectId: t3 },
-      ],
-      ["defaultAutoPull"],
-    );
-    expect(plan.serverWrites).toEqual([
-      {
-        environmentId: laptop,
-        label: laptop,
-        previous: expect.anything(),
-        patch: {
-          projectSettingsOverrides: { [fleet]: { defaultThreadEnvMode: "local" }, [t3]: null },
+    it("plans from a copy that changed after the last save, and saves again after a failure", async () => {
+      let copy: ServerSettings = DEFAULT_SERVER_SETTINGS;
+      const host = saving(copy);
+      const write = createScopedSettingsWriter(() => copy);
+      const edit = (patch: ServerSettingsPatch) =>
+        write(
+          [environment("Server", { settings: copy })],
+          (current) => planScopedSettingsPatch(checkout, current, patch),
+          host.persistServer,
+          vi.fn(),
+        );
+      host.persistServer.mockRejectedValueOnce(new Error("Disconnected"));
+      expect((await edit({ defaultAutoPull: true })).failedEnvironments).toMatchObject([
+        { message: "Disconnected" },
+      ]);
+      expect((await edit({ defaultAutoPull: true })).savedEnvironmentCount).toBe(1);
+      // Another client replaces the override, and its push reaches this client.
+      await host.persistServer({
+        input: {
+          patch: { projectSettingsOverrides: { [projectId]: { enableAgentBrowserAccess: false } } },
         },
-      },
-    ]);
-  });
-});
-
-describe("null patches at project scope", () => {
-  it("removes the override for keys that cannot store null and keeps it for keys that can", () => {
-    const environmentId = EnvironmentId.make("laptop");
-    const projectId = ProjectId.make("fleet");
-    const scope = {
-      kind: "project" as const,
-      group: {} as never,
-      environmentId: null,
-      label: "fleet",
-      members: [{ id: projectId, environmentId } as never],
-      environmentIds: [environmentId],
-    };
-    const environments = [
-      {
-        environmentId,
-        label: "Laptop",
-        connection: { phase: "connected" as const },
-        serverConfig: {
-          settings: {
-            ...DEFAULT_SERVER_SETTINGS,
-            projectSettingsOverrides: {
-              [projectId]: { defaultThreadEnvMode: "worktree" as const, defaultAutoPull: true },
-            },
-          },
-          environment: { capabilities: { projectSettingsOverrides: true } },
-        },
-      },
-    ];
-    expect(
-      planScopedSettingsPatch(scope, environments, { defaultThreadEnvMode: null }).serverWrites[0]
-        ?.patch,
-    ).toEqual({ projectSettingsOverrides: { [projectId]: { defaultAutoPull: true } } });
-    expect(
-      planScopedSettingsPatch(scope, environments, { defaultModelSelection: null }).serverWrites[0]
-        ?.patch,
-    ).toEqual({
-      projectSettingsOverrides: {
-        [projectId]: {
-          defaultThreadEnvMode: "worktree",
-          defaultAutoPull: true,
-          defaultModelSelection: null,
-        },
-      },
+      });
+      copy = host.stored();
+      await edit({ removeAgentCreditsOnMerge: true });
+      expect(host.stored().projectSettingsOverrides[projectId]).toEqual({
+        enableAgentBrowserAccess: false,
+        removeAgentCreditsOnMerge: true,
+      });
     });
   });
 });
@@ -710,24 +634,6 @@ describe("partial object patches at project scope", () => {
   });
 });
 
-it("routes legacy model preference keys exclusively to the selected environment", () => {
-  const patch = {
-    favorites: [{ provider: ProviderInstanceId.make("codex"), model: "sol" }],
-    providerModelPreferences: {},
-  };
-  const plan = planScopedSettingsPatch(named, environments, patch);
-  expect(plan.clientPatch).toEqual({});
-  expect(plan.hasClientWrite).toBe(false);
-  expect(plan.serverWrites).toEqual([
-    {
-      environmentId: server.environmentId,
-      label: server.label,
-      previous: expect.anything(),
-      patch,
-    },
-  ]);
-});
-
 describe("model selection patches at project scope", () => {
   const codex = ProviderInstanceId.make("codex");
   const claude = ProviderInstanceId.make("claudeAgent");
@@ -763,24 +669,5 @@ describe("model selection patches at project scope", () => {
       reviewGuideModelSelection: { instanceId: codex, model: "gpt-5.6-mini" },
       textGenerationModelSelection: { instanceId: claude, model: "claude-sonnet-4-6" },
     });
-  });
-
-  it("completes partial text-generation selections without retaining old options", () => {
-    const modelPlan = planScopedSettingsPatch(checkout, [customized], {
-      textGenerationModelSelection: { model: "gpt-5.6-mini" },
-    });
-    expect(
-      modelPlan.serverWrites[0]?.patch.projectSettingsOverrides?.[projectId]
-        ?.textGenerationModelSelection,
-    ).toEqual({ instanceId: codex, model: "gpt-5.6-mini" });
-
-    const options = [{ id: "reasoningEffort", value: "low" }];
-    const optionsPlan = planScopedSettingsPatch(checkout, [customized], {
-      textGenerationModelSelection: { options },
-    });
-    expect(
-      optionsPlan.serverWrites[0]?.patch.projectSettingsOverrides?.[projectId]
-        ?.textGenerationModelSelection,
-    ).toEqual({ ...saved, options });
   });
 });

@@ -1,4 +1,5 @@
 import type { KodoInteractionMode, RuntimeMode, ThreadInteractionMode } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { memo, useRef } from "react";
 import { EllipsisIcon } from "lucide-react";
 import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
@@ -22,6 +23,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
   interactionMode: KodoInteractionMode;
   onInteractionModeChange: (mode: ThreadInteractionMode) => void;
 }) {
+  const gt = useGT();
   const composerFloatingLayerProps = useComposerMenuProps();
   const size = props.size ?? "sm";
   const [open, setOpen] = useComposerMenuState(props.hidden);
@@ -39,7 +41,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
             ref={triggerRef}
             size={size}
             className="shrink-0"
-            aria-label="More composer controls"
+            aria-label={gt`More composer controls`}
             data-composer-shortcut={props.showPermissions ? "composer.mode" : undefined}
           />
         }

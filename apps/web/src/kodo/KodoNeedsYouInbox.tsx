@@ -81,7 +81,6 @@ function InboxApproval(props: {
       ) : (
         <div className="flex flex-wrap gap-2">
           <ComposerPendingApprovalActions
-            presentation="inline"
             requestId={approval.requestId}
             isResponding={responding}
             canRespond

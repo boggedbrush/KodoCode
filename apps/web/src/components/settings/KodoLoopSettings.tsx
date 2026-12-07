@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import {
   useScopedSettings,
@@ -71,6 +71,7 @@ function NumberInput(props: {
 
 /** What `/loop` does by default: how many rounds, whether the plan waits for you, and when to stop spending. */
 export function KodoLoopSettings() {
+  const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const mixed = useScopedSettingsMixed(["loop"]);
@@ -80,10 +81,10 @@ export function KodoLoopSettings() {
   const allUnset = slots.plan === null && slots.code === null && slots.review === null;
   const patch = (next: KodoLoopSettingsPatch) => updateSettings({ loop: next });
   const reset = (label: string, changed: boolean, next: KodoLoopSettingsPatch) =>
-    mixed || changed ? <SettingResetButton label={label} onClick={() => patch(next)} /> : null;
+    mixed || changed ? <SettingResetButton ariaLabel={`Reset ${label} to default`} onClick={() => patch(next)} /> : null;
   const rowProps = { serverScoped: true, settingKeys: ["loop" as const], mixed };
   return (
-    <SettingsSection {...searchableSetting("loop-settings")}>
+    <SettingsSection {...setting("loop-settings")}>
       <SettingsRow
         {...rowProps}
         title="Loop models"

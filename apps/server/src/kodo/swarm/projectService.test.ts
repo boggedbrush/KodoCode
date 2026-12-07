@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 // KODO: swarm-project - the Orchestrator's project is the server's: no caller creates, changes or deletes it,
 // and the server alone makes it again, puts it right, or resets the conversation in it.
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -71,7 +72,7 @@ const layerServices = Layer.mergeAll(
 );
 const layerDatabase = SqlitePersistence.layerMemory.pipe(
   Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "kodo-swarm-project-" })),
-  Layer.provideMerge(NodeServices.layer),
+  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
 const ROOT = "/home/.t3/orchestrator";

@@ -9,7 +9,7 @@ import { Fragment, type ReactNode } from "react";
 
 import { ComposerBanner } from "../components/chat/ComposerBanner";
 import { ComposerControl } from "../components/chat/ComposerControl";
-import { ComposerSurface } from "../components/chat/ComposerSurface";
+import { ComposerSurface, composerMainSurfaceClassName } from "../components/chat/ComposerSurface";
 import { KodoInteractionModeChip } from "../components/chat/KodoInteractionModePicker";
 import { ProviderInstanceIcon, providerTextColor } from "../components/chat/ProviderInstanceIcon";
 import { Button } from "../components/ui/button";
@@ -93,9 +93,9 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
         </ComposerBanner.Dock>
       ) : null}
       <ComposerSurface.Host>
-        <ComposerSurface.Main
+        <div
           data-kodo-retype-glow={props.retyping ? "" : undefined}
-          className="transition-colors duration-200"
+          className={composerMainSurfaceClassName("transition-colors duration-200")}
         >
           <div
             data-chat-composer-surface="true"
@@ -236,7 +236,7 @@ export function KodoWelcomeAppComposer(props: KodoWelcomeAppComposerProps) {
               </div>
             </div>
           </div>
-        </ComposerSurface.Main>
+        </div>
       </ComposerSurface.Host>
     </ComposerSurface.Shell>
   );

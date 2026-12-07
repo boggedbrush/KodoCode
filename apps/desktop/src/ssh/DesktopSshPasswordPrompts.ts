@@ -13,8 +13,10 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
-import { SSH_PASSWORD_PROMPT_CHANNEL } from "../ipc/channels.ts";
-import { APP_BASE_NAME } from "@t3tools/shared/appBrand";
+import {
+  SSH_PASSWORD_PROMPT_CHANNEL,
+  SSH_PASSWORD_PROMPT_SETTLED_CHANNEL,
+} from "../ipc/channels.ts";
 
 const DEFAULT_SSH_PASSWORD_PROMPT_TIMEOUT_MS = 3 * 60 * 1000;
 
@@ -39,6 +41,7 @@ const DesktopSshPromptPresentationOperation = Schema.Literals([
   "check-window-after-restore",
   "focus-window",
   "remove-window-close-listener",
+  "send-prompt-settled",
 ]);
 type DesktopSshPromptPresentationOperation = typeof DesktopSshPromptPresentationOperation.Type;
 
@@ -64,7 +67,7 @@ export class DesktopSshPromptWindowUnavailableError extends Schema.TaggedError<D
 ) {
   override get message(): string {
     const request = this.requestId === null ? "before a request id was assigned" : this.requestId;
-    return `${APP_BASE_NAME} window is unavailable during ${this.stage} for SSH authentication to ${this.destination} (request: ${request}).`;
+    return `T3 Code window is unavailable during ${this.stage} for SSH authentication to ${this.destination} (request: ${request}).`;
   }
 }
 
@@ -372,11 +375,22 @@ export const make = Effect.fn("desktop.sshPasswordPrompts.make")(function* (
             cause,
           }),
       });
+    // However the request ends, the window drops its prompt, so no ended prompt stays on screen.
+    const notifySettled = runPresentationOperation("send-prompt-settled", () => {
+      if (!window.value.isDestroyed()) {
+        window.value.webContents.send(SSH_PASSWORD_PROMPT_SETTLED_CHANNEL, requestId);
+      }
+    }).pipe(Effect.ignore);
     const cleanup = runPresentationOperation("remove-window-close-listener", () => {
       if (!window.value.isDestroyed()) {
         window.value.removeListener("closed", cancelOnWindowClosed);
       }
-    }).pipe(Effect.orDie, Effect.ensuring(removePending(pendingRef, requestId)), Effect.asVoid);
+    }).pipe(
+      Effect.orDie,
+      Effect.ensuring(removePending(pendingRef, requestId)),
+      Effect.ensuring(notifySettled),
+      Effect.asVoid,
+    );
     const waitForPassword = Deferred.await(deferred).pipe(
       Effect.timeoutOption(Duration.millis(passwordPromptTimeoutMs)),
       Effect.flatMap(

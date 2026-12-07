@@ -8,7 +8,7 @@ import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { toastManager } from "../ui/toast";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
   SETTINGS_PICKER_TRIGGER_CLASSNAME,
@@ -62,6 +62,7 @@ const ROLE_SLOTS: ReadonlyArray<{
  * With `only`, just that slot's row, for a settings section that owns its slot.
  */
 export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlot } = {}) {
+  const setting = useSearchableSetting();
   const { target, connectedEnvironments } = useSettingsScope();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -118,7 +119,7 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
         resetAction={
           mixed || stored !== null ? (
             <SettingResetButton
-              label={`${row.title} model`}
+              ariaLabel={`Reset ${row.title} model to default`}
               onClick={() => setSlot(row.slot, null)}
             />
           ) : null
@@ -179,10 +180,10 @@ export function KodoModeModelsSettings(props: { readonly only?: KodoModeModelSlo
 
   return (
     <>
-      <SettingsSection {...searchableSetting("mode-models")}>
+      <SettingsSection {...setting("mode-models")}>
         {MODE_SLOTS.map(renderRow)}
       </SettingsSection>
-      <SettingsSection {...searchableSetting("mode-model-roles")}>
+      <SettingsSection {...setting("mode-model-roles")}>
         {ROLE_SLOTS.map(renderRow)}
       </SettingsSection>
     </>

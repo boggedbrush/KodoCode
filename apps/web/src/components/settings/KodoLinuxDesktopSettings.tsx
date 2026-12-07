@@ -9,7 +9,7 @@ import {
 } from "../../kodo/systemAccent";
 import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingsRow } from "./settingsLayout";
 
 /**
@@ -18,6 +18,7 @@ import { SettingsRow } from "./settingsLayout";
  * where the bridge has no Linux part.
  */
 export function KodoLinuxDesktopSettings() {
+  const setting = useSearchableSetting();
   const bridge = isElectron ? window.desktopBridge?.kodoLinuxDesktop : undefined;
   const [useSystemTitleBar, setUseSystemTitleBar] = useState<boolean | null>(null);
   const followAccent = useFollowSystemAccent();
@@ -39,7 +40,7 @@ export function KodoLinuxDesktopSettings() {
   return (
     <>
       <SettingsRow
-        {...searchableSetting("system-title-bar")}
+        {...setting("system-title-bar")}
         description={`Use your desktop's own window frame and title bar. Off, ${APP_BASE_NAME} draws the window buttons in its header bar on GNOME, and Chromium draws them elsewhere. Applies at next start.`}
         control={
           <Switch
@@ -59,7 +60,7 @@ export function KodoLinuxDesktopSettings() {
         }
       />
       <SettingsRow
-        {...searchableSetting("system-accent")}
+        {...setting("system-accent")}
         description={`The Kodo theme takes GNOME's accent colour. Other themes keep their own.${systemAccent === null ? " Your desktop does not report an accent colour." : ""}`}
         control={
           <Switch

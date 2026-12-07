@@ -1,3 +1,18 @@
+import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import * as HandoffTestkit from "../peer/handoff/ThreadHandoff.testkit.ts";
+import { GitManager } from "../git/GitManager.ts";
+import { HostResources } from "../resourceTelemetry/HostResources.ts";
+import { McpSignIn } from "../mcpApps/McpSignIn.ts";
+import { TaskFolders } from "../workspace/TaskFolders.ts";
+import { WorkspaceFolders } from "../workspace/WorkspaceFolders.ts";
+import { ThreadIssueService } from "../orchestration-v2/ThreadIssueService.ts";
+import { ThreadImportService } from "../orchestration-v2/ThreadImportService.ts";
+import { Workflows } from "../workflows/Workflows.ts";
+import { IssueService } from "../issue/IssueService.ts";
+import { PullRequestService } from "../pullRequest/PullRequestService.ts";
+import { FeedbackStore } from "../feedback/FeedbackStore.ts";
+import { EnvironmentThemeService } from "../environmentTheme.ts";
 // KODO: swarm-guard - the Orchestrator's tool allowlist, at the tool door, over every tool the server
 // really registers (not a list kept here), whatever a tool's failure type or arguments are.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -66,6 +81,21 @@ const handlerServices = (
   } = {},
 ) =>
   Layer.mergeAll(
+    ThreadViewers.layer,
+    NodeSqliteClient.layer({ filename: ":memory:" }),
+    HandoffTestkit.layerUnused,
+    Layer.mock(GitManager)({}),
+    Layer.mock(HostResources)({}),
+    Layer.mock(McpSignIn)({}),
+    Layer.mock(TaskFolders)({}),
+    Layer.mock(WorkspaceFolders)({}),
+    Layer.mock(ThreadIssueService)({}),
+    Layer.mock(ThreadImportService)({}),
+    Layer.mock(Workflows)({}),
+    Layer.mock(IssueService)({}),
+    Layer.mock(PullRequestService)({}),
+    Layer.mock(FeedbackStore)({}),
+    Layer.mock(EnvironmentThemeService)({}),
     Layer.mock(AssetSigner)({}),
     Layer.mock(DeviceService)({}),
     Layer.mock(DocumentText)({}),

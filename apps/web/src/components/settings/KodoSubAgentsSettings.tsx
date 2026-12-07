@@ -8,7 +8,7 @@ import {
 import { kodoQuietMinutesToSave } from "../../kodo/quietMinutes.logic";
 import { Input } from "../ui/input";
 import { Switch } from "../ui/switch";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import {
   useScopedSettings,
@@ -21,6 +21,7 @@ import {
  * override, so it shows in both scopes) and how many workers one lead may have running (environment only).
  */
 export function KodoSubAgentsSettings(props: { readonly isProjectScope: boolean }) {
+  const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const mixedDefault = useScopedSettingsMixed(["kodoSubAgentsDefault"]);
@@ -35,7 +36,7 @@ export function KodoSubAgentsSettings(props: { readonly isProjectScope: boolean 
     Math.max(1, Math.floor(settings.kodoSubAgentsMaxWorkers)),
   );
   return (
-    <SettingsSection {...searchableSetting("sub-agents")}>
+    <SettingsSection {...setting("sub-agents")}>
       <SettingsRow
         serverScoped
         settingKeys={["kodoSubAgentsDefault"]}
@@ -50,7 +51,7 @@ export function KodoSubAgentsSettings(props: { readonly isProjectScope: boolean 
         resetAction={
           settings.kodoSubAgentsDefault ? (
             <SettingResetButton
-              label="Sub-agents default"
+              ariaLabel="Reset Sub-agents default to default"
               tooltip="Reset Sub-agents to off"
               onClick={() => updateSettings({ kodoSubAgentsDefault: false })}
             />
@@ -70,12 +71,12 @@ export function KodoSubAgentsSettings(props: { readonly isProjectScope: boolean 
           serverScoped
           settingKeys={["kodoSubAgentsMaxWorkers"]}
           mixed={mixedMax}
-          {...searchableSetting("sub-agents-max-workers")}
+          {...setting("sub-agents-max-workers")}
           description={`How many workers one lead may have running at once, 1 to ${KODO_SUB_AGENTS_MAX_WORKERS_LIMIT}. A turn can start at most 8 in all.`}
           resetAction={
             mixedMax || maxWorkers !== KODO_SUB_AGENTS_DEFAULT_MAX_WORKERS ? (
               <SettingResetButton
-                label="live worker limit"
+                ariaLabel="Reset live worker limit to default"
                 onClick={() =>
                   updateSettings({ kodoSubAgentsMaxWorkers: KODO_SUB_AGENTS_DEFAULT_MAX_WORKERS })
                 }
@@ -113,12 +114,12 @@ export function KodoSubAgentsSettings(props: { readonly isProjectScope: boolean 
           serverScoped
           settingKeys={["kodoQuietAfterMinutes"]}
           mixed={mixedQuiet}
-          {...searchableSetting("sub-agents-quiet-after")}
+          {...setting("sub-agents-quiet-after")}
           description="Minutes a running worker may show no activity before it is marked quiet. Time waiting for your answer does not count. 0 turns it off. A quiet worker is only flagged, never stopped."
           resetAction={
             mixedQuiet || quietMinutes !== KODO_QUIET_DEFAULT_MINUTES ? (
               <SettingResetButton
-                label="quiet worker time"
+                ariaLabel="Reset quiet worker time to default"
                 onClick={() =>
                   updateSettings({ kodoQuietAfterMinutes: KODO_QUIET_DEFAULT_MINUTES })
                 }

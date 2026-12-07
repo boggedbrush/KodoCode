@@ -69,12 +69,17 @@ export class GitHubApiNotFoundError extends Schema.TaggedError<GitHubApiNotFound
   {
     host: Schema.String,
     operation: Schema.String,
+    githubErrors: Schema.optionalKey(Schema.Array(Schema.String)),
     /** The source of the credential the refused request carried, when known. */
     credential: Schema.optionalKey(GitHubCredentials.GitHubCredentialSource),
   },
 ) {
   override get message(): string {
-    return "GitHub could not find the requested resource, or the credential cannot see it.";
+    const missing =
+      "GitHub could not find the requested resource, or the credential cannot see it.";
+    return this.githubErrors !== undefined && this.githubErrors.length > 0
+      ? `${missing} GitHub said: ${this.githubErrors.join("; ")}`
+      : missing;
   }
 }
 
@@ -94,6 +99,12 @@ export class GitHubApiResponseError extends Schema.TaggedError<GitHubApiResponse
       : `GitHub returned HTTP ${this.status}.`;
   }
 }
+
+/** GraphQL reports a refusal as typed errors on an HTTP 200. */
+export const isForbiddenResponse = (error: GitHubApiResponseError): boolean =>
+  error.status === 403 ||
+  (error.githubErrorTypes?.includes("FORBIDDEN") === true &&
+    error.githubErrorTypes.every((type) => type === "FORBIDDEN" || type === "NOT_FOUND"));
 
 export type GitHubApiError =
   | GitHubCredentials.GitHubCredentialUnavailableError

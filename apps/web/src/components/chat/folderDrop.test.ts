@@ -1,8 +1,4 @@
-import {
-  BearerConnectionTarget,
-  RelayConnectionTarget,
-  SshConnectionTarget,
-} from "@t3tools/client-runtime/connection";
+import { BearerConnectionTarget, SshConnectionTarget } from "@t3tools/client-runtime/connection";
 import { EnvironmentId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -19,6 +15,7 @@ const thinClient = {
   environmentId,
   primaryEnvironmentId: null,
   isDesktopRenderer: true,
+  primaryRunsInWsl: false,
 };
 
 describe("folderDropTarget", () => {
@@ -32,6 +29,17 @@ describe("folderDropTarget", () => {
         connection: null,
       },
       "local",
+    ],
+    [
+      "the bundled primary running in WSL",
+      {
+        ...thinClient,
+        localEnvironmentDisabled: false,
+        primaryEnvironmentId: environmentId,
+        primaryRunsInWsl: true,
+        connection: null,
+      },
+      { wslBackendId: "primary" },
     ],
     [
       "a saved loopback server on desktop",
@@ -50,8 +58,8 @@ describe("folderDropTarget", () => {
     ],
     [
       "a desktop WSL backend",
-      { ...thinClient, connection: savedServer("http://127.0.0.1:3774", "local:wsl-ubuntu") },
-      "remote",
+      { ...thinClient, connection: savedServer("http://127.0.0.1:3774", "local:wsl:Ubuntu") },
+      { wslBackendId: "wsl:Ubuntu" },
     ],
     [
       "an SSH forward on loopback",
@@ -64,19 +72,7 @@ describe("folderDropTarget", () => {
       },
       "remote",
     ],
-    [
-      "a relay connection",
-      {
-        ...thinClient,
-        connection: {
-          target: new RelayConnectionTarget(base),
-          httpBaseUrl: "https://relay.t3.codes",
-        },
-      },
-      "remote",
-    ],
-    ["an unprepared connection", { ...thinClient, connection: null }, "remote"],
   ] as const)("targets %s", (_name, input, expected) => {
-    expect(folderDropTarget(input)).toBe(expected);
+    expect(folderDropTarget(input)).toEqual(expected);
   });
 });

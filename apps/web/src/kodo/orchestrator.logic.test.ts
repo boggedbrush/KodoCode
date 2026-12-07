@@ -1,4 +1,5 @@
-import { filterSidebarV2VisibleThreads, isSidebarHiddenThread } from "../components/Sidebar.logic";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
+import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -50,18 +51,22 @@ describe("the sidebar's lists and the Orchestrator's workers", () => {
     }) as never;
 
   it("lists a worker of the Orchestrator and hides any other subagent under its parent", () => {
-    expect(isSidebarHiddenThread(thread("w", "kodo-orchestrator", "subagent"))).toBe(false);
-    expect(isSidebarHiddenThread(thread("w2", "kodo-orchestrator-2", "subagent"))).toBe(false);
-    expect(isSidebarHiddenThread(thread("s", "ordinary-thread", "subagent"))).toBe(true);
-    const listed = filterSidebarV2VisibleThreads(
-      [
-        thread("w", "kodo-orchestrator", "subagent"),
-        thread("s", "ordinary-thread", "subagent"),
-        thread("f", "ordinary-thread", "fork"),
-      ],
-      null,
-      new Set(),
-    );
+    const hidden = (entry: ReturnType<typeof thread>) => {
+      const { id, environmentId, lineage } = entry as unknown as {
+        id: string;
+        environmentId: string;
+        lineage: Parameters<typeof isShownUnderParent>[1];
+      };
+      return isShownUnderParent({ environmentId, threadId: id } as never, lineage, new Set());
+    };
+    expect(hidden(thread("w", "kodo-orchestrator", "subagent"))).toBe(false);
+    expect(hidden(thread("w2", "kodo-orchestrator-2", "subagent"))).toBe(false);
+    expect(hidden(thread("s", "ordinary-thread", "subagent"))).toBe(true);
+    const listed = filterVisibleThreadListThreads([
+      thread("w", "kodo-orchestrator", "subagent"),
+      thread("s", "ordinary-thread", "subagent"),
+      thread("f", "ordinary-thread", "fork"),
+    ]);
     expect(listed.map((entry) => (entry as { id: string }).id)).toEqual(["w", "f"]);
   });
 });

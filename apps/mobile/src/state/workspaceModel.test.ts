@@ -1,4 +1,4 @@
-import type { EnvironmentShellSummary } from "@t3tools/client-runtime/state/shell";
+import { type EnvironmentShellSummary } from "@t3tools/client-runtime/state/shell";
 import {
   BearerConnectionProfile,
   BearerConnectionTarget,
@@ -45,6 +45,7 @@ function environment(
       traceId: phase === "error" ? "trace-1" : null,
     },
     serverConfig: null,
+    refusedRouteIds: [],
   };
 }
 

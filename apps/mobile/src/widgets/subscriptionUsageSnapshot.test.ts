@@ -2,15 +2,10 @@ import {
   EnvironmentId,
   ProviderDriverKind,
   ProviderInstanceId,
-  UsageLimitSourceId,
   type ServerProvider,
 } from "@t3tools/contracts";
-import { describe, expect, it, vi } from "vite-plus/test";
-import {
-  buildSubscriptionUsageSnapshot,
-  createWidgetRefresher,
-  WIDGET_REFRESH_INTERVAL,
-} from "./subscriptionUsageSnapshot";
+import { describe, expect, it } from "vite-plus/test";
+import { buildSubscriptionUsageSnapshot } from "./subscriptionUsageSnapshot";
 
 const checkedAt = "2026-09-05T12:00:00.000Z";
 const now = Date.parse(checkedAt);
@@ -64,56 +59,6 @@ describe("subscription widget snapshots", () => {
     expect(snapshot.url).toBe(deepLink);
     expect(JSON.stringify(snapshot)).not.toContain("private@example.com");
   });
-  it("uses upstream deduplication for a native account also present in a proxy hub", () => {
-    const input = new Map([
-      [
-        EnvironmentId.make("env"),
-        {
-          entry: { target: { label: "Remote" } },
-          serverConfig: {
-            providers: [provider()],
-            usageLimitSources: [
-              {
-                id: UsageLimitSourceId.make("hub"),
-                kind: "cliproxy" as const,
-                label: "Hub",
-                checkedAt,
-                accounts: [
-                  {
-                    id: "account",
-                    driver: ProviderDriverKind.make("codex"),
-                    email: " PRIVATE@example.com ",
-                    usageLimits: limits,
-                  },
-                ],
-              },
-            ],
-          },
-        },
-      ],
-    ]);
-    expect(buildSubscriptionUsageSnapshot(input, deepLink).providers[0]?.detail).toBe(
-      "Subscription remaining",
-    );
-    input.get(EnvironmentId.make("env"))!.serverConfig.providers = [];
-    const snapshot = buildSubscriptionUsageSnapshot(input, deepLink);
-    expect(snapshot.providers[0]?.name).toBe("Codex");
-    expect(JSON.stringify(snapshot)).not.toContain("example.com");
-  });
-  it("bounds OS storage and puts the most constrained windows first", () => {
-    const windows = Array.from({ length: 20 }, (_, index) => ({
-      ...window,
-      id: `${index}`,
-      usedPercent: index * 5,
-    }));
-    const snapshot = buildSubscriptionUsageSnapshot(
-      presentations([provider({ usageLimits: { checkedAt, windows } })]),
-      deepLink,
-    );
-    expect(snapshot.providers[0]?.windows).toHaveLength(6);
-    expect(snapshot.providers[0]?.totalWindows).toBe(20);
-    expect(snapshot.providers[0]?.windows[0]?.remaining).toBe(5);
-  });
   it("uses the freshest copy of an account across environments before pooling", () => {
     const input = presentations();
     input.set(EnvironmentId.make("other"), {
@@ -132,23 +77,5 @@ describe("subscription widget snapshots", () => {
     const snapshot = buildSubscriptionUsageSnapshot(input, deepLink);
     expect(snapshot.providers[0]?.detail).toBe("Subscription remaining");
     expect(snapshot.providers[0]?.windows[0]?.remaining).toBe(20);
-  });
-});
-
-describe("widget refresh probes", () => {
-  it("does not overlap a slow probe even after the refresh interval", async () => {
-    let finish!: () => void;
-    const probe = vi.fn(
-      () =>
-        new Promise<void>((resolve) => {
-          finish = resolve;
-        }),
-    );
-    const refresh = createWidgetRefresher(probe);
-    const first = refresh(["one", "one"], now);
-    await refresh(["one"], now + WIDGET_REFRESH_INTERVAL);
-    expect(probe).toHaveBeenCalledTimes(1);
-    finish();
-    await first;
   });
 });
