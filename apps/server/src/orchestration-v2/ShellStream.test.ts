@@ -221,7 +221,13 @@ describe("omitIdleSubagentShells", () => {
     expect(omitIdleSubagentShells(threads).map((thread) => thread.id)).toEqual(["root"]);
     expect(
       shouldPublishShellApplicationEvent(
-        { event: { threadId: "idle", type: "turn-item.updated" } } as ApplicationStoredEvent,
+        {
+          event: {
+            threadId: "idle",
+            type: "turn-item.updated",
+            payload: { type: "assistant_message" },
+          },
+        } as ApplicationStoredEvent,
         new Set(["idle"]),
       ),
     ).toBe(false);

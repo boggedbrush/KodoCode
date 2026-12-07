@@ -70,9 +70,7 @@ const isGtMsgTag = (tag: ts.LeftHandSideExpression): boolean =>
   (ts.isIdentifier(tag) && tag.text === "msg") ||
   (ts.isCallExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === "msg");
 
-const isDirectGtMsgCall = (
-  node: ts.Node,
-): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
+const isDirectGtMsgCall = (node: ts.Node): boolean =>
   (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
   ts.isCallExpression(node.parent) &&
   ts.isIdentifier(node.parent.expression) &&

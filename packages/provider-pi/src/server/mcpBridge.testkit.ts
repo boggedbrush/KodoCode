@@ -63,6 +63,7 @@ export async function loadMcpBridge(
     readonly allowsTool?: (name: string) => boolean;
     readonly runtimeMode?: string;
     readonly modeRestriction?: string;
+    readonly builtinTools?: ReadonlyArray<string>; // KODO: mode-launch-restriction
     readonly inputSchema?: Record<string, unknown>;
   } = {},
 ) {
@@ -165,6 +166,11 @@ export async function loadMcpBridge(
       },
       getAllTools: () => [
         ...tools.map((tool) => ({ name: tool.name, sourceInfo: { path: bridgeSourcePath } })),
+        // KODO: mode-launch-restriction
+        ...(options.builtinTools ?? []).map((name) => ({
+          name,
+          sourceInfo: { source: "builtin", path: `builtin:${name}` },
+        })),
         ...(options.toolSearchAvailable &&
         !options.toolSearchDisabled &&
         (options.allowsTool?.("tool_search") ?? true)

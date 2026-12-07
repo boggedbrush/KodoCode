@@ -264,7 +264,8 @@ export const assertFullAccess = (context: Caller, message: string) =>
 export const assertBroadestAccess = (context: Caller, what: string) => {
   const broadest = context.scope.runtimeModeCeiling ?? "full-access";
   return !isRuntimeModeAbove(broadest, context.limits.runtimeMode) &&
-    kodoInteractionModeRank(context.limits.interactionMode) === 1
+    kodoInteractionModeRank(context.limits.interactionMode) === 1 &&
+    context.caller?.kodoLead == null // KODO: delegation-policy - a lead only delegates
     ? Effect.void
     : Effect.fail(
         new OrchestratorMcpFailure({

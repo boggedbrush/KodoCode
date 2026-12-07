@@ -762,7 +762,12 @@ describe("Pi read-only Kodo modes", () => {
   ) => Promise<{ block: true; reason: string } | undefined>;
 
   const load = async (modeRestriction: string, runtimeMode = "approval-required") => {
-    const bridge = await loadMcpBridge({ modern: true, runtimeMode, modeRestriction });
+    const bridge = await loadMcpBridge({
+      modern: true,
+      runtimeMode,
+      modeRestriction,
+      builtinTools: ["read", "grep", "find", "ls"],
+    });
     const confirmations: string[] = [];
     const ctx = {
       ui: {

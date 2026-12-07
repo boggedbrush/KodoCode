@@ -165,9 +165,9 @@ export default {
     {
       id: "evals-readme-prompt-enhance-row",
       files: ["evals/README.md"],
-      find: "ves its meaning.             |\n| [test-signal](test-signal/)       ",
+      find: "ves its meaning.             |\n| [test-signal](test-signal/)               ",
       replace:
-        "ves its meaning.             |\n| [prompt-enhance](prompt-enhance/) | Whether the composer Enhance rewrite keeps the task and every attached reference intact.             |\n| [test-signal](test-signal/)       ",
+        "ves its meaning.             |\n| [prompt-enhance](prompt-enhance/)         | Whether the composer Enhance rewrite keeps the task and every attached reference intact.             |\n| [test-signal](test-signal/)               ",
       expect: 1,
       why: "Lists the Kodo prompt-enhance eval in the evals table",
     },
@@ -605,6 +605,10 @@ export default {
     {
       file: "packages/client-runtime/src/state/resumeThread.ts",
       hooks: ["thread-mode-type", "mode-preserve"],
+    },
+    {
+      file: "packages/provider-pi/src/server/mcpBridge.testkit.ts",
+      hooks: ["mode-launch-restriction"],
     },
     { file: "apps/mobile-nitro/src/state/threadRun.ts", hooks: ["mode-preserve"] },
     { file: "apps/server/src/project/AgentSessionImporter.ts", hooks: ["thread-mode-type"] },
@@ -1619,6 +1623,7 @@ export default {
       "apps/web/src/kodo/shortcuts.logic.test.ts",
       "apps/web/src/keybindings.test.ts",
       "apps/web/src/components/settings/KeybindingsSettings.logic.test.ts",
+      "apps/web/src/components/chat/composerCommandKey.test.ts",
       "apps/desktop/src/wsl/DesktopWslBackend.test.ts",
       "packages/client-runtime/src/state/resumeThread.test.ts",
       "apps/mobile/src/state/thread-outbox.test.ts",

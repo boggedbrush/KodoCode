@@ -379,10 +379,14 @@ export const afterForwarding = <P, A, E, R, E2, R2>(
   declaration: Declaration<(params: P) => Effect.Effect<A, E, R>>,
   forwarded: Forwarded<P, A, E2, R2>,
 ) =>
-  declare(
-    checkedHandler(declaration) as (params: P) => Effect.Effect<A, E | E2, R | R2>,
-    remoteCheckOf(declaration) as RemoteCheck<P> | undefined,
-    forwarded,
+  refusesWhenAnyRefuses(
+    // KODO: mode-read-only-tools
+    declare(
+      checkedHandler(declaration) as (params: P) => Effect.Effect<A, E | E2, R | R2>,
+      remoteCheckOf(declaration) as RemoteCheck<P> | undefined,
+      forwarded,
+    ),
+    [declaration],
   );
 
 const fullAccessRequired =
