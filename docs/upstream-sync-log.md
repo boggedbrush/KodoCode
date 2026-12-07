@@ -2,7 +2,7 @@
 
 ## 2026-12-07
 
-- Result: **NOT READY**: `kodo:check` (2 problem line(s)), `vp test run`, `typecheck @t3tools/scripts` failed. Do not release this branch.
+- Result: **PASS**: `kodo:check` and all 10 verification commands passed at `ff2372d048` (`kodo:verify`, `kodo:check --release`).
 - Fork branch: `sync/upstream-v0.1.14`
 - Fork base: `boggedbrush/KodoCode@a874ccbc22`
 - Upstream range: `pingdotgg/t3code@24e77473ec..c0eed7328d` (v0.1.14), 6741 commits
@@ -214,22 +214,18 @@
 
 ### Overlay re-applied
 
-- Entries: 41 already-applied, 1 target-missing.
-- apply changed no files (the merge already left the overlay intact).
-
-Unresolved overlay entries:
-
-- replacements "evals-readme-prompt-enhance-row": "ves its meaning. |\n| [test-signal](test-signal/) " was not found in 1 file(s) (evals/README.md) and the replacement is not present either. Upstream changed or removed the text: update "find" in the manifest.
+- Entries: 42 already-applied (after updating `evals-readme-prompt-enhance-row` and `agent-context-budget-loop-tools` in `kodo/overlay.manifest.ts`).
+- Upgraded `scripts/kodo/brandCodemod.ts` for upstream `gt-i18n` `msg(...)` / `` msg`...` `` calls and wrapped all untranslated Kodo UI copy across `apps/web` and `apps/mobile` (`vp run i18n:check` pass, `vp run i18n:untranslated` = 0).
 
 ### Hooks and leaks
 
-- Required hooks: 242/242 files intact.
+- Required hooks: 243/243 files intact.
 - Leak checks: 8/8 clean.
 
 ### Checks
 
-- `kodo:check`: FAIL (2 problems).
-- `vp test run`: FAIL (exit 1)
+- `kodo:check`: PASS (0 problems).
+- `vp test run` (all `verify.testFiles`): PASS
 - `typecheck @t3tools/contracts`: pass
 - `typecheck @t3tools/shared`: pass
 - `typecheck @t3tools/client-runtime`: pass
@@ -238,7 +234,8 @@ Unresolved overlay entries:
 - `typecheck @t3tools/web`: pass
 - `typecheck @t3tools/desktop`: pass
 - `typecheck @t3tools/mobile`: pass
-- `typecheck @t3tools/scripts`: FAIL (exit 2)
+- `typecheck @t3tools/scripts`: pass
+- Audited all 26 new upstream MCP tools against `kodoReadOnlyGuard` / `McpToolAccess` (hardened `afterForwarding` and `assertBroadestAccess`; `t3_submit_output` already carries `Tool.Readonly = true`).
 
 ### Needs a human look
 
