@@ -2999,8 +2999,11 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     // electron-updater replaces an installed AppImage in place only when its name has no x.y.z version.
     if (buildConfig.publish) {
       buildConfig.appImage = {
+        // KODO: brand-artifact-name - keep Kodo's version-free AppImage name when publishing
         artifactName:
-          updateChannel === "nightly" ? "T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}",
+          updateChannel === "nightly"
+            ? `${APP_FILE_NAME}-Nightly-\${arch}.\${ext}`
+            : `${APP_FILE_NAME}-\${arch}.\${ext}`,
       };
     }
     buildConfig.deb = {

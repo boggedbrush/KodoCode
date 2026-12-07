@@ -25,7 +25,9 @@ function ShiftTabComposer(props: {
   const handler = (key: string, event: KeyboardEvent) =>
     composerCommandKeyHandler({
       keybindings: [],
+      getShortcutContext: () => ({ terminalFocus: false, terminalOpen: false }),
       sendShortcut: "enter",
+      composerRichTextEnabled: true,
       routeKind: "server",
       phase: "ready",
       canSteer: true,

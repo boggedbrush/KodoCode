@@ -1176,8 +1176,12 @@ export default {
     { file: "packages/client-runtime/src/state/threadShell.ts", hooks: ["orchestrator-hidden"] },
     { file: "apps/web/src/components/ThreadRouteView.tsx", hooks: ["orchestrator-hidden"] },
     {
-      file: "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
-      hooks: ["approval-detail-browser"],
+      file: "apps/server/src/orchestration-v2/ProviderTurnControlService.test.ts",
+      hooks: ["mode-instructions"],
+    },
+    {
+      file: "apps/desktop/src/preview/BrowserSession.test.ts",
+      hooks: ["brand-desktop-test"],
     },
     {
       file: "packages/contracts/src/clientRpcPermissions.ts",
@@ -1729,6 +1733,8 @@ export default {
       "packages/provider-opencode/src/server/adapter.test.ts",
       "packages/provider-pi/src/server/mcpExtensionSource.test.ts",
       "packages/provider-pi/src/server/mcpInjection.test.ts",
+      "apps/server/src/orchestration-v2/ProviderTurnControlService.test.ts",
+      "apps/desktop/src/preview/BrowserSession.test.ts",
       "scripts/build-desktop-artifact.test.ts",
       "scripts/kodo/brandCodemod.test.ts",
       "scripts/kodo/conflicts.test.ts",
@@ -1741,10 +1747,6 @@ export default {
       "scripts/kodo/syncLog.test.ts",
     ],
     testExempt: [
-      {
-        file: "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
-        why: "The approval detail integration test needs Chromium and runs in the web browser suite.",
-      },
       {
         file: "apps/web/src/components/chat/composerCommandKey.shiftTab.browser.test.tsx",
         why: "Browser-project test: needs a Chromium build, so it is not in the sync's node run; the web package test script runs it (`vp test run --project browser` in apps/web).",

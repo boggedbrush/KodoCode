@@ -8922,7 +8922,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       loopStage: kodoLoopDecision.type === "stage" ? kodoLoopDecision.stage : undefined, // KODO: loop-stage
       // A goal command that stops the active run goes first, so nothing queued is ahead of it.
       queueTail:
-        shouldQueue && queuedRunStop === undefined ? kodoQueueTailRun(projection) : undefined,
+        shouldQueue &&
+        queueBehindRun !== steerFollowUpSource &&
+        steerWhenReadyRunId === undefined &&
+        queuedRunStop === undefined
+          ? kodoQueueTailRun(projection)
+          : undefined,
       activeProviderThread,
     });
     modelSelection = kodoTurn.modelSelection;
