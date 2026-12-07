@@ -16,6 +16,7 @@ import {
   gitLines,
   gitNulList,
   gitOrThrow,
+  isAncestor,
   readTextIfExists,
   resolvePath,
   removeFileIfExists,
@@ -73,6 +74,7 @@ import {
 import { findTouchpoints, parseNameStatusZ, type UpstreamChange } from "./touchpoints.ts";
 import { findReviewItems, findRunLiteralsWithoutSnapshot } from "./reviewItems.ts";
 import { findVerifyCoverage } from "./verifyCoverage.ts";
+import { createUpstreamSnapshot, hasUpstreamSnapshot } from "./upstreamSnapshot.ts";
 
 export interface EngineContext {
   readonly root: string;
@@ -150,17 +152,15 @@ const readBaseFile = (ctx: EngineContext): UpstreamBase | undefined => {
 const commitExists = (root: string, rev: string): boolean =>
   git(root, ["rev-parse", "--verify", "--quiet", `${rev}^{commit}`]).status === 0;
 
-// The upstream commit the Kodo layer sits on: the recorded base when HEAD contains it, else the
-// newest fetched stable release HEAD contains. The layer is the diff from there to HEAD.
+// The layer is the diff from the recorded snapshot (or legacy shared base) to HEAD.
 export const layerBaseCommit = (ctx: EngineContext): string | undefined => {
-  const recorded = readBaseFile(ctx)?.commit;
-  if (
-    recorded !== undefined &&
-    commitExists(ctx.root, recorded) &&
-    git(ctx.root, ["merge-base", "--is-ancestor", recorded, "HEAD"]).status === 0
-  ) {
-    return recorded;
-  }
+  const recorded = readBaseFile(ctx);
+  if (recorded?.snapshot !== undefined)
+    return hasUpstreamSnapshot(ctx.root, recorded.commit, recorded.snapshot)
+      ? recorded.snapshot
+      : undefined;
+  if (recorded !== undefined && isAncestor(ctx.root, recorded.commit, "HEAD"))
+    return recorded.commit;
   const tag = detectBase(ctx).baseTag;
   return tag === undefined ? undefined : upstreamTagRef(tag);
 };
@@ -174,7 +174,9 @@ const verifyProblems = (
   const base = layerBaseCommit(ctx);
   const io = createFsIo(ctx.root);
   const exists = (path: string) => io.readBytes(path) !== undefined;
-  if (base === undefined) {
+  if (base === undefined && readBaseFile(ctx)?.snapshot !== undefined) {
+    problems.push("the recorded upstream snapshot is invalid or is not in HEAD's history.");
+  } else if (base === undefined) {
     warnings.push(
       "cannot tell which test files the Kodo layer touches: no recorded upstream base in HEAD's history. Run `kodo:status` to fetch upstream tags.",
     );
@@ -255,6 +257,12 @@ const releaseGateFailures = (ctx: EngineContext, baseWarnings: ReadonlyArray<str
     failures.push(`${baseFile} is missing; run kodo:status --record, then kodo:verify`);
   } else if (recorded.tag === undefined) {
     failures.push(`${baseFile} records an unreleased upstream commit, not a stable release`);
+  } else if (
+    recorded.snapshot !== undefined
+      ? !hasUpstreamSnapshot(ctx.root, recorded.commit, recorded.snapshot)
+      : !isAncestor(ctx.root, recorded.commit, "HEAD")
+  ) {
+    failures.push(`${baseFile} does not name an upstream base in HEAD's history`);
   } else if (recorded.verified === undefined) {
     failures.push(
       `${baseFile} has no verification marker: the sync's check or verification failed or was skipped. Fix it, then run kodo:verify`,
@@ -302,7 +310,12 @@ export const runVerify = (ctx: EngineContext): { exitCode: number } => {
       writeText(
         ctx.root,
         baseFile,
-        renderUpstreamBase({ tag: recorded.tag, commit: recorded.commit, synced: recorded.synced }),
+        renderUpstreamBase({
+          tag: recorded.tag,
+          commit: recorded.commit,
+          synced: recorded.synced,
+          ...(recorded.snapshot === undefined ? {} : { snapshot: recorded.snapshot }),
+        }),
       );
       log(`Removed the stale verification marker from ${baseFile}.`);
     }
@@ -376,6 +389,7 @@ interface SyncState {
   readonly ref: string;
   readonly rangeFrom: string;
   readonly rangeTo: string;
+  readonly snapshot: string;
   readonly commitCount: number;
   readonly forkBase: string;
   // The stable release tag being synced to, when the ref is one.
@@ -532,32 +546,48 @@ const startSync = (ctx: EngineContext, options: SyncOptions): SyncOutcome => {
     );
   }
   const rangeTo = resolved.stdout.trim();
-  const base = git(root, ["merge-base", "HEAD", rangeTo]);
-  if (base.status !== 0) {
-    return refuse(ctx, `REFUSED: HEAD and ${ref} share no history (no merge base).`);
+  const recorded = readBaseFile(ctx);
+  const prior =
+    recorded?.snapshot === undefined
+      ? undefined
+      : { commit: recorded.commit, snapshot: recorded.snapshot };
+  if (prior !== undefined && !hasUpstreamSnapshot(root, prior.commit, prior.snapshot)) {
+    return refuse(ctx, "REFUSED: the recorded upstream snapshot is invalid or missing from HEAD.");
   }
-  const rangeFrom = base.stdout.trim();
-  if (git(root, ["merge-base", "--is-ancestor", rangeTo, "HEAD"]).status === 0) {
+  if (isAncestor(root, rangeTo, prior?.commit ?? "HEAD")) {
     log(
       options.ref === undefined
         ? `Already on the latest stable release ${ref} (${short(rangeTo)}).`
-        : `Already up to date: ${ref} (${short(rangeTo)}) is contained in HEAD.`,
+        : `Already up to date: ${ref} (${short(rangeTo)}) is already included.`,
     );
     return { status: "up-to-date", exitCode: 0 };
+  }
+  if (prior !== undefined && !isAncestor(root, prior.commit, rangeTo)) {
+    return refuse(
+      ctx,
+      `REFUSED: ${ref} does not descend from the recorded upstream source ${short(prior.commit)}. Fetch upstream and check its release history.`,
+    );
+  }
+  const rangeFrom = prior?.commit ?? git(root, ["merge-base", "HEAD", rangeTo]).stdout.trim();
+  if (rangeFrom === "") {
+    return refuse(ctx, `REFUSED: HEAD and ${ref} share no history (no merge base).`);
   }
   const commitCount = Number(
     gitOrThrow(root, ["rev-list", "--count", `${rangeFrom}..${rangeTo}`]).trim(),
   );
 
-  if (options.dryRun) return dryRun(ctx, { ref, rangeFrom, rangeTo, commitCount });
+  const snapshot = createUpstreamSnapshot(root, rangeTo, prior?.snapshot ?? rangeFrom);
+  if (options.dryRun) return dryRun(ctx, { ref, rangeFrom, rangeTo, snapshot, commitCount });
 
   const forkBase = gitOrThrow(root, ["rev-parse", "HEAD"]).trim();
   const branch = freshBranchName(root, syncBranchBase(ref, ctx.today));
   gitOrThrow(root, ["switch", "-c", branch]);
   log(`Created branch ${branch} from ${originalBranch} (${short(forkBase)}).`);
-  log(`Merging ${ref} (${short(rangeTo)}), ${commitCount} commit(s) since ${short(rangeFrom)}...`);
+  log(
+    `Merging snapshot of ${ref} (${short(rangeTo)}), ${commitCount} upstream commit(s) since ${short(rangeFrom)}...`,
+  );
 
-  const merge = git(root, ["merge", "--no-commit", "--no-ff", rangeTo]);
+  const merge = git(root, ["merge", "--no-commit", "--no-ff", snapshot]);
   const unmerged = parseUnmergedIndex(gitOrThrow(root, ["ls-files", "-u", "-z"]));
   if (merge.status !== 0 && unmerged.length === 0) {
     git(root, ["merge", "--abort"]);
@@ -584,9 +614,10 @@ const startSync = (ctx: EngineContext, options: SyncOptions): SyncOutcome => {
     ref,
     rangeFrom,
     rangeTo,
+    snapshot,
     commitCount,
     forkBase,
-    ...(isStableTag(ref) ? { releaseTag: ref } : {}),
+    ...(releaseRef ? { releaseTag: ref } : {}),
     autoResolved,
     manual: manual.map((conflict) => conflict.path),
     followUps,
@@ -658,6 +689,18 @@ const resumeSync = (ctx: EngineContext, options: SyncOptions): SyncOutcome => {
     return refuse(
       ctx,
       `REFUSED: the sync is on branch ${state.branch} but ${current || "a detached HEAD"} is checked out.`,
+    );
+  }
+  const mergeHead = git(ctx.root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).stdout.trim();
+  if (
+    !state.snapshot ||
+    (mergeHead === ""
+      ? !isAncestor(ctx.root, state.snapshot, "HEAD")
+      : mergeHead !== state.snapshot)
+  ) {
+    return refuse(
+      ctx,
+      "REFUSED: the sync's snapshot is not being merged. Abort or restart the sync.",
     );
   }
   return finalize(ctx, state, options);
@@ -748,16 +791,14 @@ const finalize = (ctx: EngineContext, state: SyncState, options: SyncOptions): S
   }
 
   const baseFile = manifest.upstream.baseFile;
+  const newBase: UpstreamBase = {
+    tag: state.releaseTag,
+    commit: state.rangeTo,
+    snapshot: state.snapshot,
+    synced: ctx.today,
+  };
   if (baseFile !== undefined) {
-    writeText(
-      root,
-      baseFile,
-      renderUpstreamBase({
-        tag: state.releaseTag,
-        commit: state.rangeTo,
-        synced: ctx.today,
-      }),
-    );
+    writeText(root, baseFile, renderUpstreamBase(newBase));
   }
 
   log("");
@@ -792,9 +833,7 @@ const finalize = (ctx: EngineContext, state: SyncState, options: SyncOptions): S
       root,
       baseFile,
       renderUpstreamBase({
-        tag: state.releaseTag,
-        commit: state.rangeTo,
-        synced: ctx.today,
+        ...newBase,
         ...(!failed && options.verify
           ? { verified: { date: ctx.today, commit: verifiedCommit } }
           : {}),
@@ -895,7 +934,7 @@ const logReviewItems = (
 
 const dryRun = (
   ctx: EngineContext,
-  range: { ref: string; rangeFrom: string; rangeTo: string; commitCount: number },
+  range: { ref: string; rangeFrom: string; rangeTo: string; snapshot: string; commitCount: number },
 ): SyncOutcome => {
   const { root, manifest, log } = ctx;
   const changes = parseNameStatusZ(
@@ -917,7 +956,7 @@ const dryRun = (
     "-z",
     "--no-messages",
     "HEAD",
-    range.rangeTo,
+    range.snapshot,
   ]);
   log("");
   if (simulated.status === 0) {
@@ -1102,7 +1141,7 @@ const verifyUpstreamTag = (ctx: EngineContext, tag: string): TagVerification => 
 };
 
 export interface BaseInfo {
-  // Newest stable release contained in HEAD.
+  // Newest stable release included in the source snapshot or legacy history.
   readonly baseTag: string | undefined;
   // Upstream commits in HEAD beyond that release (a merged main), when upstream main is known.
   readonly unreleasedCount: number;
@@ -1110,9 +1149,21 @@ export interface BaseInfo {
 
 export const detectBase = (ctx: EngineContext): BaseInfo => {
   const { root, manifest } = ctx;
-  const baseTag = stableTagsNewestFirst(listTags(root)).find(
-    (tag) => git(root, ["merge-base", "--is-ancestor", upstreamTagRef(tag), "HEAD"]).status === 0,
-  );
+  const recorded = readBaseFile(ctx);
+  const tags = stableTagsNewestFirst(listTags(root));
+  if (recorded?.snapshot !== undefined) {
+    if (!hasUpstreamSnapshot(root, recorded.commit, recorded.snapshot)) {
+      return { baseTag: undefined, unreleasedCount: 0 };
+    }
+    const baseTag =
+      tags.find((tag) => isAncestor(root, upstreamTagRef(tag), recorded.commit)) ?? recorded.tag;
+    const count =
+      baseTag === undefined
+        ? undefined
+        : git(root, ["rev-list", "--count", recorded.commit, `^${upstreamTagRef(baseTag)}`]);
+    return { baseTag, unreleasedCount: count?.status === 0 ? Number(count.stdout.trim()) : 0 };
+  }
+  const baseTag = tags.find((tag) => isAncestor(root, upstreamTagRef(tag), "HEAD"));
   const upstreamMain = `${manifest.upstream.remote}/${manifest.upstream.branch}`;
   if (
     baseTag === undefined ||
@@ -1134,7 +1185,7 @@ const baseWarningsFor = (ctx: EngineContext): string[] => {
   const { baseTag, unreleasedCount } = detectBase(ctx);
   if (baseTag !== undefined && unreleasedCount > 0) {
     warnings.push(
-      `the fork is on an unreleased upstream base: ${unreleasedCount} upstream commit(s) beyond ${baseTag} (merged from ${ctx.manifest.upstream.remote}/${ctx.manifest.upstream.branch}). ${RELEASE_POLICY_SUMMARY}`,
+      `the fork is on an unreleased upstream base: ${unreleasedCount} upstream commit(s) beyond ${baseTag}. ${RELEASE_POLICY_SUMMARY}`,
     );
   }
   const baseFile = ctx.manifest.upstream.baseFile;
@@ -1168,13 +1219,11 @@ export const runStatus = (
   const { baseTag, unreleasedCount } = detectBase(ctx);
   const dateOf = (tag: string) =>
     git(root, ["log", "-1", "--format=%cs", upstreamTagRef(tag)]).stdout.trim();
-  const recordedText = manifest.upstream.baseFile
-    ? readTextIfExists(root, manifest.upstream.baseFile)
-    : undefined;
-  const recorded = recordedText === undefined ? undefined : parseUpstreamBase(recordedText);
+  const recorded = readBaseFile(ctx);
+  const date = baseTag === undefined ? "" : dateOf(baseTag);
 
   log(
-    `Current base: ${baseTag ?? "unknown (no stable upstream release in history)"}${baseTag ? ` (${dateOf(baseTag)})` : ""}${
+    `Current base: ${baseTag ?? "unknown (no stable upstream release in history)"}${date ? ` (${date})` : ""}${
       recorded
         ? `; recorded in ${manifest.upstream.baseFile}: ${recorded.tag ?? "unreleased"}, synced ${recorded.synced}`
         : ""
@@ -1196,16 +1245,26 @@ export const runStatus = (
       );
       return { exitCode: 1 };
     }
-    writeText(
-      root,
-      file,
-      renderUpstreamBase({
-        tag: baseTag,
-        commit: gitOrThrow(root, ["rev-parse", `${upstreamTagRef(baseTag)}^{commit}`]).trim(),
-        synced: ctx.today,
-      }),
-    );
-    log(`Recorded ${baseTag} in ${file}. Commit it.`);
+    if (recorded?.snapshot !== undefined && recorded.tag === baseTag) {
+      log(`${file} already records the ${baseTag} snapshot.`);
+    } else {
+      const commit = gitOrThrow(root, ["rev-parse", `${upstreamTagRef(baseTag)}^{commit}`]).trim();
+      if (recorded?.snapshot !== undefined && recorded.commit !== commit) {
+        log("REFUSED: the recorded snapshot does not match the stable release's commit.");
+        return { exitCode: 1 };
+      }
+      writeText(
+        root,
+        file,
+        renderUpstreamBase({
+          tag: baseTag,
+          commit,
+          synced: ctx.today,
+          ...(recorded?.snapshot === undefined ? {} : { snapshot: recorded.snapshot }),
+        }),
+      );
+      log(`Recorded ${baseTag} in ${file}. Commit it.`);
+    }
   }
   if (newest === undefined) {
     log(`Newest stable upstream release: none found for ${remote}.`);
@@ -1217,13 +1276,22 @@ export const runStatus = (
   );
 
   const newestRef = upstreamTagRef(newest);
-  const upToDate = git(root, ["merge-base", "--is-ancestor", newestRef, "HEAD"]).status === 0;
+  const source = recorded?.snapshot === undefined ? undefined : recorded.commit;
+  const upToDate = isAncestor(root, newestRef, source ?? "HEAD");
   if (upToDate) {
-    log(`Up to date: HEAD contains ${newest}. Nothing to update to.`);
+    log(`Up to date: Kodo already includes ${newest}. Nothing to update to.`);
   } else {
-    const from = baseTag
-      ? upstreamTagRef(baseTag)
-      : git(root, ["merge-base", "HEAD", newestRef]).stdout.trim();
+    const from =
+      source ??
+      (baseTag
+        ? upstreamTagRef(baseTag)
+        : git(root, ["merge-base", "HEAD", newestRef]).stdout.trim());
+    if (from === "" || !isAncestor(root, from, newestRef)) {
+      log(
+        "Cannot compare this release to the current upstream base. Fetch and check upstream history.",
+      );
+      return { exitCode: 1 };
+    }
     const count = gitOrThrow(root, ["rev-list", "--count", `${from}..${newestRef}`]).trim();
     log(
       `Update available: ${count} upstream commit(s) between ${baseTag ?? short(from)} and ${newest}.`,

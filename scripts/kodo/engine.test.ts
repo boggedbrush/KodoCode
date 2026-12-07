@@ -15,8 +15,9 @@ import {
   type SyncOptions,
 } from "./engine.ts";
 import { git, gitOrThrow, runCommand } from "./git.ts";
-import { UPSTREAM_TAG_REFSPEC } from "./releases.ts";
+import { parseUpstreamBase, renderUpstreamBase, UPSTREAM_TAG_REFSPEC } from "./releases.ts";
 import { makeManifest } from "./testing.ts";
+import { createUpstreamSnapshot } from "./upstreamSnapshot.ts";
 
 const sandboxes: string[] = [];
 afterAll(() => {
@@ -203,6 +204,13 @@ describe("kodo sync", () => {
     );
     assert.strictEqual(gitOrThrow(fx.fork, ["rev-parse", "HEAD~3"]).trim(), kodoHead);
     assert.strictEqual(head(fx.fork) === kodoHead, false);
+    // A sync gets the exact release tree without bringing its original authors into Kodo history.
+    const source = head(fx.upstream);
+    assert.strictEqual(git(fx.fork, ["merge-base", "--is-ancestor", source, "HEAD"]).status, 1);
+    assert.strictEqual(
+      gitOrThrow(fx.fork, ["rev-parse", "HEAD~2^2^{tree}"]).trim(),
+      gitOrThrow(fx.upstream, ["rev-parse", `${source}^{tree}`]).trim(),
+    );
     // The original branch was not touched and nothing was pushed.
     assert.strictEqual(gitOrThrow(fx.fork, ["rev-parse", "kodo"]).trim(), kodoHead);
     assert.deepStrictEqual(fx.executed, [
@@ -619,10 +627,51 @@ describe("kodo release policy", () => {
     assert.strictEqual(second.status, "completed");
     assert.strictEqual(second.branch, "sync/upstream-v1.1.0");
     assert.include(read(fx.fork, "kodo/upstream-base.txt"), "tag: v1.1.0\n");
+    const base = parseUpstreamBase(read(fx.fork, "kodo/upstream-base.txt"));
+    assert.strictEqual(base?.commit, head(fx.upstream));
+    assert.isDefined(base?.snapshot);
+    assert.strictEqual(
+      git(fx.fork, ["merge-base", "--is-ancestor", head(fx.upstream), "HEAD"]).status,
+      1,
+    );
     const log = read(fx.fork, "docs/upstream-sync-log.md");
     assert.isTrue(log.indexOf("(v1.1.0)") < log.indexOf("(v1.0.0)"));
     assert.strictEqual(read(fx.fork, "c.txt"), "release two\n");
     assert.strictEqual(runSync(fx.ctx, SYNC).status, "up-to-date");
+  });
+
+  it("syncs from a Kodo snapshot with no shared ancestry with upstream", () => {
+    const fx = makeFixture(touchUpstream);
+    const source = gitOrThrow(fx.fork, ["rev-parse", "refs/upstream-tags/v0.9.0"]).trim();
+    const snapshot = createUpstreamSnapshot(fx.fork, source);
+    const baseFile = "kodo/upstream-base.txt";
+    write(
+      fx.fork,
+      baseFile,
+      renderUpstreamBase({ tag: "v0.9.0", commit: source, snapshot, synced: fx.ctx.today }),
+    );
+    gitOrThrow(fx.fork, ["add", baseFile]);
+    const tree = gitOrThrow(fx.fork, ["write-tree"]).trim();
+    const kodo = gitOrThrow(fx.fork, [
+      "commit-tree",
+      tree,
+      "-p",
+      snapshot,
+      "-m",
+      "Kodo layer",
+    ]).trim();
+    gitOrThrow(fx.fork, ["switch", "-c", "isolated-kodo", kodo]);
+    assert.strictEqual(git(fx.fork, ["merge-base", source, "HEAD"]).status, 1);
+
+    assert.strictEqual(runSync(fx.ctx, { ...SYNC, dryRun: true }).status, "dry-run");
+    assert.strictEqual(head(fx.fork), kodo);
+    assert.strictEqual(runSync(fx.ctx, SYNC).status, "completed");
+    assert.strictEqual(read(fx.fork, "README.md"), "release one\n");
+    assert.strictEqual(git(fx.fork, ["merge-base", head(fx.upstream), "HEAD"]).status, 1);
+    assert.strictEqual(runCheck(fx.ctx, { requireRelease: true }).exitCode, 0);
+    const recorded = read(fx.fork, baseFile);
+    assert.strictEqual(runStatus(fx.ctx, { fetch: false, record: true }).exitCode, 0);
+    assert.strictEqual(read(fx.fork, baseFile), recorded);
   });
 
   it("warns, without failing, when history holds upstream commits beyond the release", () => {
@@ -667,7 +716,7 @@ describe("kodo release policy", () => {
     runSync(fx.ctx, SYNC);
     fx.lines.length = 0;
     runStatus(fx.ctx, { fetch: true });
-    assert.include(fx.lines.join("\n"), "Up to date: HEAD contains v1.0.0");
+    assert.include(fx.lines.join("\n"), "Up to date: Kodo already includes v1.0.0");
   });
 
   it("status --record writes the base only on a release base", () => {
