@@ -636,8 +636,9 @@ it("offers Update for a signed-in agent whose version is broken, and keeps Conti
   ]);
   await using _screen = await mountWelcome();
   const claudeTile = [...document.querySelectorAll("button[data-kodo-agent-tile]")].find(
-    (element) => element.getAttribute("aria-label")?.startsWith("Claude Code"),
+    (element) => element.getAttribute("aria-label")?.startsWith("Claude"),
   ) as HTMLButtonElement | undefined;
+  expect(claudeTile).toBeDefined();
   await act(async () => claudeTile?.click());
   await vi.waitFor(() => expect(pageText()).toContain("Update Claude Code to 2.0 or later."));
   const update = [...document.querySelectorAll("a")].find(

@@ -12,7 +12,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       contains(github.event.pull_request.labels.*.name, '🚀 Mobile Continuous Deployment') &&
       (github.event.action != 'labeled' || github.event.label.name == '🚀 Mobile Continuous Deployment')
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ github.repository == 'boggedbrush/KodoCode' && 'ubuntu-24.04' || 'blacksmith-8vcpu-ubuntu-2404' }}
     concurrency:
       group: mobile-eas-preview-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -124,7 +124,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       contains(github.event.pull_request.labels.*.name, '🚀 Mobile Continuous Deployment') &&
       (github.event.action != 'labeled' || github.event.label.name == '🚀 Mobile Continuous Deployment')
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ github.repository == 'boggedbrush/KodoCode' && 'ubuntu-24.04' || 'blacksmith-8vcpu-ubuntu-2404' }}
     concurrency:
       group: mobile-eas-preview-android-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -270,7 +270,7 @@ jobs:
     name: Android preview client
     needs: android
     if: needs.android.outputs.build == 'true'
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ${{ github.repository == 'boggedbrush/KodoCode' && 'ubuntu-24.04' || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 60
     concurrency:
       # One build per fingerprint; a second PR with the same one finds the tag.
@@ -348,7 +348,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Mount build cache
-        if: steps.record.outputs.built != 'true'
+        if: steps.record.outputs.built != 'true' && github.repository != 'boggedbrush/KodoCode'
         uses: useblacksmith/stickydisk@v1
         with:
           key: ${{ github.repository }}-android-preview-build
@@ -361,7 +361,9 @@ jobs:
           rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
           # No daemon: nothing should hold the sticky disk open when it is committed.
           printf 'org.gradle.caching=true\norg.gradle.daemon=false\n' > "$GRADLE_USER_HOME/gradle.properties"
-          sudo sed -i 's|http://|https://|g' /etc/apt/blacksmith-ubuntu-mirrors.txt /etc/apt/sources.list.d/ubuntu.sources
+          if [[ -f /etc/apt/blacksmith-ubuntu-mirrors.txt ]]; then
+            sudo sed -i 's|http://|https://|g' /etc/apt/blacksmith-ubuntu-mirrors.txt /etc/apt/sources.list.d/ubuntu.sources
+          fi
           sudo apt-get update -qq && sudo apt-get install -y -qq ccache
           ccache --zero-stats
 
