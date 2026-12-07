@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@source "../../../web/src/kodo";
+@source "../../../web/src/components/ui";
+@source "../../../web/src/components/chat";
+@source "../../../web/src/components/WorkspaceBreadcrumb.tsx";
+@source "../../../web/src/components/DiffPanelShell.tsx";
+@source "../../../web/src/components/Icons.tsx";
+@import "../../../web/src/kodo.css";
+
+@custom-variant dark (&:is(.dark, .dark *));
+@custom-variant light (&:not(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-message: var(--message);
+  --color-message-foreground: var(--message-foreground);
+  --color-message-action: var(--message-action);
+  --color-message-action-foreground: var(--message-action-foreground);
+  --color-message-action-hover: var(--message-action-hover);
+  --color-secondary-label: var(--secondary-label);
+  --color-icon-muted: var(--icon-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-diff-addition: var(--diff-addition);
+  --color-diff-addition-foreground: var(--diff-addition-foreground);
+  --color-diff-deletion: var(--diff-deletion);
+  --color-diff-deletion-foreground: var(--diff-deletion-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-placeholder: var(--placeholder);
+  --shadow-composer: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-composer-dark: 0 14px 32px -18px rgb(0 0 0 / 75%);
+  --inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
+  --text-2xs: 0.6875rem;
+  --text-3xs: 0.625rem;
+  --text-4xs: 0.5625rem;
+  --text-5xs: 0.5rem;
+}
+
+/* Ensure headerbar chrome applies cleanly inside mounted surfaces */
+.kodo-surface header[data-chat-header] {
+  background: var(--toolbar-background);
+  box-shadow: 0 1px 0 var(--toolbar-border);
+}
+
+/* Portaled Base UI popups render under document.body outside .kodo-surface;
+   bind them to the active KODO_THEME portal tokens without overwriting outer marketing vars. */
+html[data-theme-id="kodo"]
+  :is([data-slot="menu-popup"], [data-slot="popover-popup"], [data-slot="select-popup"]) {
+  --popover: var(--kodo-portal-popover, #36363a);
+  --popover-foreground: var(--kodo-portal-popover-fg, #ffffff);
+  --foreground: var(--kodo-portal-fg, #ffffff);
+  --muted-foreground: var(--kodo-portal-muted-fg, #a8a8b2);
+  --accent: var(--kodo-portal-accent, rgb(255 255 255 / 8%));
+  --input: var(--kodo-portal-input, #3d3d42);
+  --border: var(--kodo-portal-border, rgb(255 255 255 / 10%));
+  --ring: var(--kodo-portal-ring, #8b78f0);
+  --adw-popover-border: var(--kodo-portal-adw-border, rgb(255 255 255 / 10%));
+  --adw-popover-shadow: var(
+    --kodo-portal-adw-shadow,
+    0 1px 3px 1px rgb(0 0 0 / 25%),
+    0 2px 14px 3px rgb(0 0 0 / 45%)
+  );
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--adw-popover-border);
+  box-shadow: var(--adw-popover-shadow);
+  font-family:
+    "Adwaita Sans", Cantarell, system-ui, "Inter Variable", Inter, "Noto Sans", "Segoe UI",
+    sans-serif;
+}
+
+html[data-theme-id="kodo"][data-kodo-surface-appearance="dark"]
+  :is([data-slot="menu-popup"], [data-slot="popover-popup"], [data-slot="select-popup"]) {
+  --mode-ask: #64b5f6;
+  --mode-plan: #c8954a;
+  --mode-code: #8b78f0;
+  --mode-review: #4db6ac;
+}
+
+html[data-theme-id="kodo"][data-kodo-surface-appearance="light"]
+  :is([data-slot="menu-popup"], [data-slot="popover-popup"], [data-slot="select-popup"]) {
+  --mode-ask: #1a6fc4;
+  --mode-plan: #8f5f12;
+  --mode-code: #5236cc;
+  --mode-review: #00796b;
+}

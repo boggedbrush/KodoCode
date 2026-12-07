@@ -1,44 +1,26 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { SITE_DISPLAY_NAME, SITE_NAME } from "../lib/site";
 ---
 
-<Layout title="Page not found | T3 Code" description="This page does not exist on t3.codes." noindex>
-  <section class="not-found container">
-    <p class="eyebrow">404</p>
-    <h1 class="display">This page does not exist.</h1>
-    <p class="not-found-lede">
-      t3.codes is the only official T3 Code website. Download builds from this site, GitHub releases,
-      or the app stores.
-    </p>
-    <div class="not-found-actions">
-      <a class="btn btn-primary btn-lg" href="/download">Download T3 Code</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+<Layout
+  title={`Page Not Found | ${SITE_NAME}`}
+  description="This page does not exist on kodocode.app."
+  noindex={true}
+>
+  <div class="not-found-wrap">
+    <div class="not-found-card">
+      <img src="/banner-logo.svg" alt={SITE_DISPLAY_NAME} />
+      <p class="label">404</p>
+      <h1>Page not found.</h1>
+      <p>
+        The page you requested does not exist on <a href="https://kodocode.app">kodocode.app</a>.
+        Head back to the homepage or grab the latest desktop installer.
+      </p>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href="/download">Download {SITE_DISPLAY_NAME}</a>
+        <a class="btn" href="/">Return Home</a>
+      </div>
     </div>
-  </section>
+  </div>
 </Layout>
-
-<style>
-  .not-found {
-    padding-top: 18vh;
-    padding-bottom: 18vh;
-    max-width: 720px;
-  }
-
-  .not-found h1 {
-    margin: 14px 0 18px;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-  }
-
-  .not-found-lede {
-    color: var(--fg-muted);
-    font-size: 1.05rem;
-    line-height: 1.7;
-  }
-
-  .not-found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
-  }
-</style>
