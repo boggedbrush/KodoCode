@@ -362,7 +362,7 @@ export default {
     {
       id: "agent-context-budget-loop-tools",
       file: "apps/server/src/provider/agentContextBudget.json",
-      set: [{ path: ["mcpToolListJsonBytes"], value: 51901 }],
+      set: [{ path: ["mcpToolListJsonBytes"], value: 51712 }],
     },
     {
       id: "root-kodo-scripts",
@@ -446,6 +446,7 @@ export default {
         "orchestrator-search",
         "linux-desktop-search",
         "compact-thread-list",
+        "prompt-enhance-preset",
       ],
     },
     { file: "apps/web/src/components/chat/useComposerSelection.ts", hooks: ["mode-models-send"] },
@@ -512,6 +513,7 @@ export default {
         "orchestrator-setting",
         "quiet-watch-setting",
         "compact-thread-list",
+        "prompt-enhance-preset",
       ],
     },
     {
@@ -541,6 +543,7 @@ export default {
         "sub-agents-settings",
         "orchestrator-settings",
         "linux-desktop-settings",
+        "prompt-enhance-preset",
       ],
     },
     { file: "apps/desktop/resources/installer.nsh", hooks: ["brand-product-names"] },

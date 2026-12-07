@@ -90,7 +90,14 @@ vi.mock(import("../../onboarding/firstRun"), async (original) => ({
 vi.mock(import("../../state/environments"), async (original) => ({
   ...(await original()),
   useEnvironments: (() => ({
-    environments: [{ environmentId: "primary", label: "primary" }],
+    environments: [
+      {
+        environmentId: "primary",
+        label: "primary",
+        connection: { phase: "connected" },
+        serverConfig: { scratchWorkspaceRoot: "/scratch" },
+      },
+    ],
   })) as never,
   usePrimaryEnvironmentId: (() => "primary") as never,
 }));
@@ -352,6 +359,7 @@ it("rechecks after project creation and can retry its history without recreating
   });
   await using _screen = await mountWelcome();
   await goToProjects();
+  expect(pageText()).toContain("Start without a project");
   await click("Import 2 projects and start");
   expect(state.createProject).toHaveBeenCalledOnce();
   await act(async () => {
@@ -655,7 +663,7 @@ it("offers Update for a signed-in agent whose version is broken, and keeps Conti
   ]);
   await using _screen = await mountWelcome("agents");
   const claudeTile = [...document.querySelectorAll("button[data-kodo-agent-tile]")].find(
-    (element) => element.getAttribute("aria-label")?.startsWith("Claude"),
+    (element) => element.getAttribute("aria-label")?.startsWith("Claude:"),
   ) as HTMLButtonElement | undefined;
   expect(claudeTile).toBeDefined();
   await act(async () => claudeTile?.click());
@@ -720,6 +728,7 @@ it("starts without importing when this connection cannot import projects", async
   await using _screen = await mountWelcome();
   await goToProjects();
   expect(pageText()).not.toContain("Review all");
+  expect(pageText()).not.toContain("Start without a project");
 
   await click("Start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
@@ -737,7 +746,15 @@ it("walks through the Story-First Discover steps and lands on Agents", async () 
 
   await click("Continue");
   await vi.waitFor(() => expect(pageText()).toContain("Sharper prompts in one click."));
-  await click("Vibe");
+  const vibe = await vi.waitFor(() => {
+    const button = [...document.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")].find(
+      (element) => element.textContent?.startsWith("Vibe"),
+    );
+    expect(button).toBeDefined();
+    return button!;
+  });
+  await act(async () => vibe.click());
+  await vi.waitFor(() => expect(vibe.getAttribute("aria-pressed")).toBe("true"));
 
   await click("Continue");
   await vi.waitFor(() => expect(pageText()).toContain("Hi, I'm Shō!"));

@@ -251,7 +251,15 @@ export function WelcomePage({
     goToStep("agents", { markSkipped: skipped });
   };
   const { scratchEnvironmentId, startScratchThread } = useScratchProject();
-  const scratchTargetEnvironmentId = scratchEnvironmentId(environmentId);
+  const scratchCandidateEnvironmentId = scratchEnvironmentId(environmentId);
+  // The server denies scratch creation without operate; gate before the click dismisses onboarding.
+  const canOperateScratchEnvironment = useEnvironmentScope(
+    scratchCandidateEnvironmentId,
+    AuthOrchestrationOperateScope,
+  );
+  const scratchTargetEnvironmentId = canOperateScratchEnvironment
+    ? scratchCandidateEnvironmentId
+    : null;
   // True from Start until the landing; leaving earlier would drop the import or the landing.
   const holdPageRef = useRef(false);
   useBlocker({

@@ -55,7 +55,7 @@ const SubAgentsStatus = Schema.Struct({
 
 const SubAgentsSetTool = Tool.make("t3_sub_agents_set", {
   description:
-    "Turn sub-agents on or off for another idle thread: its turns then delegate to workers instead of doing the work. Not for your own thread or the lead you work for, and not while a turn or loop runs there.",
+    "Turn sub-agents on or off for another idle thread, so its turns delegate to workers. Not for your own thread, your lead, or while a turn or loop runs there.",
   parameters: Schema.Struct({ threadId: ThreadId, enabled: Schema.Boolean }),
   success: SubAgentsStatus,
   failure: OrchestratorMcpFailure,
@@ -82,7 +82,7 @@ const SubAgentsStatusTool = Tool.make("t3_sub_agents_status", {
 
 const UsageStatusTool = Tool.make("t3_usage_status", {
   description:
-    "Read your usage before you delegate: each provider's limit windows (percent used, reset time), what this conversation has spent (you and workers), and the percent where delegation is refused. Read-only.",
+    "Read your usage before you delegate: each provider's limit windows (percent used, reset time), this conversation's spend (you and workers), and the percent where delegation is refused.",
   parameters: Tool.EmptyParams,
   success: KodoUsageStatus,
   failure: OrchestratorMcpFailure,
