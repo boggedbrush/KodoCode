@@ -25,7 +25,7 @@ type KodoReadError = { readonly _tag: string };
 /** What the ancestry walk reads of a thread: whether it leads, and what it runs under. */
 export interface KodoAncestryShell {
   readonly kodoLead?: { readonly kind: string } | null | undefined;
-  readonly lineage: {
+  readonly lineage?: {
     readonly parentThreadId: ThreadId | null;
     readonly relationshipToParent?: string | null | undefined;
   };
@@ -69,8 +69,8 @@ export const kodoThreadUnderLead = Effect.fn("KodoDelegation.underLead")(functio
   let current = yield* getShell(threadId);
   for (let depth = 0; current !== null && depth < MAX_ANCESTRY_DEPTH; depth += 1) {
     const delegated =
-      current.lineage.relationshipToParent === "subagent" || current.delegatedFrom != null;
-    const parentId = current.lineage.parentThreadId ?? current.delegatedFrom?.threadId ?? null;
+      current.lineage?.relationshipToParent === "subagent" || current.delegatedFrom != null;
+    const parentId = current.lineage?.parentThreadId ?? current.delegatedFrom?.threadId ?? null;
     if (!delegated || parentId === null || seen.has(parentId)) return false;
     seen.add(parentId);
     const parent: KodoAncestryShell | null = yield* getShell(parentId);
@@ -96,7 +96,7 @@ export const kodoThreadRunsUnder = Effect.fn("KodoDelegation.runsUnder")(functio
     seen.add(current);
     const shell: KodoAncestryShell | null = yield* getShell(current);
     if (shell === null) return false;
-    current = shell.lineage.parentThreadId ?? shell.delegatedFrom?.threadId ?? null;
+    current = shell.lineage?.parentThreadId ?? shell.delegatedFrom?.threadId ?? null;
   }
   return false;
 });

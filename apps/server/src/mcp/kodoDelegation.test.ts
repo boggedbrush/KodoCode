@@ -202,6 +202,7 @@ const run = <A, E>(
           ),
         assertProviderInstanceEnabled: () => Effect.void,
         isProviderInstanceEnabledForProject: () => Effect.succeed(true),
+        findAppOwnedTaskThreadId: () => Effect.succeed(null),
         getThreadShell: (id) => Effect.succeed((shells[id] ?? null) as never),
         listAppOwnedChildThreadIds: () =>
           Effect.suspend(() => {
@@ -283,7 +284,13 @@ const run = <A, E>(
             } as never),
           ),
       }),
-      ServerSettings.layerTest(world.settings ?? {}),
+      ServerSettings.layerTest({
+        providerInstances: {
+          [own]: { driver: ProviderDriverKind.make("claudeAgent"), enabled: true },
+          [slotInstance]: { driver: ProviderDriverKind.make("codex"), enabled: true },
+        },
+        ...world.settings,
+      }),
       Layer.mock(ProviderRegistry.ProviderRegistry)({
         getProviders: Effect.succeed(providers),
         refreshInstance: () => Effect.succeed(providers),
@@ -578,13 +585,15 @@ describe("limits on a lead's delegation", () => {
   it.effect("keeps create_threads for a thread that does not lead", () =>
     run({ mode: "code", leadSelection: selection, lead: false }, ({ service, dispatched }) =>
       Effect.gen(function* () {
-        yield* service
-          .createThreads(scope(leadId), {
-            threads: [{ prompt: "Another thread." }],
-            clientRequestId: "plain-threads",
-          })
-          // Reading the new thread back is not modelled; the dispatch is what shows it went ahead.
-          .pipe(Effect.ignoreCause);
+        yield* (
+          service
+            .createThreads(scope(leadId), {
+              threads: [{ prompt: "Another thread." }],
+              clientRequestId: "plain-threads",
+            })
+            // Reading the new thread back is not modelled; the dispatch is what shows it went ahead.
+            .pipe(Effect.ignoreCause)
+        );
         assert.isAbove((yield* Ref.get(dispatched)).length, 0);
       }),
     ),

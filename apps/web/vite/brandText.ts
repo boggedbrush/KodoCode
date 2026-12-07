@@ -52,7 +52,7 @@ export const PRESERVED_TEXT: ReadonlyArray<{
   },
   {
     file: "apps/web/src/components/onboarding/WelcomePage.tsx",
-    text: 'title="T3 Code app for iPhone and Android"',
+    text: "title={gt`T3 Code app for iPhone and Android`}",
     why: "The QR code opens upstream's mobile app listing.",
   },
 ];

@@ -3024,7 +3024,6 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__t3-code__delegate_task",
   "mcp__t3-code__task_status",
   "mcp__t3-code__task_cancel",
-  "mcp__t3-code__t3_background_wait",
   "mcp__t3-code__create_threads",
   "mcp__t3-code__t3_thread_launch",
   "mcp__t3-code__preview_open",
