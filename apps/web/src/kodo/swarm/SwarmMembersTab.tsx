@@ -23,6 +23,8 @@ function MemberRow(props: {
       <SwarmMemberAvatar
         handle={member.handle}
         role={member.role}
+        emoji={member.emoji}
+        provider={member.providerDriver ?? member.provider}
         retired={member.retired}
         size="md"
       />

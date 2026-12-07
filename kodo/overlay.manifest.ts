@@ -362,7 +362,7 @@ export default {
     {
       id: "agent-context-budget-loop-tools",
       file: "apps/server/src/provider/agentContextBudget.json",
-      set: [{ path: ["mcpToolListJsonBytes"], value: 51715 }],
+      set: [{ path: ["mcpToolListJsonBytes"], value: 51712 }],
     },
     {
       id: "root-kodo-scripts",
@@ -446,6 +446,7 @@ export default {
         "orchestrator-search",
         "linux-desktop-search",
         "compact-thread-list",
+        "prompt-enhance-preset",
       ],
     },
     { file: "apps/web/src/components/chat/useComposerSelection.ts", hooks: ["mode-models-send"] },
@@ -512,6 +513,7 @@ export default {
         "orchestrator-setting",
         "quiet-watch-setting",
         "compact-thread-list",
+        "prompt-enhance-preset",
       ],
     },
     {
@@ -529,6 +531,10 @@ export default {
       ],
     },
     {
+      file: "apps/web/src/routes/welcome.tsx",
+      hooks: ["welcome-walkthrough"],
+    },
+    {
       file: "apps/web/src/components/settings/SettingsPanels.tsx",
       hooks: [
         "telemetry-copy",
@@ -537,6 +543,7 @@ export default {
         "sub-agents-settings",
         "orchestrator-settings",
         "linux-desktop-settings",
+        "prompt-enhance-preset",
       ],
     },
     { file: "apps/desktop/resources/installer.nsh", hooks: ["brand-product-names"] },
@@ -1692,6 +1699,7 @@ export default {
       "apps/web/src/kodo/planAccept.logic.test.ts",
       "apps/web/src/kodo/promptEnhance.logic.test.ts",
       "apps/web/src/kodo/usageMeter.logic.test.ts",
+      "apps/web/src/kodo/welcomeFlow.logic.test.ts",
       "apps/web/src/lib/modeAccents.test.ts",
       "apps/web/src/themeBoot.test.ts",
       "apps/web/src/themePalette.test.ts",

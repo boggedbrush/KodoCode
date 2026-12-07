@@ -61,7 +61,7 @@ const LoopResult = Schema.Struct({
 
 const LoopStartTool = Tool.make("t3_loop_start", {
   description:
-    "Start a loop in another idle thread: plan, code, review and judge in rounds until the judge finds `request` complete or `rounds` run out. Use only when the user explicitly asks for a loop. It edits files, so it needs Code mode. Name the idle thread in `threadId`; this thread cannot loop while its own turn runs. One loop per thread; it ends when a message is sent there. A loop's own stages cannot start loops, and an agent cannot restart a loop the budget or a person stopped. Poll with `t3_loop_status`.",
+    "Start a loop in another idle thread, named in `threadId` (this thread cannot loop while its own turn runs): plan, code, review and judge in rounds until the judge finds `request` complete or `rounds` run out. Only when the user explicitly asks. It edits files, so it needs Code mode. One loop per thread; a message sent there ends it. Loop stages cannot start loops; agents cannot restart a loop the budget or a person stopped. Poll with `t3_loop_status`.",
   parameters: Schema.Struct({
     threadId: Schema.optional(ThreadId),
     request: Schema.String.check(

@@ -1,6 +1,10 @@
 // Kodo prompt enhance: the request to the environment that owns a draft's thread. Like voice
 // transcript cleanup, it is one authenticated HTTP call that runs a model there.
-import { KodoPromptEnhanceError, type KodoInteractionMode } from "@t3tools/contracts";
+import {
+  KodoPromptEnhanceError,
+  type KodoInteractionMode,
+  type KodoPromptEnhancePreset,
+} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -18,6 +22,7 @@ export const enhancePromptOnEnvironment = Effect.fn("clientRuntime.kodoPromptEnh
   prepared: PreparedConnection,
   prompt: string,
   interactionMode: KodoInteractionMode,
+  preset?: KodoPromptEnhancePreset,
 ) {
   return yield* executeAuthenticatedEnvironmentHttpRequest({
     group: "kodoPromptEnhance",
@@ -30,7 +35,10 @@ export const enhancePromptOnEnvironment = Effect.fn("clientRuntime.kodoPromptEnh
     url: (urls) => urls.enhance(),
     timeoutMs: ENHANCE_TIMEOUT_MS,
     request: ({ client, headers }) =>
-      client.enhance({ headers, payload: { prompt, interactionMode } }),
+      client.enhance({
+        headers,
+        payload: { prompt, interactionMode, ...(preset !== undefined ? { preset } : {}) },
+      }),
   }).pipe(
     // The shared client wraps endpoint-specific errors; the model's own reason is worth showing.
     Effect.mapError((error) =>

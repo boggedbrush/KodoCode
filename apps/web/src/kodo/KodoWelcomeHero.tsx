@@ -1,13 +1,11 @@
 import type { KodoInteractionMode } from "@t3tools/contracts";
 import { ArrowUpIcon, Undo2Icon, WandIcon } from "lucide-react";
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
-import { APP_BASE_NAME } from "../branding";
 import { Button } from "../components/ui/button";
 import { modeAccentColor } from "../lib/modeAccents";
+import { cn } from "../lib/utils";
 import { KODO_INTERACTION_MODE_OPTIONS } from "./interactionModes.logic";
-
-export type KodoWelcomeStep = "setup" | "walkthrough";
 
 // The website demo's pace: one mode every five seconds until the user picks one.
 const TOUR_INTERVAL_MS = 5000;
@@ -47,74 +45,6 @@ const MODE_TEXT: Record<KodoInteractionMode, string> = {
   code: "text-mode-code",
   review: "text-mode-review",
 };
-
-export function KodoWelcomeSteps({
-  step,
-  canAdvance,
-  onSelectStep,
-}: {
-  readonly step: KodoWelcomeStep;
-  readonly canAdvance: boolean;
-  readonly onSelectStep: (step: KodoWelcomeStep) => void;
-}) {
-  return (
-    <nav
-      aria-label="Onboarding steps"
-      data-kodo-step-pill
-      className="mt-5 inline-flex items-center gap-1 rounded-full p-1 text-xs"
-    >
-      <button
-        type="button"
-        data-kodo-step-badge
-        data-active={step === "setup" ? "" : undefined}
-        aria-current={step === "setup" ? "step" : undefined}
-        className="rounded-full px-3 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
-        onClick={() => onSelectStep("setup")}
-      >
-        1. Set up
-      </button>
-      <button
-        type="button"
-        data-kodo-step-badge
-        data-active={step === "walkthrough" ? "" : undefined}
-        aria-current={step === "walkthrough" ? "step" : undefined}
-        disabled={step === "setup" && !canAdvance}
-        className="rounded-full px-3 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-45"
-        onClick={() => onSelectStep("walkthrough")}
-      >
-        2. App tour
-      </button>
-    </nav>
-  );
-}
-
-export function KodoWelcomeHero({
-  label,
-  step,
-  canAdvance,
-  onSelectStep,
-}: {
-  readonly label: string;
-  readonly step: KodoWelcomeStep;
-  readonly canAdvance: boolean;
-  readonly onSelectStep: (step: KodoWelcomeStep) => void;
-}) {
-  return (
-    <header data-kodo-welcome-hero className="flex flex-col items-center text-center">
-      <KodoBanner />
-      <div className="mt-6">
-        <h1 className="text-3xl font-medium tracking-tight text-balance">
-          <span className="sr-only">Welcome to {APP_BASE_NAME}. </span>
-          <span data-kodo-parchment aria-hidden>
-            Welcome.{" "}
-          </span>
-          <span className="text-foreground">Let’s set up {label}.</span>
-        </h1>
-      </div>
-      <KodoWelcomeSteps step={step} canAdvance={canAdvance} onSelectStep={onSelectStep} />
-    </header>
-  );
-}
 
 export function KodoModeTour() {
   const [index, setIndex] = useState(0);
@@ -225,78 +155,17 @@ export function KodoModeTour() {
 }
 
 /**
- * Compact octagonal crest for Screen 2, echoing the full banner on Screen 1.
+ * Compact octagonal crest for Kōdō onboarding steps.
  */
-export function KodoWalkthroughCrest() {
-  return (
-    <svg data-kodo-banner viewBox="40 40 220 220" className="size-12" aria-hidden focusable="false">
-      <polygon
-        className="kodo-oct"
-        points="91.4,45 208.6,45 255,91.4 255,208.6 208.6,255 91.4,255 45,208.6 45,91.4"
-      />
-      <polygon
-        className="kodo-oct-inner"
-        points="98,54 202,54 246,98 246,202 202,246 98,246 54,202 54,98"
-      />
-      <text x="150" y="138" className="kodo-kanji">
-        香
-      </text>
-      <text x="150" y="218" className="kodo-kanji">
-        道
-      </text>
-    </svg>
-  );
-}
-
-/**
- * The website's hero banner (kodo/assets/prod/banner-logo.svg), inlined so its colours follow
- * the theme and kodo-welcome.css can bound the smoke. Shapes and paths match the asset.
- */
-function KodoBanner() {
-  const id = useId();
-  const stick = `${id}-stick`;
-  const core = `${id}-core`;
-  const halo = `${id}-halo`;
-  const smoke = `${id}-smoke`;
-  const glow = `${id}-glow`;
+export function KodoWalkthroughCrest({ className }: { readonly className?: string } = {}) {
   return (
     <svg
       data-kodo-banner
-      viewBox="45 0 605 264"
-      className="h-auto w-full max-w-md"
+      viewBox="40 40 220 220"
+      className={cn("size-12", className)}
       aria-hidden
       focusable="false"
     >
-      <defs>
-        <linearGradient
-          id={stick}
-          gradientUnits="userSpaceOnUse"
-          x1="480"
-          y1="250"
-          x2="620"
-          y2="225"
-        >
-          <stop offset="0%" className="kodo-stick-0" />
-          <stop offset="55%" className="kodo-stick-1" />
-          <stop offset="100%" className="kodo-stick-2" />
-        </linearGradient>
-        <radialGradient id={core}>
-          <stop offset="0%" className="kodo-core-0" />
-          <stop offset="45%" className="kodo-core-1" />
-          <stop offset="100%" className="kodo-core-2" />
-        </radialGradient>
-        <radialGradient id={halo}>
-          <stop offset="0%" className="kodo-halo-0" />
-          <stop offset="100%" className="kodo-halo-1" />
-        </radialGradient>
-        <filter id={smoke}>
-          <feGaussianBlur stdDeviation="1" />
-        </filter>
-        <filter id={glow}>
-          <feGaussianBlur stdDeviation="2.5" />
-        </filter>
-      </defs>
-
       <polygon
         className="kodo-oct"
         points="91.4,45 208.6,45 255,91.4 255,208.6 208.6,255 91.4,255 45,208.6 45,91.4"
@@ -311,51 +180,6 @@ function KodoBanner() {
       <text x="150" y="218" className="kodo-kanji">
         道
       </text>
-
-      <text x="320" y="142" className="kodo-brand">
-        Kōdō Code
-      </text>
-      <text x="320" y="176" className="kodo-tagline">
-        code with intention
-      </text>
-
-      <ellipse className="kodo-holder" cx="478" cy="252" rx="28" ry="7" />
-      <ellipse className="kodo-holder-rim" cx="478" cy="250" rx="26" ry="5.5" />
-      <line
-        x1="492"
-        y1="249"
-        x2="622"
-        y2="225"
-        stroke={`url(#${stick})`}
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-
-      <g className="kodo-ember">
-        <circle cx="622" cy="225" r="15" fill={`url(#${halo})`} filter={`url(#${glow})`} />
-        <circle cx="622" cy="225" r="7" fill={`url(#${halo})`} />
-        <circle cx="622" cy="225" r="2.8" fill={`url(#${core})`} />
-        <circle cx="622" cy="225" r="1.2" className="kodo-ember-spark" />
-      </g>
-
-      <g filter={`url(#${smoke})`}>
-        <path
-          className="kodo-smoke kodo-smoke-1"
-          d="M622,222 C618,202 626,182 621,160 C616,138 625,118 620,96 C615,74 624,54 619,32"
-        />
-        <path
-          className="kodo-smoke kodo-smoke-2"
-          d="M622,222 C627,200 619,178 625,156 C631,134 620,112 628,90 C636,68 625,46 633,24"
-        />
-        <path
-          className="kodo-smoke kodo-smoke-3"
-          d="M623,222 C619,204 627,186 621,168 C615,150 626,132 620,114 C614,96 625,78 620,60"
-        />
-        <path
-          className="kodo-smoke kodo-smoke-4"
-          d="M621,222 C626,198 618,174 624,150 C630,126 619,102 627,78 C635,54 624,30 632,6"
-        />
-      </g>
     </svg>
   );
 }

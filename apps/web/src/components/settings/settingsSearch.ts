@@ -795,6 +795,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/chat",
     searchTerms: ["command menu dollar $ slash /"],
   },
+  // KODO: prompt-enhance-preset
+  {
+    id: "kodo-prompt-enhance-preset",
+    title: "Enhance style",
+    to: "/settings/chat",
+    searchTerms: ["prompt enhance preset style minimal balanced vibe rewrite wand composer"],
+  },
   {
     id: "composer-rich-text",
     title: "Rich text composer",

@@ -14,6 +14,7 @@ export const KodoSwarmThreadGroup = Schema.Struct({
   title: Schema.String,
   goal: Schema.String,
   tasks: Schema.Array(Schema.String),
+  emoji: Schema.optional(Schema.String),
 });
 export type KodoSwarmThreadGroup = typeof KodoSwarmThreadGroup.Type;
 
@@ -21,6 +22,7 @@ export const KodoSwarmPlan = Schema.Struct({
   goal: KodoSwarmGoal,
   tasks: Schema.Record(Schema.String, Schema.String),
   threads: Schema.Array(KodoSwarmThreadGroup),
+  memberEmojis: Schema.optional(Schema.Record(Schema.String, Schema.String)),
 });
 export type KodoSwarmPlan = typeof KodoSwarmPlan.Type;
 
@@ -66,6 +68,8 @@ export const KodoSwarmMember = Schema.Struct({
   mode: Schema.String,
   model: Schema.String,
   provider: Schema.String,
+  providerDriver: Schema.optional(Schema.String),
+  emoji: Schema.optional(Schema.NullOr(Schema.String)),
   state: KodoSwarmMemberState,
   retired: Schema.Boolean,
   taskSummary: Schema.NullOr(Schema.String),

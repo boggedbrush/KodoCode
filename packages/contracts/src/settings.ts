@@ -36,6 +36,10 @@ import { ModelSelection } from "./modelSelection.ts";
 import { KodoModeModelsSetting, KodoModeModelsPatch } from "./kodoModeModels.ts"; // KODO: mode-models-setting
 import { KodoLoopSetting, KodoLoopSettingsPatch } from "./kodoLoop.ts"; // KODO: loop-setting
 import {
+  DEFAULT_KODO_PROMPT_ENHANCE_PRESET,
+  KodoPromptEnhancePreset,
+} from "./kodoPromptEnhance.ts"; // KODO: prompt-enhance-preset
+import {
   KODO_QUIET_DEFAULT_MINUTES,
   KODO_QUIET_MAX_MINUTES,
   KODO_SUB_AGENTS_DEFAULT_MAX_WORKERS,
@@ -528,6 +532,10 @@ export const ClientSettingsSchema = Schema.Struct({
   ),
   // KODO: compact-thread-list - every thread row on one line, as the shelves show them
   kodoCompactThreadList: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  // KODO: prompt-enhance-preset - controls how strongly Enhance rewrites a composer draft
+  kodoPromptEnhancePreset: KodoPromptEnhancePreset.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_KODO_PROMPT_ENHANCE_PRESET)),
+  ),
   toolCallVisibility: ToolCallVisibility.pipe(
     Schema.withDecodingDefault(Effect.succeed("showAll" as const)),
   ),
@@ -2086,6 +2094,7 @@ export const ClientSettingsPatch = Schema.Struct({
   boringSidebarEnabled: Schema.optionalKey(Schema.Boolean),
   boringSidebarMultilineRows: Schema.optionalKey(Schema.Boolean),
   kodoCompactThreadList: Schema.optionalKey(Schema.Boolean), // KODO: compact-thread-list
+  kodoPromptEnhancePreset: Schema.optionalKey(KodoPromptEnhancePreset), // KODO: prompt-enhance-preset
   toolCallVisibility: Schema.optionalKey(ToolCallVisibility),
   screenReaderAnnouncements: Schema.optionalKey(ScreenReaderAnnouncements),
   threadDetailsUsageEnabled: Schema.optionalKey(Schema.Boolean),

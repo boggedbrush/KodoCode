@@ -65,6 +65,10 @@ import { KodoLoopSettings } from "./KodoLoopSettings"; // KODO: loop-settings
 import { KodoSubAgentsSettings } from "./KodoSubAgentsSettings"; // KODO: sub-agents-settings
 import { KodoOrchestratorSettings } from "./KodoOrchestratorSettings"; // KODO: orchestrator-settings
 import { KodoLinuxDesktopSettings } from "./KodoLinuxDesktopSettings"; // KODO: linux-desktop-settings
+import {
+  KODO_PROMPT_ENHANCE_PRESET_OPTIONS,
+  kodoPromptEnhancePresetOption,
+} from "../../kodo/promptEnhance.logic"; // KODO: prompt-enhance-preset
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow } from "./SnoozePresetsSettings";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
@@ -1136,6 +1140,60 @@ export function ChatSettingsPanel() {
                     <span className="flex items-center justify-between gap-4">
                       {option.label}
                       {settings.sendShortcut === option.value && <CheckIcon aria-hidden="true" />}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          }
+        />
+        {/* KODO: prompt-enhance-preset */}
+        <SettingsRow
+          {...searchableSetting("kodo-prompt-enhance-preset")}
+          description="How strongly Prompt Enhance rewrites your draft before sending."
+          resetAction={
+            settings.kodoPromptEnhancePreset !==
+            DEFAULT_UNIFIED_SETTINGS.kodoPromptEnhancePreset ? (
+              <SettingResetButton
+                label="enhance style"
+                onClick={() =>
+                  updateSettings({
+                    kodoPromptEnhancePreset: DEFAULT_UNIFIED_SETTINGS.kodoPromptEnhancePreset,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings.kodoPromptEnhancePreset}
+              onValueChange={(value) => {
+                const option = KODO_PROMPT_ENHANCE_PRESET_OPTIONS.find(
+                  (candidate) => candidate.preset === value,
+                );
+                if (option) updateSettings({ kodoPromptEnhancePreset: option.preset });
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-auto min-w-0 max-w-full"
+                aria-label="Enhance style"
+              >
+                <SelectValue>
+                  {kodoPromptEnhancePresetOption(settings.kodoPromptEnhancePreset).label}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                {KODO_PROMPT_ENHANCE_PRESET_OPTIONS.map((option) => (
+                  <SelectItem key={option.preset} value={option.preset}>
+                    <span className="flex items-center justify-between gap-4">
+                      <span className="grid gap-0.5">
+                        <span>{option.label}</span>
+                        <span className="text-xs text-muted-foreground">{option.tagline}</span>
+                      </span>
+                      {settings.kodoPromptEnhancePreset === option.preset && (
+                        <CheckIcon aria-hidden="true" />
+                      )}
                     </span>
                   </SelectItem>
                 ))}

@@ -4,6 +4,8 @@ import {
   describePromptEnhanceFailure,
   droppedReferences,
   IDLE_PROMPT_ENHANCE_STATE,
+  KODO_PROMPT_ENHANCE_PRESET_OPTIONS,
+  kodoPromptEnhancePresetOption,
   promptEnhanceBlock,
   promptEnhanceReducer,
   resolvePromptEnhanceOutcome,
@@ -126,5 +128,18 @@ describe("describePromptEnhanceFailure", () => {
     ).toContain("too old");
     expect(describePromptEnhanceFailure(new Error("socket closed"))).toBe("socket closed");
     expect(describePromptEnhanceFailure("nope")).toBe("The prompt could not be enhanced.");
+  });
+});
+
+describe("KODO_PROMPT_ENHANCE_PRESET_OPTIONS", () => {
+  it("lists minimal, balanced, and vibe in order and resolves each option", () => {
+    expect(KODO_PROMPT_ENHANCE_PRESET_OPTIONS.map((option) => option.preset)).toEqual([
+      "minimal",
+      "balanced",
+      "vibe",
+    ]);
+    expect(kodoPromptEnhancePresetOption("minimal").label).toBe("Minimal");
+    expect(kodoPromptEnhancePresetOption("balanced").label).toBe("Balanced");
+    expect(kodoPromptEnhancePresetOption("vibe").label).toBe("Vibe");
   });
 });

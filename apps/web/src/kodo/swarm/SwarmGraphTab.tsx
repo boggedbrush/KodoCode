@@ -5,6 +5,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, SkipBackIcon } 
 import { useEffect, useState } from "react";
 
 import { cn } from "~/lib/utils";
+import { SwarmBadgeIcon, SwarmProviderOrEmojiGlyph } from "./SwarmIcons";
 
 type GraphMode = "hive" | "mentions";
 
@@ -15,6 +16,18 @@ function hexPoints(cx: number, cy: number, r: number): string {
     pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
   }
   return pts.join(" ");
+}
+
+function shortHexTitle(title: string): string {
+  const trimmed = title.trim();
+  if (trimmed.length <= 14) return trimmed;
+  const words = trimmed.split(/\s+/);
+  if (words.length >= 2) {
+    const twoWords = `${words[0]} ${words[1]}`;
+    if (twoWords.length <= 14) return twoWords;
+  }
+  const first = words[0] ?? trimmed;
+  return first.length <= 14 ? first : `${first.slice(0, 13)}…`;
 }
 
 function hexStroke(hex: KodoSwarmHiveHex): string {
@@ -249,28 +262,58 @@ export function SwarmGraphTab(props: {
                   />
                   <text
                     x={hex.cx}
-                    y={hex.cy - 18}
+                    y={hex.cy - 22}
                     textAnchor="middle"
                     className="fill-foreground text-2xs font-semibold"
                   >
-                    {hex.title.length > 16 ? `${hex.title.slice(0, 15)}…` : hex.title}
+                    {shortHexTitle(hex.title)}
                   </text>
                   <text
                     x={hex.cx}
-                    y={hex.cy - 3}
+                    y={hex.cy - 8}
                     textAnchor="middle"
                     className="fill-muted-foreground text-2xs"
                   >
                     {hex.subtitle}
                   </text>
-                  {hex.kind === "coordinator" ? (
-                    <text x={hex.cx} y={hex.cy + 24} textAnchor="middle" className="text-lg">
-                      👑
+                  {hex.emoji ? (
+                    <text x={hex.cx} y={hex.cy + 21} textAnchor="middle" className="text-lg">
+                      {hex.emoji}
                     </text>
-                  ) : (
+                  ) : hex.kind === "coordinator" ? (
                     <text
                       x={hex.cx}
-                      y={hex.cy + 22}
+                      y={hex.cy + 21}
+                      textAnchor="middle"
+                      className="fill-warning font-serif text-lg font-semibold"
+                    >
+                      将
+                    </text>
+                  ) : (
+                    <foreignObject x={hex.cx - 42} y={hex.cy + 1} width={84} height={24}>
+                      <div className="flex size-full items-center justify-center gap-1.5">
+                        {hex.memberBadges.length > 0 ? (
+                          hex.memberBadges
+                            .slice(0, 3)
+                            .map((badge) => (
+                              <SwarmProviderOrEmojiGlyph
+                                key={badge.handle}
+                                emoji={badge.emoji}
+                                provider={badge.provider}
+                                role="worker"
+                                size={hex.memberBadges.length > 1 ? "sm" : "md"}
+                              />
+                            ))
+                        ) : (
+                          <SwarmBadgeIcon className="size-4 text-muted-foreground" />
+                        )}
+                      </div>
+                    </foreignObject>
+                  )}
+                  {hex.kind === "thread" && (
+                    <text
+                      x={hex.cx}
+                      y={hex.cy + 39}
                       textAnchor="middle"
                       className="fill-muted-foreground text-2xs"
                     >
@@ -362,9 +405,9 @@ export function SwarmGraphTab(props: {
                 className="cursor-pointer"
               >
                 <rect
-                  x={node.x - 52}
+                  x={node.x - 58}
                   y={node.y - 14}
-                  width={104}
+                  width={116}
                   height={28}
                   rx={14}
                   fill="var(--card)"
@@ -376,14 +419,17 @@ export function SwarmGraphTab(props: {
                   )}
                   strokeWidth={1.3}
                 />
-                <text
-                  x={node.x}
-                  y={node.y + 4}
-                  textAnchor="middle"
-                  className="fill-foreground text-2xs font-medium"
-                >
-                  @{node.handle.length > 12 ? `${node.handle.slice(0, 11)}…` : node.handle}
-                </text>
+                <foreignObject x={node.x - 54} y={node.y - 12} width={108} height={24}>
+                  <div className="flex size-full items-center justify-center gap-1.5 text-2xs font-medium text-foreground">
+                    <SwarmProviderOrEmojiGlyph
+                      emoji={node.emoji}
+                      provider={node.provider}
+                      role={node.role}
+                      size="sm"
+                    />
+                    <span className="truncate">@{node.handle}</span>
+                  </div>
+                </foreignObject>
               </g>
             ))}
           </svg>

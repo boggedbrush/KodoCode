@@ -1,8 +1,47 @@
 // Kodo prompt enhance: the pure part. State machine, draft guards and the check that a rewrite
 // kept every reference the draft carried. The request and the UI live beside it.
-import { KODO_PROMPT_ENHANCE_MAX_CHARS } from "@t3tools/contracts";
+import { KODO_PROMPT_ENHANCE_MAX_CHARS, type KodoPromptEnhancePreset } from "@t3tools/contracts";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
+
+export interface KodoPromptEnhancePresetOption {
+  readonly preset: KodoPromptEnhancePreset;
+  readonly label: string;
+  readonly tagline: string;
+  readonly description: string;
+}
+
+export const KODO_PROMPT_ENHANCE_PRESET_OPTIONS: ReadonlyArray<KodoPromptEnhancePresetOption> = [
+  {
+    preset: "minimal",
+    label: "Minimal",
+    tagline: "Tighten wording, keep your voice",
+    description:
+      "Fixes grammar and removes ambiguity while staying close to your original phrasing and length.",
+  },
+  {
+    preset: "balanced",
+    label: "Balanced",
+    tagline: "Clear, compact, explicit constraints",
+    description: "Clarifies intent and surfaces implicit constraints without bloating the prompt.",
+  },
+  {
+    preset: "vibe",
+    label: "Vibe",
+    tagline: "Expand rough ideas into a full spec",
+    description:
+      "Turns casual notes into a structured prompt with concrete steps, edge cases, and acceptance criteria.",
+  },
+];
+
+export function kodoPromptEnhancePresetOption(
+  preset: KodoPromptEnhancePreset,
+): KodoPromptEnhancePresetOption {
+  return (
+    KODO_PROMPT_ENHANCE_PRESET_OPTIONS.find((option) => option.preset === preset) ??
+    KODO_PROMPT_ENHANCE_PRESET_OPTIONS[1]!
+  );
+}
 
 export type PromptEnhanceState =
   | { readonly phase: "idle" }
