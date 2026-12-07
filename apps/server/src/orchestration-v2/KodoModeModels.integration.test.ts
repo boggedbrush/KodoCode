@@ -1362,7 +1362,7 @@ it.live(
           const refused = yield* setLead(orchestrator, name, threadId, true, 1).pipe(Effect.flip);
           assert.include(
             String((refused as { cause?: unknown }).cause),
-            "Orchestrator model runs on",
+            "The Lead / Shō (将) model runs on",
           );
           void state;
           void worker;

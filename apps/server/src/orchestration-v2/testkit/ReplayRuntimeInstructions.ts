@@ -2,6 +2,8 @@ import type { ProviderDriverKind, ProviderReplayTranscript } from "@t3tools/cont
 
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 
+import { KODO_PLAN_MODE_INSTRUCTIONS } from "../../kodo/interactionMode.ts";
+
 export function materializeReplayTranscriptRuntimeInstructions(
   transcript: ProviderReplayTranscript,
   runtime: { readonly driver: ProviderDriverKind; readonly model: string },
@@ -34,9 +36,12 @@ export function materializeReplayTranscriptRuntimeInstructions(
         "message" in frame &&
         typeof frame.message === "string"
       ) {
-        return frame.message.endsWith(instructions)
-          ? entry
-          : { ...entry, frame: { ...frame, message: `${frame.message}\n\n${instructions}` } };
+        const prompt = frame.message.replace(
+          "<kodo_plan_mode_instructions>",
+          () => KODO_PLAN_MODE_INSTRUCTIONS,
+        );
+        const message = prompt.endsWith(instructions) ? prompt : `${prompt}\n\n${instructions}`;
+        return message === frame.message ? entry : { ...entry, frame: { ...frame, message } };
       }
       if (
         "method" in frame &&
