@@ -1,3 +1,4 @@
+import { msg } from "gt-react";
 import {
   DEFAULT_KODO_INTERACTION_MODE,
   KODO_INTERACTION_MODES,
@@ -16,27 +17,28 @@ export interface KodoInteractionModeOption {
 export const KODO_INTERACTION_MODE_OPTIONS: ReadonlyArray<KodoInteractionModeOption> = [
   {
     mode: "ask",
-    label: "Ask",
-    description: "Read-only. Ask questions about the code; nothing is changed.",
+    label: msg("Ask"),
+    description: msg("Read-only. Ask questions about the code; nothing is changed."),
     readOnly: true,
   },
   {
     mode: "plan",
-    label: "Design",
-    description:
+    label: msg("Design"),
+    description: msg(
       "Read-only. Work out what to build, key decisions, and acceptance criteria before changing files.",
+    ),
     readOnly: true,
   },
   {
     mode: "code",
-    label: "Code",
-    description: "Implements changes in your workspace.",
+    label: msg("Code"),
+    description: msg("Implements changes in your workspace."),
     readOnly: false,
   },
   {
     mode: "review",
-    label: "Review",
-    description: "Read-only review of your working changes.",
+    label: msg("Review"),
+    description: msg("Read-only review of your working changes."),
     readOnly: true,
   },
 ] satisfies ReadonlyArray<KodoInteractionModeOption>;
@@ -139,18 +141,34 @@ export const KODO_MODE_SLASH_COMMAND_ITEMS: ReadonlyArray<{
   readonly label: string;
   readonly description: string;
 }> = [
-  ...KODO_INTERACTION_MODE_OPTIONS.map((option) => {
-    const command: KodoModeSlashCommand = option.mode === "plan" ? "design" : option.mode;
-    return {
-      command,
-      label: `/${command}`,
-      description: `Switch to ${option.label} mode. ${option.description}`,
-    };
-  }),
+  {
+    command: "ask",
+    label: "/ask",
+    description: msg(
+      "Switch to Ask mode. Read-only. Ask questions about the code; nothing is changed.",
+    ),
+  },
+  {
+    command: "design",
+    label: "/design",
+    description: msg(
+      "Switch to Design mode. Read-only. Work out what to build, key decisions, and acceptance criteria before changing files.",
+    ),
+  },
+  {
+    command: "code",
+    label: "/code",
+    description: msg("Switch to Code mode. Implements changes in your workspace."),
+  },
+  {
+    command: "review",
+    label: "/review",
+    description: msg("Switch to Review mode. Read-only review of your working changes."),
+  },
   {
     command: "plan",
     label: "/plan",
-    description: "Alias for /design. Switch to Design mode.",
+    description: msg("Alias for /design. Switch to Design mode."),
   },
 ];
 

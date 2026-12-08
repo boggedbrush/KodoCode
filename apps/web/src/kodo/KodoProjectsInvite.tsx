@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 
 import { APP_BASE_NAME } from "../branding";
 import { ProjectFavicon } from "../components/ProjectFavicon";
+import { T, Var, part, plural, useGT } from "gt-react";
 
 const NAMED_PROJECTS = 3;
 
@@ -27,6 +28,7 @@ export function KodoProjectsInvite({
   readonly selectedCount: number;
   readonly sourcesLabel: string;
 }) {
+  const gt = useGT();
   const named = [...suggested]
     .sort((a, b) => (b.lastActiveAt ?? "").localeCompare(a.lastActiveAt ?? ""))
     .slice(0, NAMED_PROJECTS);
@@ -39,7 +41,7 @@ export function KodoProjectsInvite({
           {joiner(index, named.length, more, conjunction)}
         </span>
       ))}
-      {more > 0 ? `${more} more` : null}
+      {more > 0 ? gt`${{ more }} more` : null}
     </>
   );
   return (
@@ -47,25 +49,38 @@ export function KodoProjectsInvite({
       {selectedCount > 0 ? (
         <>
           <span className="block text-sm font-medium text-foreground">
-            Bringing {selectedCount} {selectedCount === 1 ? "project" : "projects"} over, threads
-            included.
+            {gt`Bringing ${plural(
+              { count: selectedCount },
+              {
+                one: part`${{ count: selectedCount }} project`,
+                other: part`${{ count: selectedCount }} projects`,
+              },
+            )} over, threads included.`}
           </span>
           <span className="block text-sm leading-7 text-muted-foreground">
-            Right where you left off in {list("and")}.
+            <T>
+              Right where you left off in <Var>{list(gt`and`)}</Var>.
+            </T>
           </span>
         </>
       ) : (
         <>
           <span className="block text-sm leading-7 font-medium text-foreground">
-            Want to keep working on {list("or")}?
+            <T>
+              Want to keep working on <Var>{list(gt`or`)}</Var>?
+            </T>
           </span>
           <span className="block text-sm text-muted-foreground">
-            {APP_BASE_NAME} is ready to pick up right where you left off.
+            <T>
+              <Var>{APP_BASE_NAME}</Var> is ready to pick up right where you left off.
+            </T>
           </span>
         </>
       )}
       <span className="mt-0.5 block text-xs text-muted-foreground">
-        Found in your {sourcesLabel} history.
+        <T>
+          Found in your <Var>{sourcesLabel}</Var> history.
+        </T>
       </span>
     </span>
   );

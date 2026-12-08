@@ -19,6 +19,9 @@ import {
   kodoThreadOwnModel,
   resolveKodoModeModelSelection,
 } from "@t3tools/shared/kodoModeModel";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 
 export type KodoModelNote =
   | { readonly kind: "mode-default"; readonly label: string; readonly title: string }
@@ -35,11 +38,11 @@ export interface KodoComposerModel {
 }
 
 const MODE_LABEL: Record<string, string> = {
-  ask: "Ask",
-  plan: "Design",
-  code: "Code",
-  review: "Review",
-  orchestrator: "Lead", // KODO: sub-agents - a lead's turns read the Orchestrator slot
+  ask: msg("Ask"),
+  plan: msg("Design"),
+  code: msg("Code"),
+  review: msg("Review"),
+  orchestrator: msg("Lead"), // KODO: sub-agents - a lead's turns read the Orchestrator slot
 };
 
 export { kodoModeHasDefault };
@@ -62,7 +65,10 @@ export function resolveKodoComposerModel(input: {
     readonly settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">;
     readonly projectId: ProjectId | null;
   };
+  /** Components pass `useMessages()`; code outside React keeps the default. */
+  readonly resolve?: MessageResolver;
 }): KodoComposerModel | null {
+  const resolve = input.resolve ?? m;
   if (input.thread == null || !kodoModeHasDefault(input.modeModels, input.mode)) return null;
   const own = kodoThreadOwnModel(input.thread);
   const providerCheck = kodoAvailabilityFromProviders(input.providers);
@@ -89,10 +95,11 @@ export function resolveKodoComposerModel(input: {
         : null;
     },
   });
-  const label =
+  const label = resolve(
     input.mode === "orchestrator"
       ? KODO_LEAD_LABEL
-      : (MODE_LABEL[kodoModeModelSlot(input.mode)] ?? "Mode");
+      : (MODE_LABEL[kodoModeModelSlot(input.mode)] ?? msg("Mode")),
+  );
   if (input.explicitPick) {
     return {
       resolved,
@@ -100,8 +107,15 @@ export function resolveKodoComposerModel(input: {
       shown: null,
       note: {
         kind: "picked",
-        label: "picked",
-        title: `You picked this model for the next message. ${label} ${input.mode === "orchestrator" ? "runs on" : "defaults to"} ${resolved.selection.model}; it applies again after you send${input.mode === "orchestrator" ? "" : " or switch mode"}.`,
+        label: resolve(msg("picked")),
+        title:
+          input.mode === "orchestrator"
+            ? resolve(
+                msg`You picked this model for the next message. ${{ label }} runs on ${{ model: resolved.selection.model }}; it applies again after you send.`,
+              )
+            : resolve(
+                msg`You picked this model for the next message. ${{ label }} defaults to ${{ model: resolved.selection.model }}; it applies again after you send or switch mode.`,
+              ),
       },
     };
   }
@@ -113,8 +127,12 @@ export function resolveKodoComposerModel(input: {
       note: {
         kind: "unavailable",
         label:
-          input.mode === "orchestrator" ? "Lead model unavailable" : `${label} default unavailable`,
-        title: `${resolved.unavailable.wanted.model} is unavailable (${resolved.unavailable.reason}), so this message uses the thread's model.`,
+          input.mode === "orchestrator"
+            ? resolve(msg("Lead model unavailable"))
+            : resolve(msg`${{ label }} default unavailable`),
+        title: resolve(
+          msg`${{ model: resolved.unavailable.wanted.model }} is unavailable (${{ reason: resolved.unavailable.reason }}), so this message uses the thread's model.`,
+        ),
       },
     };
   }
@@ -129,15 +147,26 @@ export function resolveKodoComposerModel(input: {
     shown: resolved.selection,
     note: {
       kind: "mode-default",
-      label: input.mode === "orchestrator" ? "Lead model" : `${label} default`,
+      label:
+        input.mode === "orchestrator"
+          ? resolve(msg("Lead model"))
+          : resolve(msg`${{ label }} default`),
       title:
         (input.mode === "orchestrator"
-          ? "This thread leads sub-agents, so its turns run on the Lead / Shō (将) model (Settings, Models by mode)."
-          : `${label} mode runs on this model (Settings, Models by mode).`) +
-        " Pick another model to override it for the next message." +
+          ? resolve(
+              msg(
+                "This thread leads sub-agents, so its turns run on the Lead / Shō (将) model (Settings, Models by mode).",
+              ),
+            )
+          : resolve(msg`${{ label }} mode runs on this model (Settings, Models by mode).`)) +
+        " " +
+        resolve(msg("Pick another model to override it for the next message.")) +
         (providerChange === null
           ? ""
-          : ` This message runs on ${providerChange.to} instead of ${providerChange.from}, and the conversation carries over as a summary.`),
+          : " " +
+            resolve(
+              msg`This message runs on ${{ to: providerChange.to }} instead of ${{ from: providerChange.from }}, and the conversation carries over as a summary.`,
+            )),
     },
   };
 }
@@ -179,6 +208,7 @@ export function kodoRunModelNotice(
   run: { readonly modelSelection: ModelSelection; readonly kodoModel?: KodoRunModel | undefined },
   modelName: (selection: ModelSelection) => string,
   providerLabel: (instanceId: ModelSelection["instanceId"]) => string = (instanceId) => instanceId,
+  resolve: MessageResolver = m,
 ): { readonly label: string; readonly detail: string } | null {
   const unavailable = run.kodoModel?.unavailable;
   if (unavailable === undefined) return null;
@@ -186,9 +216,13 @@ export function kodoRunModelNotice(
   const wanted =
     unavailable.wanted.instanceId === run.modelSelection.instanceId
       ? modelName(unavailable.wanted)
-      : `${modelName(unavailable.wanted)} on ${providerLabel(unavailable.wanted.instanceId)}`;
+      : resolve(
+          msg`${{ model: modelName(unavailable.wanted) }} on ${{ provider: providerLabel(unavailable.wanted.instanceId) }}`,
+        );
   return {
-    label: `Used ${modelName(run.modelSelection)}`,
-    detail: `${wanted} not used: ${unavailable.reason.replace(/\.$/, "")}`,
+    label: resolve(msg`Used ${{ model: modelName(run.modelSelection) }}`),
+    detail: resolve(
+      msg`${{ wanted }} not used: ${{ reason: unavailable.reason.replace(/\.$/, "") }}`,
+    ),
   };
 }

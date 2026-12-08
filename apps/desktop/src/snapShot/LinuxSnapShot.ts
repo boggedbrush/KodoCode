@@ -18,7 +18,6 @@ import * as Schema from "effect/Schema";
 import { isKdeCaptureSession, type KdeCapturePaths } from "./KdeSnapShot.ts";
 import { GNOME_EXTENSION_BUS_NAME, GNOME_EXTENSION_OBJECT_PATH } from "./kodoSnapShotNames.ts";
 import { isGnomeCaptureSession, readPortalPng, resizeLinuxCapture } from "./linuxCaptureSession.ts";
-export { readPortalPng } from "./linuxCaptureSession.ts";
 import { isHyprlandCaptureSession, type HyprlandCapturePaths } from "./HyprlandSnapShot.ts";
 import { APP_BASE_NAME } from "@t3tools/shared/appBrand";
 

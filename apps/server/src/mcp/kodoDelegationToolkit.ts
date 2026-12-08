@@ -7,6 +7,7 @@ import * as Effect from "effect/Effect";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
 
 import { isKodoLead } from "../kodo/delegation/leadGuard.ts";
 import { KodoLeadUsage } from "../kodo/delegation/leadUsage.ts";
@@ -92,7 +93,8 @@ const UsageStatusTool = Tool.make("t3_usage_status", {
   .annotate(Tool.Title, "Get usage status")
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false)
-  .annotate(Tool.Idempotent, true);
+  .annotate(Tool.Idempotent, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 export const KodoDelegationToolkit = Toolkit.make(
   SubAgentsSetTool,

@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, ModelSelection, OrchestrationV2Run } from "@t3tools/contracts";
 import { InfoIcon } from "lucide-react";
+import { useMessages } from "gt-react";
 
 import { getTriggerDisplayModelName } from "../components/chat/providerIconUtils";
 import { TimelineSystemDivider } from "../components/chat/TimelineSystemDivider";
@@ -16,6 +17,7 @@ export function KodoRunModelNotice(props: {
   readonly environmentId: EnvironmentId;
   readonly run: Pick<OrchestrationV2Run, "modelSelection" | "kodoModel"> | undefined;
 }) {
+  const resolve = useMessages();
   const providers =
     useAtomValue(serverEnvironment.providersValueAtom(props.environmentId)) ??
     EMPTY_SERVER_PROVIDERS;
@@ -25,10 +27,15 @@ export function KodoRunModelNotice(props: {
     const model = provider?.models.find((entry) => entry.slug === selection.model);
     return model ? getTriggerDisplayModelName(model, provider?.driver) : selection.model;
   };
-  const notice = kodoRunModelNotice(props.run, modelName, (instanceId) => {
-    const provider = providers.find((entry) => entry.instanceId === instanceId);
-    return provider?.displayName ?? instanceId;
-  });
+  const notice = kodoRunModelNotice(
+    props.run,
+    modelName,
+    (instanceId) => {
+      const provider = providers.find((entry) => entry.instanceId === instanceId);
+      return provider?.displayName ?? instanceId;
+    },
+    resolve,
+  );
   if (notice === null) return null;
   return (
     <div data-kodo-run-model-notice>

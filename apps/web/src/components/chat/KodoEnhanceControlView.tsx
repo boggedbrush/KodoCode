@@ -1,3 +1,4 @@
+import { useGT, T } from "gt-react";
 import { Undo2Icon, WandIcon } from "lucide-react";
 import { memo, type PointerEvent } from "react";
 
@@ -18,6 +19,7 @@ export const KodoEnhanceControlView = memo(function KodoEnhanceControlView(props
   readonly onUndo: () => void;
   readonly onCancel: () => void;
 }) {
+  const gt = useGT();
   if (props.enhancing) {
     return (
       <Tooltip>
@@ -26,7 +28,7 @@ export const KodoEnhanceControlView = memo(function KodoEnhanceControlView(props
             <ComposerControl
               data-kodo-enhance="enhancing"
               aria-busy="true"
-              aria-label="Enhancing prompt. Click to cancel"
+              aria-label={gt`Enhancing prompt. Click to cancel`}
               className="shrink-0"
               onPointerDown={keepFocus}
               onClick={props.onCancel}
@@ -35,10 +37,12 @@ export const KodoEnhanceControlView = memo(function KodoEnhanceControlView(props
         >
           <Spinner aria-hidden="true" />
           <span className="@max-[480px]/composer-surface:hidden" data-composer-control-label>
-            Enhancing…
+            <T>Enhancing…</T>
           </span>
         </TooltipTrigger>
-        <TooltipPopup side="top">Enhancing your prompt. Click to cancel.</TooltipPopup>
+        <TooltipPopup side="top">
+          <T>Enhancing your prompt. Click to cancel.</T>
+        </TooltipPopup>
       </Tooltip>
     );
   }
@@ -54,7 +58,7 @@ export const KodoEnhanceControlView = memo(function KodoEnhanceControlView(props
                 size="icon-sm"
                 variant="ghost"
                 data-kodo-enhance="undo"
-                aria-label="Undo enhance"
+                aria-label={gt`Undo enhance`}
                 className="shrink-0"
                 onPointerDown={keepFocus}
                 onClick={props.onUndo}
@@ -63,7 +67,9 @@ export const KodoEnhanceControlView = memo(function KodoEnhanceControlView(props
               </Button>
             }
           />
-          <TooltipPopup side="top">Undo enhance</TooltipPopup>
+          <TooltipPopup side="top">
+            <T>Undo enhance</T>
+          </TooltipPopup>
         </Tooltip>
       ) : null}
       <Tooltip>
@@ -78,7 +84,7 @@ export const KodoEnhanceControlView = memo(function KodoEnhanceControlView(props
             size="icon-sm"
             variant="ghost"
             data-kodo-enhance="idle"
-            aria-label="Enhance prompt"
+            aria-label={gt`Enhance prompt`}
             aria-disabled={props.blocked || undefined}
             onPointerDown={keepFocus}
             onClick={() => {

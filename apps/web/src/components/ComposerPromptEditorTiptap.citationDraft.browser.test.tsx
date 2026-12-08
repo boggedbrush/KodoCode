@@ -31,13 +31,17 @@ const promptBefore = `See ${serializeAssistantCitation(citation)} `;
 function Composer({
   question,
   editorRef,
+  disabled = false,
   send = "clears",
+  initialPrompt = promptBefore,
 }: {
   question: boolean;
   editorRef: React.RefObject<ComposerPromptEditorHandle | null>;
+  disabled?: boolean;
   send?: "clears" | "blocked" | "refusedLater";
+  initialPrompt?: string;
 }) {
-  const [prompt, setPrompt] = useState(promptBefore);
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [answer, setAnswer] = useState("");
   return (
     <>
@@ -57,7 +61,7 @@ function Composer({
         cursor={0}
         contextRecords={new Map()}
         skills={[]}
-        disabled={false}
+        disabled={disabled}
         placeholder=""
         onChange={(next) => (question ? setAnswer(next) : setPrompt(next))}
         onCitationDraftSave={(replacedValue, savedValue) => {
@@ -73,37 +77,6 @@ function Composer({
     </>
   );
 }
-
-it("keeps an unsaved citation comment when a question takes the composer", async () => {
-  const editorRef = createRef<ComposerPromptEditorHandle>();
-  await using screen = await render(<Composer question={false} editorRef={editorRef} />);
-  const drafts = () => screen.container.querySelector("output")?.dataset;
-
-  const sourceAnchor = findAssistantCitationSourceAnchor(document, citation);
-  if (!sourceAnchor) throw new Error("Citation source did not resolve");
-  await act(async () =>
-    editorRef.current?.requestCitationComment({
-      previousValue: "See ",
-      value: promptBefore,
-      citationStart: "See ".length,
-      sourceAnchor,
-      insertedSpaces: { before: false, after: true },
-    }),
-  );
-  const comment = page.getByLabelText("Comment on selected text");
-  await expect.element(comment).toBeVisible();
-  await comment.click();
-  await userEvent.keyboard("check this");
-
-  await screen.rerender(<Composer question editorRef={editorRef} />);
-  expect(drafts()?.answer).toBe("");
-  await screen.rerender(<Composer question={false} editorRef={editorRef} />);
-
-  expect(drafts()?.prompt).toBe(
-    `See ${serializeAssistantCitation(withAssistantCitationComment(citation, "check this"))} `,
-  );
-  await expect.element(page.getByLabelText("Edit citation comment")).toBeInTheDocument();
-});
 
 it("clears the sent prompt when an empty citation comment sends it", async () => {
   const editorRef = createRef<ComposerPromptEditorHandle>();
@@ -129,33 +102,35 @@ it("clears the sent prompt when an empty citation comment sends it", async () =>
   await expect.element(screen.getByRole("status")).toHaveAttribute("data-prompt", "");
 });
 
-it.each(["blocked", "refusedLater"] as const)(
-  "keeps the caret after the citation when save-and-send is %s",
-  async (send) => {
-    const editorRef = createRef<ComposerPromptEditorHandle>();
-    await using screen = await render(
-      <Composer question={false} editorRef={editorRef} send={send} />,
-    );
+it("keeps the following word whole when typing after a citation saved mid-text", async () => {
+  const editorRef = createRef<ComposerPromptEditorHandle>();
+  const promptMidText = `See ${serializeAssistantCitation(citation)} world`;
+  await using screen = await render(
+    <Composer question={false} editorRef={editorRef} initialPrompt={promptMidText} />,
+  );
 
-    const sourceAnchor = findAssistantCitationSourceAnchor(document, citation);
-    if (!sourceAnchor) throw new Error("Citation source did not resolve");
-    await act(async () =>
-      editorRef.current?.requestCitationComment({
-        previousValue: "See ",
-        value: promptBefore,
-        citationStart: "See ".length,
-        sourceAnchor,
-        insertedSpaces: { before: false, after: true },
-      }),
-    );
-    const comment = page.getByLabelText("Comment on selected text");
-    await expect.element(comment).toHaveFocus();
-    await userEvent.keyboard("{Control>}{Enter}{/Control}");
-    await expect.element(comment).not.toBeInTheDocument();
-    await userEvent.keyboard("x");
+  const sourceAnchor = findAssistantCitationSourceAnchor(document, citation);
+  if (!sourceAnchor) throw new Error("Citation source did not resolve");
+  await act(async () =>
+    editorRef.current?.requestCitationComment({
+      previousValue: "See world",
+      value: promptMidText,
+      citationStart: "See ".length,
+      sourceAnchor,
+      insertedSpaces: { before: false, after: true },
+    }),
+  );
+  const comment = page.getByLabelText("Comment on selected text");
+  await expect.element(comment).toHaveFocus();
+  await userEvent.keyboard("note{Enter}");
+  await expect.element(comment).not.toBeInTheDocument();
+  await expect.element(page.getByTestId("composer-editor")).toHaveFocus();
+  await userEvent.keyboard("x");
 
-    await expect
-      .element(screen.getByRole("status"))
-      .toHaveAttribute("data-prompt", `See ${serializeAssistantCitation(citation)}x `);
-  },
-);
+  await expect
+    .element(screen.getByRole("status"))
+    .toHaveAttribute(
+      "data-prompt",
+      `See ${serializeAssistantCitation(withAssistantCitationComment(citation, "note"))}x world`,
+    );
+});

@@ -3,6 +3,7 @@ import {
   deriveEffectiveComposerModelState,
   useComposerDraftModelState,
 } from "../../composerDraftStore";
+import { draftModelSelectionApplies } from "../../lib/chatThreadActions";
 import {
   type ModelSelection,
   type ProjectId,
@@ -37,6 +38,7 @@ export function useComposerProviderModel(
     readonly promptInjectionState: ReturnType<typeof getComposerPromptInjectionState>;
     /** KODO: mode-models-composer - the mode's default model, shown in place of the draft's pick. */
     readonly kodoModeSelection?: ModelSelection | null;
+    readonly threadStarted: boolean;
   },
 ) {
   const {
@@ -51,6 +53,7 @@ export function useComposerProviderModel(
     lockedProvider,
     lockedInstanceId,
     kodoModeSelection,
+    threadStarted,
   } = input;
   const realDraftModelState = useComposerDraftModelState(threadRef);
   // KODO: mode-models-composer
@@ -58,6 +61,7 @@ export function useComposerProviderModel(
     ? {
         activeProvider: kodoModeSelection.instanceId,
         modelSelectionByProvider: { [kodoModeSelection.instanceId]: kodoModeSelection },
+        modelSelectionExplicit: true,
       }
     : realDraftModelState;
   const providerInstanceEntries: ReadonlyArray<ProviderInstanceEntry> = providerInstanceEntriesFor(
@@ -67,7 +71,12 @@ export function useComposerProviderModel(
   );
   const baseSelection = resolveComposerProviderSelection({
     entries: providerInstanceEntries,
-    candidateInstanceIds,
+    candidateInstanceIds: [
+      draftModelSelectionApplies(draftModelState, threadStarted)
+        ? draftModelState.activeProvider
+        : null,
+      ...candidateInstanceIds,
+    ],
     lockedProvider,
     lockedInstanceId,
   });
@@ -85,6 +94,7 @@ export function useComposerProviderModel(
     selection.selectedProviderEntry?.driverKind ?? selection.requestedDriverKind;
   const modelState = deriveEffectiveComposerModelState({
     draft: draftModelState,
+    threadStarted,
     providers: providerStatuses,
     selectedProvider,
     selectedInstanceId,
@@ -102,6 +112,7 @@ export function useComposerProviderModel(
           baseSelection.selectedProviderEntry?.driverKind ?? baseSelection.requestedDriverKind;
         const carriedState = deriveEffectiveComposerModelState({
           draft: realDraftModelState,
+          threadStarted,
           providers: providerStatuses,
           selectedProvider: driver,
           selectedInstanceId: instanceId,

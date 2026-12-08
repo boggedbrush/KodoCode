@@ -1,3 +1,6 @@
+import { KODO_ORCHESTRATOR_TITLE } from "@t3tools/contracts";
+import { msg, useGT, T } from "gt-react";
+import { m } from "../../i18n/messages";
 import { RotateCcwIcon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -18,7 +21,7 @@ import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
 import { KodoModeModelsSettings } from "./KodoModeModelsSettings";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import {
   useScopedSettings,
@@ -36,6 +39,8 @@ const WORKERS_RUNNING =
  * same setting.
  */
 export function KodoOrchestratorSettings() {
+  const gt = useGT();
+  const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const mixed = useScopedSettingsMixed(["kodoOrchestratorEnabled"]);
@@ -54,7 +59,9 @@ export function KodoOrchestratorSettings() {
   const onReset = async () => {
     if (environmentId === null || resetting) return;
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      "Reset the Shō (将) conversation? It starts again from nothing. Work its workers already did is not touched.",
+      m(
+        msg`Reset the ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} conversation? It starts again from nothing. Work its workers already did is not touched.`,
+      ),
       { variant: "destructive" },
     );
     if (!confirmed) return;
@@ -62,29 +69,32 @@ export function KodoOrchestratorSettings() {
     const result = await reset({ environmentId, input: {} });
     setResetting(false);
     if (result._tag === "Success") {
-      toastManager.add({ type: "success", title: "Shō (将) conversation was reset" });
+      toastManager.add({
+        type: "success",
+        title: m(msg`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} conversation was reset`),
+      });
       return;
     }
     if (isAtomCommandInterrupted(result)) return;
     const error = squashAtomCommandFailure(result);
     toastManager.add({
       type: "error",
-      title: "Shō (将) could not be reset",
-      description: error instanceof Error ? error.message : "Try again in a moment.",
+      title: m(msg`${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} could not be reset`),
+      description: error instanceof Error ? error.message : m(msg("Try again in a moment.")),
     });
   };
 
   return (
-    <SettingsSection {...searchableSetting("orchestrator")}>
+    <SettingsSection {...setting("orchestrator")}>
       <SettingsRow
         serverScoped
         settingKeys={["kodoOrchestratorEnabled"]}
         mixed={mixed}
-        title="Show Shō (将)"
+        title={gt`Show ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}`}
         description={
           holdOff
             ? WORKERS_RUNNING
-            : "Your cross-project orchestrator. One conversation across all your projects. It can read status anywhere and starts work only in a project you name, after you approve it. It never edits files itself."
+            : gt`Your cross-project orchestrator. One conversation across all your projects. It can read status anywhere and starts work only in a project you name, after you approve it. It never edits files itself.`
         }
         status={
           unavailable === null ? undefined : (
@@ -96,15 +106,15 @@ export function KodoOrchestratorSettings() {
         resetAction={
           settings.kodoOrchestratorEnabled ? null : (
             <SettingResetButton
-              label="Shō (将)"
-              tooltip="Show Shō (将)"
+              ariaLabel={gt`Reset ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} to default`}
+              tooltip={gt`Show ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}`}
               onClick={() => updateSettings({ kodoOrchestratorEnabled: true })}
             />
           )
         }
         control={
           <Switch
-            aria-label="Show Shō (将)"
+            aria-label={gt`Show ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }}`}
             mixed={mixed}
             disabled={holdOff}
             checked={mixed ? false : settings.kodoOrchestratorEnabled}
@@ -116,20 +126,20 @@ export function KodoOrchestratorSettings() {
         serverScoped
         settingKeys={["kodoOrchestratorAskBeforeStart"]}
         mixed={mixedAsk}
-        title="Ask before Shō (将) starts work"
-        description="Each worker it would start waits for your approval in the Shō (将) conversation, with the project, mode and request shown. Off, it starts workers at once. Only you can change this."
+        title={gt`Ask before ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} starts work`}
+        description={gt`Each worker it would start waits for your approval in the ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} conversation, with the project, mode and request shown. Off, it starts workers at once. Only you can change this.`}
         resetAction={
           settings.kodoOrchestratorAskBeforeStart ? null : (
             <SettingResetButton
-              label="Ask before Shō (将) starts work"
-              tooltip="Ask before Shō (将) starts work"
+              ariaLabel={gt`Reset Ask before ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} starts work to default`}
+              tooltip={gt`Ask before ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} starts work`}
               onClick={() => updateSettings({ kodoOrchestratorAskBeforeStart: true })}
             />
           )
         }
         control={
           <Switch
-            aria-label="Ask before Shō (将) starts work"
+            aria-label={gt`Ask before ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} starts work`}
             mixed={mixedAsk}
             checked={mixedAsk ? false : settings.kodoOrchestratorAskBeforeStart}
             onCheckedChange={(ask) => updateSettings({ kodoOrchestratorAskBeforeStart: ask })}
@@ -138,11 +148,11 @@ export function KodoOrchestratorSettings() {
       />
       <SettingsRow
         serverScoped
-        title="Reset conversation"
+        title={gt`Reset conversation`}
         description={
           workers.live > 0
             ? WORKERS_RUNNING
-            : "Starts the Shō (将) conversation again, and repairs it if it was lost."
+            : gt`Starts the ${{ orchestrator: KODO_ORCHESTRATOR_TITLE }} conversation again, and repairs it if it was lost.`
         }
         control={
           <Button
@@ -152,7 +162,7 @@ export function KodoOrchestratorSettings() {
             onClick={() => void onReset()}
           >
             <RotateCcwIcon aria-hidden />
-            Reset
+            <T>Reset</T>
           </Button>
         }
       />

@@ -17,7 +17,7 @@ import {
   WorkspaceBreadcrumbText,
 } from "~/components/WorkspaceBreadcrumb";
 import { ComposerControl } from "~/components/chat/ComposerControl";
-import { ComposerSurface } from "~/components/chat/ComposerSurface";
+import { ComposerSurface, composerMainSurfaceClassName } from "~/components/chat/ComposerSurface";
 import { KodoInteractionModeChip } from "~/components/chat/KodoInteractionModePicker";
 import { ProviderSubagentBar } from "~/components/chat/ProviderSubagentBar";
 import { WorkLogBlock, WorkLogButton, WorkLogList, WorkLogRow } from "~/components/chat/WorkLog";
@@ -319,7 +319,7 @@ export function SubAgentsWorkspaceSurface() {
               <ComposerSurface.Host>
                 {activeWorker === null ? (
                   <form onSubmit={handleSubmit}>
-                    <ComposerSurface.Main>
+                    <div className={composerMainSurfaceClassName()}>
                       <div className="rounded-2xl p-3 flex flex-col gap-2.5">
                         <input
                           type="text"
@@ -375,10 +375,10 @@ export function SubAgentsWorkspaceSurface() {
                           </div>
                         </div>
                       </div>
-                    </ComposerSurface.Main>
+                    </div>
                   </form>
                 ) : (
-                  <ComposerSurface.Main>
+                  <div className={composerMainSurfaceClassName()}>
                     <ProviderSubagentBar
                       provider={DEMO_PROVIDERS[activeWorker.providerKey]}
                       showInstanceBadge={false}
@@ -390,7 +390,7 @@ export function SubAgentsWorkspaceSurface() {
                         setActiveView("lead");
                       }}
                     />
-                  </ComposerSurface.Main>
+                  </div>
                 )}
               </ComposerSurface.Host>
             </ComposerSurface.Shell>

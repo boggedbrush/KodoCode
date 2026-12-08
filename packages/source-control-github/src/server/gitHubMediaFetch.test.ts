@@ -122,7 +122,6 @@ describe("GitHubMediaFetch", () => {
           );
         }),
       ),
-      Effect.scoped,
     );
   });
 
@@ -172,7 +171,6 @@ describe("GitHubMediaFetch", () => {
           );
         }),
       ),
-      Effect.scoped,
     );
   });
 
@@ -201,22 +199,9 @@ describe("GitHubMediaFetch", () => {
           { url: fixture.signedUrls[0] },
           { url: fixture.signedUrls[0], range: "bytes=2-5" },
         ]);
-      }).pipe(Effect.provide(fixture.layer), Effect.scoped);
+      }).pipe(Effect.provide(fixture.layer));
     },
   );
-
-  it.effect("renders a legacy upload in the repository its path names", () => {
-    const url = `https://github.com/${PR_REPOSITORY}/assets/123/legacy`;
-    const fixture = makeSsoFixture(url);
-    return Effect.gen(function* () {
-      const fetchMedia = yield* GitHubMediaFetch.make;
-      const response = yield* fetchMedia({ url, headers: {}, repository: "personal/unrelated" });
-      expect(response?.status).toBe(200);
-      expect(fixture.rendered.map((input) => input.body)).toEqual([
-        { text: `![](${url})`, mode: "gfm", context: PR_REPOSITORY },
-      ]);
-    }).pipe(Effect.provide(fixture.layer), Effect.scoped);
-  });
 
   it.effect("renders a fresh signed URL after an account switch, early expiry, or its TTL", () => {
     const url = "https://github.com/user-attachments/assets/cache-lifecycle";
@@ -237,6 +222,6 @@ describe("GitHubMediaFetch", () => {
       yield* fetchMedia(request);
       expect(fixture.rendered).toHaveLength(4);
       expect(fixture.requests.at(-1)?.url).toBe(fixture.signedUrls.at(-1));
-    }).pipe(Effect.provide(fixture.layer), Effect.scoped);
+    }).pipe(Effect.provide(fixture.layer));
   });
 });

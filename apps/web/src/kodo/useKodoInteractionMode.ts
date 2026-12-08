@@ -23,6 +23,8 @@ import {
 } from "./interactionModes.logic";
 import { createKodoModeSync, type KodoModeSyncOutcome } from "./interactionModeSync";
 import { useKodoPlanEpochStore } from "./planEpochStore";
+import { msg } from "gt-react";
+import { m } from "../i18n/messages";
 
 /**
  * The composer's mode. On a thread the server holds, the server's mode is the truth: a pick is
@@ -99,7 +101,8 @@ export function useKodoInteractionMode(input: {
   const getServerMode = useStableCallback(() => serverMode);
   const sendServerMode = useStableCallback(
     async (mode: KodoInteractionMode): Promise<KodoModeSyncOutcome> => {
-      if (serverThreadId === null) return { ok: false, message: "The thread is not started." };
+      if (serverThreadId === null)
+        return { ok: false, message: m(msg("The thread is not started.")) };
       const result = await setServerMode({
         environmentId: input.environmentId,
         input: { threadId: serverThreadId, interactionMode: mode },
@@ -109,7 +112,7 @@ export function useKodoInteractionMode(input: {
       const error = squashAtomCommandFailure(result);
       return {
         ok: false,
-        message: error instanceof Error ? error.message : "Could not change the mode.",
+        message: error instanceof Error ? error.message : m(msg("Could not change the mode.")),
       };
     },
   );
@@ -166,7 +169,7 @@ export function useKodoInteractionMode(input: {
     if (input.modeLocked && serverThreadId !== null) {
       input.setThreadError(
         serverThreadId,
-        "The mode is set by the loop while it runs. Stop the loop to change it.",
+        m(msg("The mode is set by the loop while it runs. Stop the loop to change it.")),
       );
       return;
     }
@@ -193,7 +196,10 @@ export function useKodoInteractionMode(input: {
       return;
     }
     if (!input.canOperateThread) {
-      input.setThreadError(serverThreadId, "This connection cannot change this thread's mode.");
+      input.setThreadError(
+        serverThreadId,
+        m(msg("This connection cannot change this thread's mode.")),
+      );
       return;
     }
     void changeServerMode(target);

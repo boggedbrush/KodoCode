@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { SwarmBadgeIcon, SwarmProviderOrEmojiGlyph } from "./SwarmIcons";
+import { T, Var, useGT } from "gt-react";
 
 type GraphMode = "hive" | "mentions";
 
@@ -42,6 +43,7 @@ export function SwarmGraphTab(props: {
   readonly snapshot: KodoSwarmSnapshot;
   readonly onSelectMember: (handle: string) => void;
 }) {
+  const gt = useGT();
   const { snapshot } = props;
   const maxSeq = snapshot.posts.length > 0 ? snapshot.posts[snapshot.posts.length - 1]!.seq : 0;
 
@@ -85,7 +87,7 @@ export function SwarmGraphTab(props: {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          aria-label="Jump to start"
+          aria-label={gt`Jump to start`}
           onClick={() => {
             setPlaying(false);
             setAtSeq(maxSeq > 0 ? 1 : 0);
@@ -96,7 +98,7 @@ export function SwarmGraphTab(props: {
         </button>
         <button
           type="button"
-          aria-label="Previous post"
+          aria-label={gt`Previous post`}
           onClick={() => {
             setPlaying(false);
             setAtSeq(Math.max(1, effectiveSeq - 1));
@@ -107,7 +109,7 @@ export function SwarmGraphTab(props: {
         </button>
         <button
           type="button"
-          aria-label={playing ? "Pause replay" : "Play replay"}
+          aria-label={playing ? gt`Pause replay` : gt`Play replay`}
           onClick={() => {
             if (!playing && isAtLive && maxSeq > 0) setAtSeq(1);
             setPlaying((v) => !v);
@@ -118,7 +120,7 @@ export function SwarmGraphTab(props: {
         </button>
         <button
           type="button"
-          aria-label="Next post"
+          aria-label={gt`Next post`}
           onClick={() => {
             setPlaying(false);
             setAtSeq(effectiveSeq + 1 >= maxSeq ? null : effectiveSeq + 1);
@@ -133,7 +135,7 @@ export function SwarmGraphTab(props: {
           max={maxSeq}
           value={effectiveSeq}
           disabled={maxSeq === 0}
-          aria-label="Timeline post scrubber"
+          aria-label={gt`Timeline post scrubber`}
           onChange={(e) => {
             setPlaying(false);
             const next = Number(e.target.value);
@@ -155,15 +157,19 @@ export function SwarmGraphTab(props: {
           <span
             className={cn("size-1.5 rounded-full", isAtLive ? "bg-success" : "bg-muted-foreground")}
           />
-          Live
+          <T>Live</T>
         </button>
       </div>
 
       {/* Controls row */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">
-          <strong className="font-semibold text-foreground">{projection.posts.length} posts</strong>{" "}
-          over {projection.durationLabel}
+          <T>
+            <strong className="font-semibold text-foreground">
+              <Var>{projection.posts.length}</Var> posts
+            </strong>{" "}
+            over <Var>{projection.durationLabel}</Var>
+          </T>
         </span>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +184,7 @@ export function SwarmGraphTab(props: {
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Hive
+              <T>Hive</T>
             </button>
             <button
               type="button"
@@ -190,7 +196,7 @@ export function SwarmGraphTab(props: {
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Mentions
+              <T>Mentions</T>
             </button>
           </div>
 
@@ -203,7 +209,7 @@ export function SwarmGraphTab(props: {
                   onChange={(e) => setHideInactive(e.target.checked)}
                   className="size-3 accent-foreground"
                 />
-                Hide inactive
+                <T>Hide inactive</T>
               </label>
               <label className="inline-flex cursor-pointer items-center gap-1 text-2xs text-muted-foreground">
                 <input
@@ -212,13 +218,13 @@ export function SwarmGraphTab(props: {
                   onChange={(e) => setExpandAll(e.target.checked)}
                   className="size-3 accent-foreground"
                 />
-                Expand @all
+                <T>Expand @all</T>
               </label>
             </>
           )}
 
           <select
-            aria-label="Replay speed"
+            aria-label={gt`Replay speed`}
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
             className="h-6 rounded-md border border-border/70 bg-background px-1.5 text-2xs text-foreground"
@@ -238,7 +244,7 @@ export function SwarmGraphTab(props: {
             viewBox="0 0 520 350"
             className="w-full max-w-lg"
             role="img"
-            aria-label="Swarm Hive graph"
+            aria-label={gt`Swarm Hive graph`}
           >
             {projection.hiveHexes.map((hex) => {
               const r = hex.kind === "coordinator" ? 66 : 64;
@@ -329,13 +335,13 @@ export function SwarmGraphTab(props: {
           </svg>
           <div className="flex flex-wrap items-center gap-4 text-2xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-3 bg-success" /> Tasks done
+              <span className="h-0.5 w-3 bg-success" /> <T>Tasks done</T>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-3 bg-info" /> Message just sent
+              <span className="h-0.5 w-3 bg-info" /> <T>Message just sent</T>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-3 border-t border-dashed border-warning" /> Waiting on
+              <span className="h-0.5 w-3 border-t border-dashed border-warning" /> <T>Waiting on</T>
             </span>
           </div>
         </div>
@@ -345,7 +351,7 @@ export function SwarmGraphTab(props: {
             viewBox="0 0 520 270"
             className="w-full max-w-lg"
             role="img"
-            aria-label="Swarm Mentions graph"
+            aria-label={gt`Swarm Mentions graph`}
           >
             <defs>
               <marker
@@ -434,9 +440,15 @@ export function SwarmGraphTab(props: {
             ))}
           </svg>
           <div className="flex flex-wrap items-center gap-4 text-2xs text-muted-foreground">
-            <span>→ @mention, width = count</span>
-            <span>--&gt; via @all</span>
-            <span>◌ posted with no mention</span>
+            <span>
+              <T>→ @mention, width = count</T>
+            </span>
+            <span>
+              <T>--&gt; via @all</T>
+            </span>
+            <span>
+              <T>◌ posted with no mention</T>
+            </span>
             {projection.allPostCount > 0 && (
               <span className="rounded bg-muted px-1.5 py-0.5 text-2xs font-medium text-foreground">
                 @all {projection.allPostCount}

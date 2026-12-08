@@ -15,6 +15,8 @@ import {
   undoableOriginal,
 } from "./promptEnhance.logic";
 import { requestPromptEnhancement } from "./promptEnhance.request";
+import { msg } from "gt-react";
+import { m } from "../i18n/messages";
 
 export interface UsePromptEnhanceInput {
   readonly draft: string;
@@ -61,7 +63,7 @@ export function usePromptEnhance(input: UsePromptEnhanceInput) {
       if (!controller.signal.aborted) {
         toastManager.add({
           type: "error",
-          title: "Could not enhance prompt",
+          title: m(msg("Could not enhance prompt")),
           description: describePromptEnhanceFailure(error),
         });
       }
@@ -73,15 +75,24 @@ export function usePromptEnhance(input: UsePromptEnhanceInput) {
       dispatch({ type: "end" });
       toastManager.add({
         type: "info",
-        title: "Nothing to enhance",
-        description: "The model left this prompt as it was.",
+        title: m(msg("Nothing to enhance")),
+        description: m(msg("The model left this prompt as it was.")),
       });
     } else if (outcome.kind === "refused") {
       dispatch({ type: "end" });
       toastManager.add({
         type: "warning",
-        title: "Enhance changed your references",
-        description: `The rewrite dropped ${outcome.dropped.length === 1 ? "a mention or attachment" : `${outcome.dropped.length} mentions or attachments`}, so it was not applied. Your prompt is unchanged.`,
+        title: m(msg("Enhance changed your references")),
+        description:
+          outcome.dropped.length === 1
+            ? m(
+                msg(
+                  "The rewrite dropped a mention or attachment, so it was not applied. Your prompt is unchanged.",
+                ),
+              )
+            : m(
+                msg`The rewrite dropped ${{ count: outcome.dropped.length }} mentions or attachments, so it was not applied. Your prompt is unchanged.`,
+              ),
       });
     } else if (replaceDraft(draft, outcome.text)) {
       dispatch({ type: "succeed", original: draft, enhanced: outcome.text });
@@ -89,8 +100,8 @@ export function usePromptEnhance(input: UsePromptEnhanceInput) {
       dispatch({ type: "end" });
       toastManager.add({
         type: "info",
-        title: "Prompt changed while enhancing",
-        description: "Your newer edits were kept and the rewrite was discarded.",
+        title: m(msg("Prompt changed while enhancing")),
+        description: m(msg("Your newer edits were kept and the rewrite was discarded.")),
       });
     }
   });

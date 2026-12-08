@@ -3,10 +3,11 @@ import {
   collectLimitAccounts,
   collectLimitPools,
   displayLimitWindows,
-  formatDuration,
   type LimitPool,
   type LimitPoolWindow,
 } from "@t3tools/shared/usageLimits";
+import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
+import { msg } from "gt-react";
 
 /** Used share at which a window starts to read as "getting close". Matches the thread details card. */
 const KODO_USAGE_WARN_USED_PERCENT = 80;
@@ -227,7 +228,7 @@ export type KodoUsageSlashCommand = typeof KODO_USAGE_SLASH_COMMAND;
 export const KODO_USAGE_SLASH_COMMAND_ITEM = {
   command: KODO_USAGE_SLASH_COMMAND,
   label: `/${KODO_USAGE_SLASH_COMMAND}`,
-  description: "Open usage and subscription limits",
+  description: msg("Open usage and subscription limits"),
 } as const;
 
 export function isKodoUsageSlashCommand(command: string): command is KodoUsageSlashCommand {

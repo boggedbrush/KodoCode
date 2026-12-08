@@ -9,6 +9,7 @@ import { KodoLoopStageMarker } from "./KodoLoopStageMarker";
 import { KodoProviderTag } from "./KodoProviderTag";
 import { handleSpotlightPointerMove, prefersReducedMotion } from "./welcomeMotion";
 import { pickDistinctWelcomeProviders, type WelcomeProviderChoice } from "./welcomeProviderPool";
+import { T, Var, msg, useGT, useMessages } from "gt-react";
 
 const ORBIT_RADIUS = 96;
 const ORBIT_CIRCUMFERENCE = 2 * Math.PI * ORBIT_RADIUS;
@@ -25,28 +26,28 @@ interface StageMeta {
 const STAGE_META: ReadonlyArray<StageMeta> = [
   {
     id: "plan",
-    label: "Design",
+    label: msg("Design"),
     colorClass: "text-mode-plan",
     strokeVar: "var(--mode-plan)",
     positionClass: "top-1 left-1/2 -translate-x-1/2",
   },
   {
     id: "code",
-    label: "Code",
+    label: msg("Code"),
     colorClass: "text-mode-code",
     strokeVar: "var(--mode-code)",
     positionClass: "top-1/2 right-0 -translate-y-1/2",
   },
   {
     id: "review",
-    label: "Review",
+    label: msg("Review"),
     colorClass: "text-mode-review",
     strokeVar: "var(--mode-review)",
     positionClass: "bottom-1 left-1/2 -translate-x-1/2",
   },
   {
     id: "judge",
-    label: "Judge",
+    label: msg("Judge"),
     colorClass: "text-mode-ask",
     strokeVar: "var(--mode-ask)",
     positionClass: "top-1/2 left-0 -translate-y-1/2",
@@ -58,6 +59,7 @@ interface LoopStageCopy {
   readonly outputMarkdown: string;
 }
 
+/* oxlint-disable t3code/no-untranslated-copy -- scripted sample loop: what each stage was told and replied is agent content, not UI copy */
 const LOOP_SCENARIOS: ReadonlyArray<Readonly<Record<KodoLoopStage, LoopStageCopy>>> = [
   {
     plan: {
@@ -137,10 +139,13 @@ const LOOP_SCENARIOS: ReadonlyArray<Readonly<Record<KodoLoopStage, LoopStageCopy
     },
   },
 ];
+/* oxlint-enable t3code/no-untranslated-copy */
 
 const LOOP_STEP_MS = 1900;
 
 export function KodoWelcomeLoopStep() {
+  const gt = useGT();
+  const m = useMessages();
   // Monotonically increasing stepCount so rotate(stepCount * 90deg) glides infinitely clockwise.
   const [stepCount, setStepCount] = useState(0);
   const [scenarioOffset] = useState(() => Math.floor(Math.random() * LOOP_SCENARIOS.length));
@@ -252,16 +257,18 @@ export function KodoWelcomeLoopStep() {
                 )}
                 onClick={() => jumpToStage(idx)}
               >
-                {stage.label}
+                {m(stage.label)}
               </button>
             ))}
 
             <div className="pointer-events-auto absolute flex max-w-32 flex-col items-center text-center">
               <span className="text-3xs font-semibold tracking-wider text-muted-foreground uppercase">
-                Round {roundNumber}
+                <T>
+                  Round <Var>{roundNumber}</Var>
+                </T>
               </span>
               <span className={cn("mt-0.5 text-sm font-semibold", active.colorClass)}>
-                {active.label}
+                {m(active.label)}
               </span>
               <KodoProviderTag
                 driver={activeProvider.driver}
@@ -271,7 +278,7 @@ export function KodoWelcomeLoopStep() {
               {waitingAtDesignGate ? (
                 <div className="mt-2">
                   <Button size="xs" variant="outline" onClick={() => setStepCount((c) => c + 1)}>
-                    Approve &amp; continue
+                    <T>Approve &amp; continue</T>
                   </Button>
                 </div>
               ) : null}
@@ -293,7 +300,9 @@ export function KodoWelcomeLoopStep() {
                   className="font-mono text-2xs text-foreground"
                 />
                 <span className={cn("text-2xs font-medium", active.colorClass)}>
-                  {active.label} · Round {Math.min(roundNumber, 3)}
+                  <T>
+                    <Var>{m(active.label)}</Var> · Round <Var>{Math.min(roundNumber, 3)}</Var>
+                  </T>
                 </span>
               </div>
               <ChatMarkdown text={activeCopy.outputMarkdown} cwd={undefined} />
@@ -302,15 +311,17 @@ export function KodoWelcomeLoopStep() {
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/50 px-3 py-2">
               <div className="flex items-center gap-1.5 text-xs text-foreground">
                 <ShieldCheckIcon className="size-3.5 text-mode-plan" />
-                <span>{askBeforeCode ? "Design gate: Ask first" : "Design gate: Automatic"}</span>
+                <span>
+                  {askBeforeCode ? gt`Design gate: Ask first` : gt`Design gate: Automatic`}
+                </span>
               </div>
               <div className="flex items-center gap-1">
                 <Button size="xs" variant="ghost" onClick={shuffleModels}>
                   <ShuffleIcon className="size-3" />
-                  Shuffle models
+                  <T>Shuffle models</T>
                 </Button>
                 <Button size="xs" variant="ghost" onClick={() => setAskBeforeCode((c) => !c)}>
-                  Switch
+                  <T context="verb, toggles the design gate">Switch</T>
                 </Button>
               </div>
             </div>

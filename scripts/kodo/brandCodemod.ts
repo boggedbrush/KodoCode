@@ -66,6 +66,18 @@ const calleeName = (call: ts.CallLikeExpression): string | undefined => {
   return undefined;
 };
 
+const isGtMsgTag = (tag: ts.LeftHandSideExpression): boolean =>
+  (ts.isIdentifier(tag) && tag.text === "msg") ||
+  (ts.isCallExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === "msg");
+
+const isDirectGtMsgCall = (node: ts.Node): boolean =>
+  (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+  ts.isCallExpression(node.parent) &&
+  ts.isIdentifier(node.parent.expression) &&
+  node.parent.expression.text === "msg" &&
+  node.parent.arguments.length === 1 &&
+  node.parent.arguments[0] === node;
+
 // Where the literal sits decides whether it may be rewritten: `skip` is silent
 // (keys, types, module specifiers), `report` asks for a human, undefined rewrites.
 const classifyContext = (node: ts.Node): Context => {
@@ -85,7 +97,10 @@ const classifyContext = (node: ts.Node): Context => {
       return { skip: true };
     }
     if (ts.isComputedPropertyName(parent)) return { report: "computed property key" };
-    if (ts.isTaggedTemplateExpression(parent)) return { report: "tagged template literal" };
+    if (ts.isTaggedTemplateExpression(parent)) {
+      if (parent.template === child && isGtMsgTag(parent.tag)) continue;
+      return { report: "tagged template literal" };
+    }
     if (ts.isElementAccessExpression(parent) && parent.argumentExpression === child) {
       return { report: "element access key" };
     }
@@ -155,12 +170,14 @@ export const transformBrandLiterals = (
   }
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const interpolation = `\${${options.expression}}`;
+  const gtInterpolation = `\${{ appName: ${options.expression} }}`;
   const edits: Edit[] = [];
   const reports: CodemodReport[] = [];
   let rewritten = 0;
   let kept = 0;
 
   const rewriteText = (text: string): string => text.split(options.brand).join(interpolation);
+  const rewriteGtText = (text: string): string => text.split(options.brand).join(gtInterpolation);
 
   const consider = (node: ts.Node, build: () => Edit[]) => {
     const text = node.getText(sf);
@@ -189,16 +206,40 @@ export const transformBrandLiterals = (
         const start = node.getStart(sf);
         const quote = source[start] as string;
         const body = stringBodyAsTemplate(source.slice(start + 1, node.end - 1), quote);
+        if (isDirectGtMsgCall(node)) {
+          const call = node.parent as ts.CallExpression;
+          return [
+            {
+              start: call.getStart(sf),
+              end: call.end,
+              text: `msg\`${rewriteGtText(body)}\``,
+            },
+          ];
+        }
         return [{ start, end: node.end, text: `\`${rewriteText(body)}\`` }];
       });
     } else if (ts.isNoSubstitutionTemplateLiteral(node)) {
       consider(node, () => {
         const start = node.getStart(sf);
+        const body = source.slice(start + 1, node.end - 1);
+        if (isDirectGtMsgCall(node)) {
+          const call = node.parent as ts.CallExpression;
+          return [
+            {
+              start: call.getStart(sf),
+              end: call.end,
+              text: `msg\`${rewriteGtText(body)}\``,
+            },
+          ];
+        }
+        if (ts.isTaggedTemplateExpression(node.parent) && isGtMsgTag(node.parent.tag)) {
+          return [{ start, end: node.end, text: `\`${rewriteGtText(body)}\`` }];
+        }
         return [
           {
             start,
             end: node.end,
-            text: `\`${rewriteText(source.slice(start + 1, node.end - 1))}\``,
+            text: `\`${rewriteText(body)}\``,
           },
         ];
       });
@@ -218,6 +259,8 @@ export const transformBrandLiterals = (
             reason: context.report,
           });
         } else {
+          const isGtTagged =
+            ts.isTaggedTemplateExpression(node.parent) && isGtMsgTag(node.parent.tag);
           for (const part of parts) {
             const start = part.getStart(sf);
             const open = 1;
@@ -226,7 +269,8 @@ export const transformBrandLiterals = (
             if (!inner.includes(options.brand)) continue;
             const prefix = source.slice(start, start + open);
             const suffix = source.slice(part.end - close, part.end);
-            edits.push({ start, end: part.end, text: `${prefix}${rewriteText(inner)}${suffix}` });
+            const replaced = isGtTagged ? rewriteGtText(inner) : rewriteText(inner);
+            edits.push({ start, end: part.end, text: `${prefix}${replaced}${suffix}` });
           }
           rewritten++;
         }

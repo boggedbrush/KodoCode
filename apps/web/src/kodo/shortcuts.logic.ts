@@ -5,6 +5,9 @@ import type {
   ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 import { formatShortcutKeyLabel, shortcutConflictKey } from "../keybindings";
 import { isMacPlatform } from "../lib/utils";
 import {
@@ -41,17 +44,22 @@ const KODO_COMMANDS: ReadonlyArray<KeybindingCommand> = [
 const KODO_FIXED_ENTRIES: ReadonlyArray<ShortcutEntry> = [
   {
     id: "kodo.cycleMode",
-    title: "Cycle interaction mode (Ask, Design, Code, Review)",
+    title: msg("Cycle interaction mode (Ask, Design, Code, Review)"),
     shortcuts: [{ key: "tab", shiftKey: true, ...NO_MODIFIERS }],
   },
 ];
 
 const KODO_TITLES: Partial<Record<KeybindingCommand, string>> = {
-  "composer.subAgents": "Toggle sub-agents for this thread",
-  "orchestrator.open": "Open Shō (将)",
-  "orchestrator.needsYou": "Show what needs you",
-  "swarm.open": "Open Swarm panel",
-  "shortcuts.open": "Show keyboard shortcuts",
+  "composer.subAgents": msg("Toggle sub-agents for this thread"),
+  "orchestrator.open": msg("Open Shō (将)"),
+  "orchestrator.needsYou": msg("Show what needs you"),
+  "swarm.open": msg("Open Swarm panel"),
+  "shortcuts.open": msg("Show keyboard shortcuts"),
+};
+
+const kodoTitle = (command: KeybindingCommand, resolve: MessageResolver): string => {
+  const title = KODO_TITLES[command];
+  return title === undefined ? commandLabel(command, resolve) : resolve(title);
 };
 
 /**
@@ -109,8 +117,13 @@ function mergeShortcuts(
  */
 export function buildShortcutSections(
   keybindings: ResolvedKeybindingsConfig,
-  options: { readonly platform: string; readonly desktop: boolean },
+  options: {
+    readonly platform: string;
+    readonly desktop: boolean;
+    readonly resolve?: MessageResolver;
+  },
 ): ShortcutSection[] {
+  const resolve = options.resolve ?? m;
   const rows = buildKeybindingRows(keybindings, options.platform).filter((row) =>
     whenCanHold(row.binding.whenAst, options.desktop),
   );
@@ -125,10 +138,10 @@ export function buildShortcutSections(
     }
     return {
       id: group.id,
-      title: group.title,
+      title: resolve(group.title),
       entries: [...byCommand].map(([command, shortcuts]) => ({
         id: command,
-        title: KODO_TITLES[command] ?? commandLabel(command),
+        title: kodoTitle(command, resolve),
         shortcuts: mergeShortcuts(shortcuts, options.platform),
       })),
     };
@@ -136,12 +149,13 @@ export function buildShortcutSections(
 
   const kodo: ShortcutSection = {
     id: "kodo",
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
     title: "Kodo",
     entries: [
-      ...KODO_FIXED_ENTRIES,
+      ...KODO_FIXED_ENTRIES.map((entry) => ({ ...entry, title: resolve(entry.title) })),
       ...KODO_COMMANDS.map((command) => ({
         id: command,
-        title: KODO_TITLES[command] ?? commandLabel(command),
+        title: kodoTitle(command, resolve),
         shortcuts: mergeShortcuts(
           kodoRows.filter((row) => row.command === command).map((row) => row.binding.shortcut),
           options.platform,

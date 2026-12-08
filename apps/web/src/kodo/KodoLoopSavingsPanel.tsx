@@ -1,4 +1,5 @@
 import { formatKodoTokens, type KodoLoopSummary } from "./loopCard.logic";
+import { T, Var, useGT } from "gt-react";
 
 const pct = (value: number) => `${Math.round(value)}%`;
 
@@ -7,6 +8,7 @@ const pct = (value: number) => `${Math.round(value)}%`;
  * share of tokens by model, and the limit readings seen around each stage, folded into one disclosure.
  */
 export function KodoLoopSavingsPanel(props: { readonly summary: KodoLoopSummary }) {
+  const gt = useGT();
   const { savings, byModel, limitChanges } = props.summary;
   if (savings.kind === "none" && byModel.length === 0 && limitChanges.length === 0) return null;
   return (
@@ -14,37 +16,57 @@ export function KodoLoopSavingsPanel(props: { readonly summary: KodoLoopSummary 
       {savings.kind === "estimate" ? (
         <div className="grid gap-0.5">
           <p>
-            Ran for ${savings.actualUsd.toFixed(2)}; the same tokens on {savings.referenceModel}{" "}
-            would cost ${savings.referenceUsd.toFixed(2)}.
+            <T>
+              Ran for $<Var>{savings.actualUsd.toFixed(2)}</Var>; the same tokens on{" "}
+              <Var>{savings.referenceModel}</Var> would cost $
+              <Var>{savings.referenceUsd.toFixed(2)}</Var>.
+            </T>
           </p>
           {savings.unpricedStages.length > 0 ? (
-            <p>Not priced, so left out: {savings.unpricedStages.join(", ")}.</p>
+            <p>
+              <T>
+                Not priced, so left out: <Var>{savings.unpricedStages.join(", ")}</Var>.
+              </T>
+            </p>
           ) : null}
-          <p className="text-xs">An estimate: a stronger model would use different token counts.</p>
+          <p className="text-xs">
+            <T>An estimate: a stronger model would use different token counts.</T>
+          </p>
         </div>
       ) : null}
       {savings.kind === "unpriced" ? (
         <p>
-          Pricing is unavailable for {savings.unpricedStages.join(", ")}, so no savings estimate is
-          shown. Token share is below.
+          <T>
+            Pricing is unavailable for <Var>{savings.unpricedStages.join(", ")}</Var>, so no savings
+            estimate is shown. Token share is below.
+          </T>
         </p>
       ) : null}
       {savings.kind === "no-reference" ? (
-        <p>Set a Judge or Review model in Settings to compare against; no estimate is shown.</p>
+        <p>
+          <T>Set a Judge or Review model in Settings to compare against; no estimate is shown.</T>
+        </p>
       ) : null}
       {byModel.length > 0 ? (
-        <ul role="list" aria-label="Tokens by model" className="grid gap-0.5">
+        <ul role="list" aria-label={gt`Tokens by model`} className="grid gap-0.5">
           {byModel.map((entry) => (
             <li key={entry.model} className="wrap-anywhere">
-              {entry.model}: {formatKodoTokens(entry.tokens)} tokens ({pct(entry.sharePct)})
+              <T>
+                <Var>{entry.model}</Var>: <Var>{formatKodoTokens(entry.tokens)}</Var> tokens (
+                <Var>{pct(entry.sharePct)}</Var>)
+              </T>
             </li>
           ))}
         </ul>
       ) : null}
       {limitChanges.length > 0 ? (
         <details className="group">
-          <summary className="cursor-pointer">Limit readings around each stage</summary>
-          <p className="mt-0.5 text-xs">Other work on the account moves them too.</p>
+          <summary className="cursor-pointer">
+            <T>Limit readings around each stage</T>
+          </summary>
+          <p className="mt-0.5 text-xs">
+            <T>Other work on the account moves them too.</T>
+          </p>
           <ul role="list" className="mt-0.5 grid gap-0.5">
             {limitChanges.map((change) => (
               <li key={change.stage}>

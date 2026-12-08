@@ -1,6 +1,7 @@
 // Kodo prompt enhance: the footer control that rewrites the draft, with undo and cancel.
 // It sits beside the dictation button. Both are icon buttons, so neither collapses with
 // the controls bar when the composer narrows.
+import { useGT } from "gt-react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { memo, type PointerEvent } from "react";
 
@@ -26,19 +27,23 @@ import { KodoEnhanceControlView } from "./KodoEnhanceControlView";
 // Keeps the editor's selection and focus while the button is pressed.
 const keepFocus = (event: PointerEvent) => event.preventDefault();
 
-function enhanceTooltip(input: {
-  reason: string | null;
-  draft: string;
-  preset: KodoPromptEnhancePreset;
-}) {
+function enhanceTooltip(
+  gt: ReturnType<typeof useGT>,
+  input: {
+    reason: string | null;
+    draft: string;
+    preset: KodoPromptEnhancePreset;
+  },
+) {
   const presetLabel = kodoPromptEnhancePresetOption(input.preset).label;
   const block = promptEnhanceBlock(input.draft);
-  if (input.reason !== null) return `Enhance prompt (${presetLabel}): ${input.reason}`;
+  if (input.reason !== null)
+    return gt`Enhance prompt (${{ presetLabel }}): ${{ reason: input.reason }}`;
   if (block?.kind === "too-long") {
-    return `Enhance prompt (${presetLabel}): drafts up to ${block.limit.toLocaleString()} characters`;
+    return gt`Enhance prompt (${{ presetLabel }}): drafts up to ${{ limit: block.limit.toLocaleString() }} characters`;
   }
-  if (block?.kind === "empty") return `Enhance prompt (${presetLabel}): write a draft first`;
-  return `Enhance prompt (${presetLabel}): rewrite it to be clearer and more complete`;
+  if (block?.kind === "empty") return gt`Enhance prompt (${{ presetLabel }}): write a draft first`;
+  return gt`Enhance prompt (${{ presetLabel }}): rewrite it to be clearer and more complete`;
 }
 
 export const KodoEnhanceControl = memo(function KodoEnhanceControl(props: {
@@ -50,6 +55,7 @@ export const KodoEnhanceControl = memo(function KodoEnhanceControl(props: {
   unavailableReason: string | null;
   replaceDraft: (expected: string, next: string) => boolean;
 }) {
+  const gt = useGT();
   const settings = useClientSettings();
   const preset = settings.kodoPromptEnhancePreset;
   const prepared = Option.getOrNull(usePreparedConnection(props.environmentId));
@@ -60,7 +66,8 @@ export const KodoEnhanceControl = memo(function KodoEnhanceControl(props: {
     prepared,
     replaceDraft: props.replaceDraft,
   });
-  const reason = prepared === null ? "Not connected to this environment" : props.unavailableReason;
+  const reason =
+    prepared === null ? gt`Not connected to this environment` : props.unavailableReason;
   const blocked = reason !== null || promptEnhanceBlock(props.draft) !== null;
 
   return (
@@ -69,7 +76,7 @@ export const KodoEnhanceControl = memo(function KodoEnhanceControl(props: {
         enhancing={enhancing}
         canUndo={canUndo}
         blocked={blocked}
-        tooltipText={enhanceTooltip({ reason, draft: props.draft, preset })}
+        tooltipText={enhanceTooltip(gt, { reason, draft: props.draft, preset })}
         onEnhance={() => void enhance()}
         onUndo={undo}
         onCancel={cancel}
@@ -83,7 +90,7 @@ export const KodoEnhanceControl = memo(function KodoEnhanceControl(props: {
                 size="icon-xs"
                 variant="ghost"
                 data-kodo-enhance="preset-trigger"
-                aria-label={`Enhance style: ${kodoPromptEnhancePresetOption(preset).label}`}
+                aria-label={gt`Enhance style: ${{ label: kodoPromptEnhancePresetOption(preset).label }}`}
                 className="shrink-0"
                 onPointerDown={keepFocus}
               />

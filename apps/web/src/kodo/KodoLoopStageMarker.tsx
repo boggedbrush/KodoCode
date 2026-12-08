@@ -13,6 +13,7 @@ import {
   kodoLoopStageMarkerLabel,
   type KodoLoopStageMessageRef,
 } from "./loopStageMarker.logic";
+import { useGT } from "gt-react";
 
 const STAGE_ICON = {
   plan: ClipboardListIcon,
@@ -30,7 +31,9 @@ export function KodoLoopStageMarker(props: {
   readonly stage: KodoLoopStageMessageRef;
   readonly text: string;
 }) {
+  const gt = useGT();
   const [open, setOpen] = useState(false);
+  const label = kodoLoopStageMarkerLabel(props.stage);
   const Icon = STAGE_ICON[props.stage.stage];
   const color = KODO_LOOP_STAGE_TEXT_CLASS[props.stage.stage];
   return (
@@ -40,12 +43,16 @@ export function KodoLoopStageMarker(props: {
         <button
           type="button"
           aria-expanded={open}
-          aria-label={`${kodoLoopStageMarkerLabel(props.stage)}, ${open ? "hide" : "show"} what the stage was told`}
+          aria-label={
+            open
+              ? gt`${{ label }}, hide what the stage was told`
+              : gt`${{ label }}, show what the stage was told`
+          }
           onClick={() => setOpen((value) => !value)}
           className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/70 bg-background px-2.5 py-1 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
         >
           <Icon aria-hidden className={cn("size-3 shrink-0", color)} />
-          <span className={cn("font-medium", color)}>{kodoLoopStageMarkerLabel(props.stage)}</span>
+          <span className={cn("font-medium", color)}>{label}</span>
           <ChevronRightIcon
             aria-hidden
             className={cn("size-3 shrink-0 opacity-60", open && "rotate-90")}

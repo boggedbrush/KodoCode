@@ -11,6 +11,7 @@ import {
   welcomeStepProgress,
   type KodoWelcomeStepId,
 } from "./welcomeFlow.logic";
+import { T, Var, part, plural, useGT, useMessages } from "gt-react";
 
 export function KodoWelcomeStepNav({
   steps,
@@ -35,6 +36,8 @@ export function KodoWelcomeStepNav({
   readonly disabled: boolean;
   readonly onSelectStep: (step: KodoWelcomeStepId) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   // Step 1 is a pure, uncluttered full-screen opening ceremony.
   if (currentStep === "welcome") return null;
 
@@ -43,7 +46,7 @@ export function KodoWelcomeStepNav({
   const crestVariant = isFinal ? "celebrate" : "compact";
   const progress = welcomeStepProgress(steps, currentStep);
   const currentIndex = Math.max(0, steps.indexOf(currentStep));
-  const chapterLabel = meta.chapter === "discover" ? "Discover" : "Set up";
+  const chapterLabel = meta.chapter === "discover" ? gt`Discover` : gt`Set up`;
 
   return (
     <header data-kodo-welcome-hero className="flex flex-col items-center text-center">
@@ -83,7 +86,7 @@ export function KodoWelcomeStepNav({
       </div>
 
       <nav
-        aria-label="Onboarding steps"
+        aria-label={gt`Onboarding steps`}
         data-kodo-stepper
         style={{ "--kodo-progress": progress } as CSSProperties}
         className="mt-5 flex w-full max-w-2xl flex-col items-center gap-2.5"
@@ -91,7 +94,9 @@ export function KodoWelcomeStepNav({
         <div className="flex w-full max-w-md items-center justify-between text-2xs font-medium tracking-wide text-muted-foreground uppercase">
           <span>{chapterLabel}</span>
           <span className="tabular-nums">
-            Step {currentIndex + 1} of {steps.length}
+            <T>
+              Step <Var>{currentIndex + 1}</Var> of <Var>{steps.length}</Var>
+            </T>
           </span>
         </div>
         <div
@@ -147,7 +152,7 @@ export function KodoWelcomeStepNav({
                     {index + 1}.
                   </span>
                 )}
-                <span>{stepMeta.label}</span>
+                <span>{m(stepMeta.label)}</span>
               </button>
             );
           })}
@@ -166,17 +171,20 @@ function StepHeading({
   readonly label: string;
   readonly selectedProjectCount: number;
 }) {
+  const gt = useGT();
   if (step === "modes") {
     return (
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            Four modes.{" "}
+            <T>Four modes.</T>{" "}
           </span>
-          <span className="text-foreground">Right inside every thread.</span>
+          <span className="text-foreground">
+            <T>Right inside every thread.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Switch between Ask, Design, Code, and Review, with per-mode model assignment.
+          <T>Switch between Ask, Design, Code, and Review, with per-mode model assignment.</T>
         </p>
       </>
     );
@@ -186,13 +194,17 @@ function StepHeading({
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            Prompt Enhance.{" "}
+            <T>Prompt Enhance.</T>{" "}
           </span>
-          <span className="text-foreground">Sharper prompts in one click.</span>
+          <span className="text-foreground">
+            <T>Sharper prompts in one click.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Pick your default style (Minimal, Balanced, or Vibe) and keep every @file and $skill
-          intact.
+          <T>
+            Pick your default style (Minimal, Balanced, or Vibe) and keep every @file and $skill
+            intact.
+          </T>
         </p>
       </>
     );
@@ -202,12 +214,14 @@ function StepHeading({
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            Meet Shō (将).{" "}
+            <T>Meet Shō (将).</T>{" "}
           </span>
-          <span className="text-foreground">Your cross-project orchestrator.</span>
+          <span className="text-foreground">
+            <T>Your cross-project orchestrator.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Pinned above all your workspaces, always asking before starting work.
+          <T>Pinned above all your workspaces, always asking before starting work.</T>
         </p>
       </>
     );
@@ -217,12 +231,16 @@ function StepHeading({
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            Sub-agents &amp; Swarm.{" "}
+            <T>Sub-agents &amp; Swarm.</T>{" "}
           </span>
-          <span className="text-foreground">Parallel workers in one thread.</span>
+          <span className="text-foreground">
+            <T>Parallel workers in one thread.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Split complex tasks across isolated branches and coordinate live on the Swarm board.
+          <T>
+            Split complex tasks across isolated branches and coordinate live on the Swarm board.
+          </T>
         </p>
       </>
     );
@@ -232,12 +250,14 @@ function StepHeading({
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            /loop delivery.{" "}
+            <T>/loop delivery.</T>{" "}
           </span>
-          <span className="text-foreground">Design, Code, Review, Judge.</span>
+          <span className="text-foreground">
+            <T>Design, Code, Review, Judge.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Chain multi-stage delivery with optional Design approval and automatic budget caps.
+          <T>Chain multi-stage delivery with optional Design approval and automatic budget caps.</T>
         </p>
       </>
     );
@@ -247,12 +267,18 @@ function StepHeading({
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            Set up {label}.{" "}
+            <T>
+              Set up <Var>{label}</Var>.
+            </T>{" "}
           </span>
-          <span className="text-foreground">Bring your coding agents.</span>
+          <span className="text-foreground">
+            <T>Bring your coding agents.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          {APP_BASE_NAME} runs the agents you already subscribe to, with no lock-in.
+          <T>
+            <Var>{APP_BASE_NAME}</Var> runs the agents you already subscribe to, with no lock-in.
+          </T>
         </p>
       </>
     );
@@ -262,12 +288,16 @@ function StepHeading({
       <>
         <h1 className="text-3xl font-medium tracking-tight text-balance">
           <span data-kodo-parchment aria-hidden>
-            Your workspaces.{" "}
+            <T>Your workspaces.</T>{" "}
           </span>
-          <span className="text-foreground">Bring your work over.</span>
+          <span className="text-foreground">
+            <T>Bring your work over.</T>
+          </span>
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Pick up where you left off on {label}, threads included.
+          <T>
+            Pick up where you left off on <Var>{label}</Var>, threads included.
+          </T>
         </p>
       </>
     );
@@ -276,14 +306,24 @@ function StepHeading({
     <>
       <h1 className="text-3xl font-medium tracking-tight text-balance">
         <span data-kodo-parchment aria-hidden>
-          Stay connected.{" "}
+          <T>Stay connected.</T>{" "}
         </span>
-        <span className="text-foreground">Take {label} with you.</span>
+        <span className="text-foreground">
+          <T>
+            Take <Var>{label}</Var> with you.
+          </T>
+        </span>
       </h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Check on threads and approvals from your phone.
+        <T>Check on threads and approvals from your phone.</T>
         {selectedProjectCount > 0
-          ? ` Your ${selectedProjectCount} selected ${selectedProjectCount === 1 ? "project" : "projects"} will import when you click Start.`
+          ? gt` Your ${plural(
+              { count: selectedProjectCount },
+              {
+                one: part`${{ count: selectedProjectCount }} selected project`,
+                other: part`${{ count: selectedProjectCount }} selected projects`,
+              },
+            )} will import when you click Start.`
           : ""}
       </p>
     </>

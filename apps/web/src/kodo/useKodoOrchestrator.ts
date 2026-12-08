@@ -32,6 +32,8 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { registerKodoOrchestratorOpen } from "./orchestrator.logic";
 import { useKodoNeedsYouItems } from "./useKodoNeedsYou";
+import { msg } from "gt-react";
+import { m } from "../i18n/messages";
 
 const EMPTY_PROVIDERS: ReadonlyArray<never> = Object.freeze([]);
 
@@ -165,8 +167,8 @@ export function useKodoOrchestrator(): KodoOrchestratorView {
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: "Shō (将) could not be opened",
-        description: error instanceof Error ? error.message : "Try again in a moment.",
+        title: m(msg("Shō (将) could not be opened")),
+        description: error instanceof Error ? error.message : m(msg("Try again in a moment.")),
       });
       return;
     }
@@ -177,7 +179,7 @@ export function useKodoOrchestrator(): KodoOrchestratorView {
     if (result.value.warning !== undefined) {
       toastManager.add({
         type: "warning",
-        title: "Shō (将) will not run as it is",
+        title: m(msg("Shō (将) will not run as it is")),
         description: result.value.warning,
       });
     }

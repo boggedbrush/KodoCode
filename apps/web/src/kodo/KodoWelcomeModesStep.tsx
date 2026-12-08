@@ -13,6 +13,7 @@ import {
   pickRandomWelcomeProvider,
   type WelcomeProviderChoice,
 } from "./welcomeProviderPool";
+import { T, useGT, useMessages } from "gt-react";
 
 type ActPhase = "typing" | "streaming" | "done";
 
@@ -31,6 +32,7 @@ interface ModeAct {
   readonly review?: KodoReviewResult;
 }
 
+/* oxlint-disable t3code/no-untranslated-copy -- scripted sample conversation: the prompts and the agent's replies are content, not UI copy */
 const WORKFLOWS: ReadonlyArray<ReadonlyArray<ModeAct>> = [
   [
     {
@@ -164,8 +166,11 @@ const WORKFLOWS: ReadonlyArray<ReadonlyArray<ModeAct>> = [
     },
   ],
 ];
+/* oxlint-enable t3code/no-untranslated-copy */
 
 export function KodoWelcomeModesStep() {
+  const gt = useGT();
+  const m = useMessages();
   const [workflowIndex, setWorkflowIndex] = useState(() =>
     Math.floor(Math.random() * WORKFLOWS.length),
   );
@@ -354,7 +359,7 @@ export function KodoWelcomeModesStep() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="group"
-            aria-label="Modes"
+            aria-label={gt`Modes`}
             data-kodo-mode-pill
             className="relative grid grid-cols-4 rounded-full p-1"
             style={{ "--kodo-step": actIndex } as CSSProperties}
@@ -369,18 +374,18 @@ export function KodoWelcomeModesStep() {
                 className={`relative z-10 rounded-full px-3.5 py-1 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none ${MODE_TEXT[option.mode]}`}
                 onClick={() => jumpToAct(optionIndex)}
               >
-                {option.label}
+                {m(option.label)}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-1">
             <Button size="xs" variant="ghost" onClick={shuffleModels}>
               <ShuffleIcon className="size-3" />
-              Shuffle models
+              <T>Shuffle models</T>
             </Button>
             <Button size="xs" variant="ghost" onClick={replay}>
               <RotateCcwIcon className="size-3" />
-              Replay
+              <T>Replay</T>
             </Button>
           </div>
         </div>
@@ -399,7 +404,7 @@ export function KodoWelcomeModesStep() {
             modelLabel={activeProvider.label}
             onModelClick={cycleActiveModel}
             draft={phase === "typing" ? act.userPrompt.slice(0, typedChars) : ""}
-            placeholder="Ask, design, code, or review…"
+            placeholder={gt`Ask, design, code, or review…`}
             showCaret={phase === "typing"}
             onSendClick={() => jumpToAct(actIndex)}
           />

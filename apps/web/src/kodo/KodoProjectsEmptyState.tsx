@@ -1,4 +1,5 @@
 import { FolderOpenIcon } from "lucide-react";
+import { T, Var } from "gt-react";
 
 export function KodoProjectsEmptyState({ label }: { readonly label: string }) {
   return (
@@ -11,10 +12,12 @@ export function KodoProjectsEmptyState({ label }: { readonly label: string }) {
       </span>
       <div className="min-w-0">
         <p className="text-sm font-medium text-foreground">
-          No recent agent history found on {label} yet.
+          <T>
+            No recent agent history found on <Var>{label}</Var> yet.
+          </T>
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          You can open any project folder right after setup.
+          <T>You can open any project folder right after setup.</T>
         </p>
       </div>
     </div>

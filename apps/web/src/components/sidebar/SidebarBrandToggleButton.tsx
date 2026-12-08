@@ -1,3 +1,4 @@
+import { T } from "gt-react";
 import { PanelLeftCloseIcon, PanelLeftIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
@@ -47,7 +48,9 @@ export function SidebarBrandToggleButton({
           className="absolute inset-0 size-4 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
         />
       </span>
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">
+        <T>Toggle Sidebar</T>
+      </span>
     </Button>
   );
 }

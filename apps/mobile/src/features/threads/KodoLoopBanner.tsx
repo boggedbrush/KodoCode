@@ -1,3 +1,4 @@
+import { useGT } from "gt-react-native";
 import type { EnvironmentId, KodoLoopShellStatus, ThreadId } from "@t3tools/contracts";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { kodoLoopBanner } from "@t3tools/shared/kodoLoopView";
@@ -20,10 +21,11 @@ export function KodoLoopBanner(props: {
   readonly status: KodoLoopShellStatus | undefined;
   readonly canOperateThread: boolean;
 }) {
+  const gt = useGT();
   const control = useAtomCommand(threadEnvironment.controlLoop);
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const { status } = props;
   if (status === undefined) return null;
   const banner = kodoLoopBanner(status, { canOperate: props.canOperateThread });
@@ -34,14 +36,14 @@ export function KodoLoopBanner(props: {
 
   const send = async (type: "stop" | "approve") => {
     setBusy(true);
-    setError(null);
+    setFailed(false);
     const result = await control({
       environmentId: props.environmentId,
       input: { threadId: props.threadId, control: { type } },
     });
     setBusy(false);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      setError("The loop could not be changed.");
+      setFailed(true);
     }
   };
 
@@ -54,7 +56,7 @@ export function KodoLoopBanner(props: {
           tone={banner.tone === "failed" ? "danger" : "default"}
           floating
           onDismiss={() => setDismissed(key)}
-          dismissLabel="Dismiss loop status"
+          dismissLabel={gt`Dismiss loop status`}
         />
       </View>
     );
@@ -69,16 +71,16 @@ export function KodoLoopBanner(props: {
           {banner.detail}
         </AppText>
       )}
-      {error === null ? null : (
+      {failed ? (
         <AppText textRole="footnote" className="text-danger-foreground">
-          {error}
+          {gt`The loop could not be changed.`}
         </AppText>
-      )}
+      ) : null}
       {banner.stop || banner.approve ? (
         <View className="flex-row gap-2">
           {banner.approve ? (
             <Button
-              label="Approve design"
+              label={gt`Approve design`}
               size="compact"
               tone="primary"
               disabled={busy}
@@ -86,7 +88,12 @@ export function KodoLoopBanner(props: {
             />
           ) : null}
           {banner.stop ? (
-            <Button label="Stop" size="compact" disabled={busy} onPress={() => void send("stop")} />
+            <Button
+              label={gt`Stop`}
+              size="compact"
+              disabled={busy}
+              onPress={() => void send("stop")}
+            />
           ) : null}
         </View>
       ) : null}

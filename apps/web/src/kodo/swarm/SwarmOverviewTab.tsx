@@ -15,6 +15,7 @@ import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { SwarmMemberAvatar } from "./SwarmIcons";
+import { T, Var, msg, useGT, useMessages } from "gt-react";
 
 const STATUS_DOT: Record<KodoSwarmThreadStatus, string> = {
   done: "bg-success",
@@ -24,10 +25,10 @@ const STATUS_DOT: Record<KodoSwarmThreadStatus, string> = {
 };
 
 const STATUS_LABEL: Record<KodoSwarmThreadStatus, string> = {
-  done: "Done",
-  working: "Working",
-  "needs-you": "Needs you",
-  idle: "Idle",
+  done: msg("Done"),
+  working: msg("Working"),
+  "needs-you": msg("Needs you"),
+  idle: msg("Idle"),
 };
 
 export function SwarmOverviewTab(props: {
@@ -36,6 +37,8 @@ export function SwarmOverviewTab(props: {
   readonly onOpenThread: (threadId: ThreadId) => void;
   readonly onSelectMember: (handle: string) => void;
 }) {
+  const gt = useGT();
+  const resolve = useMessages();
   const { snapshot, projection } = props;
   const [tasksExpanded, setTasksExpanded] = useState(false);
   const [expandedThreadIds, setExpandedThreadIds] = useState<ReadonlySet<string>>(() => {
@@ -86,9 +89,13 @@ export function SwarmOverviewTab(props: {
             />
             <span>
               <strong className="tabular-nums">
-                {projection.doneCount} of {projection.totalCount}
+                <T>
+                  <Var>{projection.doneCount}</Var> of <Var>{projection.totalCount}</Var>
+                </T>
               </strong>{" "}
-              <span className="font-normal text-muted-foreground">tasks done</span>
+              <span className="font-normal text-muted-foreground">
+                <T>tasks done</T>
+              </span>
             </span>
           </span>
           {tasksExpanded ? (
@@ -133,11 +140,14 @@ export function SwarmOverviewTab(props: {
 
       {/* Threads */}
       <section className="flex flex-col gap-2.5">
-        <h4 className="text-xs font-semibold text-foreground">Threads</h4>
+        <h4 className="text-xs font-semibold text-foreground">
+          <T>Threads</T>
+        </h4>
         {projection.threads.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 p-4 text-xs text-muted-foreground">
-            No delegated workstreams yet. Ask {snapshot.isOrchestrator ? "Shō (将)" : "this lead"}{" "}
-            to delegate tasks and they will appear here automatically.
+            {snapshot.isOrchestrator
+              ? gt`No delegated workstreams yet. Ask Shō (将) to delegate tasks and they will appear here automatically.`
+              : gt`No delegated workstreams yet. Ask this lead to delegate tasks and they will appear here automatically.`}
           </div>
         ) : (
           projection.threads.map((thread) => {
@@ -164,7 +174,7 @@ export function SwarmOverviewTab(props: {
                         {thread.title}
                       </span>
                       <span className="text-2xs text-muted-foreground">
-                        {STATUS_LABEL[thread.status]}
+                        {resolve(STATUS_LABEL[thread.status])}
                       </span>
                     </div>
                     <p className="mt-1 pl-4 text-xs text-muted-foreground">{thread.goal}</p>
@@ -247,7 +257,9 @@ export function SwarmOverviewTab(props: {
       {/* The team */}
       {coordinator && (
         <section className="flex flex-col gap-2">
-          <h4 className="text-xs font-semibold text-foreground">The team</h4>
+          <h4 className="text-xs font-semibold text-foreground">
+            <T>The team</T>
+          </h4>
           <button
             type="button"
             onClick={() => props.onOpenThread(coordinator.threadId)}
@@ -265,7 +277,7 @@ export function SwarmOverviewTab(props: {
                 {coordinator.displayName}
               </div>
               <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                {coordinator.lastPostPreview ?? coordinator.taskSummary ?? "Ready"}
+                {coordinator.lastPostPreview ?? coordinator.taskSummary ?? gt`Ready`}
               </div>
             </div>
           </button>

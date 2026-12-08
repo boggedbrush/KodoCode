@@ -8,7 +8,9 @@ import {
   type ThreadInteractionMode,
 } from "@t3tools/contracts";
 import { proposedPlanTitle } from "@t3tools/shared/proposedPlanText";
+import { msg } from "gt-react";
 
+import { m } from "../i18n/messages";
 import { PLAN_IMPLEMENTATION_PROMPT_PREFIX } from "../proposedPlan";
 
 /** What the thread's runs say about when Plan mode began; see `advanceKodoPlanEpoch`. */
@@ -246,7 +248,10 @@ export async function runKodoPlanAcceptance(deps: {
   readonly wording?: { readonly notStarted: string; readonly returnMode: string };
 }): Promise<PlanAcceptanceOutcome> {
   if (!deps.stillOffered()) return { status: "skipped" };
-  const wording = deps.wording ?? { notStarted: "The design did not start.", returnMode: "Design" };
+  const wording = deps.wording ?? {
+    notStarted: m(msg("The design did not start.")),
+    returnMode: m(msg("Design")),
+  };
   const switched = await deps.switchToCode();
   if (!switched.ok) {
     return {
@@ -264,7 +269,9 @@ export async function runKodoPlanAcceptance(deps: {
     stage: "turn",
     message: rollback.ok
       ? message
-      : `${message ?? wording.notStarted} The thread also could not return to ${wording.returnMode}: ${rollback.message}`,
+      : m(
+          msg`${{ notStarted: message ?? wording.notStarted }} The thread also could not return to ${{ returnMode: wording.returnMode }}: ${{ detail: rollback.message }}`,
+        ),
   };
 }
 

@@ -1,3 +1,5 @@
+import { msg } from "gt-react";
+
 export type KodoWelcomeStepId =
   | "welcome"
   | "modes"
@@ -25,35 +27,35 @@ export interface KodoWelcomeStepMeta {
 export const KODO_WELCOME_STEP_META: Readonly<Record<KodoWelcomeStepId, KodoWelcomeStepMeta>> = {
   welcome: {
     id: "welcome",
-    label: "Welcome",
+    label: msg("Welcome"),
     chapter: "discover",
     accent: "var(--kodo-ember)",
     crestVariant: "full",
   },
   modes: {
     id: "modes",
-    label: "Modes",
+    label: msg("Modes"),
     chapter: "discover",
     accent: "var(--mode-ask)",
     crestVariant: "compact",
   },
   enhance: {
     id: "enhance",
-    label: "Enhance",
+    label: msg("Enhance"),
     chapter: "discover",
     accent: "var(--mode-plan)",
     crestVariant: "compact",
   },
   sho: {
     id: "sho",
-    label: "Shō",
+    label: msg("Shō"),
     chapter: "discover",
     accent: "var(--mode-plan)",
     crestVariant: "compact",
   },
   swarm: {
     id: "swarm",
-    label: "Swarm",
+    label: msg("Swarm"),
     chapter: "discover",
     accent: "var(--mode-code)",
     crestVariant: "compact",
@@ -67,21 +69,21 @@ export const KODO_WELCOME_STEP_META: Readonly<Record<KodoWelcomeStepId, KodoWelc
   },
   agents: {
     id: "agents",
-    label: "Agents",
+    label: msg("Agents"),
     chapter: "setup",
     accent: "var(--mode-code)",
     crestVariant: "compact",
   },
   projects: {
     id: "projects",
-    label: "Projects",
+    label: msg("Projects"),
     chapter: "setup",
     accent: "var(--kodo-parchment)",
     crestVariant: "compact",
   },
   phone: {
     id: "phone",
-    label: "Phone",
+    label: msg("Phone"),
     chapter: "setup",
     accent: "var(--kodo-ember)",
     crestVariant: "celebrate",

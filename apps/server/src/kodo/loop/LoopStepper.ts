@@ -92,7 +92,10 @@ export interface LoopStepperDeps {
   readonly spend?: LoopSpendDeps;
   readonly orchestrator: Pick<
     Orchestrator.OrchestratorV2["Service"],
-    "getThreadRecords" | "restartContinuationPending" | "kodoLoopStageSelection"
+    | "getThreadRecords"
+    | "restartContinuationPending"
+    | "kodoLoopStageSelection"
+    | "hasUnsettledCheckpointCapture"
   >;
   readonly dispatch: (
     command: OrchestrationV2ServerCommand,
@@ -673,6 +676,10 @@ export const makeKodoLoopStepper = Effect.fn("KodoLoopStepper.make")(function* (
       };
     });
 
+    // The last stage's turn-end checkpoint must commit first: the next prompt reads the diff up to
+    // it, and until then the Orchestrator queues new runs behind it. Its run.updated brings a new look.
+    const awaitsCapture = orchestrator.hasUnsettledCheckpointCapture(threadId);
+
     const act = Effect.gen(function* (): Effect.fn.Return<
       LoopStepResult,
       { readonly _tag: string }
@@ -681,6 +688,7 @@ export const makeKodoLoopStepper = Effect.fn("KodoLoopStepper.make")(function* (
         case "idle":
           return waitingOnReply ? "waiting" : "idle";
         case "set-mode": {
+          if (yield* awaitsCapture) return "waiting";
           // Each try is a new command: a replayed one would change nothing and be tried for ever.
           const attempt = yield* bump(repeats, stepKey);
           if (attempt > MAX_STEP_REPEATS) return yield* giveUp(attempt);
@@ -704,6 +712,7 @@ export const makeKodoLoopStepper = Effect.fn("KodoLoopStepper.make")(function* (
           return "acted";
         }
         case "dispatch": {
+          if (yield* awaitsCapture) return "waiting";
           const attempt = yield* bump(repeats, stepKey);
           if (attempt > MAX_STEP_REPEATS) return yield* giveUp(attempt);
           const text = yield* stagePrompt(threadId, loop, runs);

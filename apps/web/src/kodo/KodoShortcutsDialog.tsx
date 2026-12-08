@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { T, useMessages } from "gt-react";
 import { Fragment } from "react";
 
 import {
@@ -21,16 +22,25 @@ import { buildShortcutSections, shortcutKeyCaps } from "./shortcuts.logic";
  */
 export function KodoShortcutsDialog() {
   const open = useKodoShortcutsOpen();
+  const resolve = useMessages();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const sections = open
-    ? buildShortcutSections(keybindings, { platform: navigator.platform, desktop: isElectron })
+    ? buildShortcutSections(keybindings, {
+        platform: navigator.platform,
+        desktop: isElectron,
+        resolve,
+      })
     : [];
   return (
     <Dialog open={open} onOpenChange={setKodoShortcutsOpen}>
       <DialogPopup className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>Change any of them in Settings, under Keybindings.</DialogDescription>
+          <DialogTitle>
+            <T>Keyboard shortcuts</T>
+          </DialogTitle>
+          <DialogDescription>
+            <T>Change any of them in Settings, under Keybindings.</T>
+          </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
@@ -47,13 +57,17 @@ export function KodoShortcutsDialog() {
                     >
                       <span>{entry.title}</span>
                       {entry.shortcuts.length === 0 ? (
-                        <span className="shrink-0 text-muted-foreground text-xs">Not assigned</span>
+                        <span className="shrink-0 text-muted-foreground text-xs">
+                          <T>Not assigned</T>
+                        </span>
                       ) : (
                         <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
                           {entry.shortcuts.map((shortcut, index) => (
                             <Fragment key={shortcutKeyCaps(shortcut, navigator.platform).join("+")}>
                               {index > 0 ? (
-                                <span className="text-muted-foreground text-xs">or</span>
+                                <span className="text-muted-foreground text-xs">
+                                  <T>or</T>
+                                </span>
                               ) : null}
                               <KbdGroup>
                                 {shortcutKeyCaps(shortcut, navigator.platform).map((cap) => (

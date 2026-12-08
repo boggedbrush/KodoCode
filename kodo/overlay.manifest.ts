@@ -165,9 +165,9 @@ export default {
     {
       id: "evals-readme-prompt-enhance-row",
       files: ["evals/README.md"],
-      find: "ves its meaning.             |\n| [test-signal](test-signal/)       ",
+      find: "ves its meaning.             |\n| [test-signal](test-signal/)               ",
       replace:
-        "ves its meaning.             |\n| [prompt-enhance](prompt-enhance/) | Whether the composer Enhance rewrite keeps the task and every attached reference intact.             |\n| [test-signal](test-signal/)       ",
+        "ves its meaning.             |\n| [prompt-enhance](prompt-enhance/)         | Whether the composer Enhance rewrite keeps the task and every attached reference intact.             |\n| [test-signal](test-signal/)               ",
       expect: 1,
       why: "Lists the Kodo prompt-enhance eval in the evals table",
     },
@@ -362,7 +362,7 @@ export default {
     {
       id: "agent-context-budget-loop-tools",
       file: "apps/server/src/provider/agentContextBudget.json",
-      set: [{ path: ["mcpToolListJsonBytes"], value: 51712 }],
+      set: [{ path: ["mcpToolListJsonBytes"], value: 67039 }],
     },
     {
       id: "root-kodo-scripts",
@@ -399,7 +399,6 @@ export default {
       file: "apps/server/src/orchestration-v2/ProjectionStore.test.ts",
       hooks: ["start-request-state"],
     },
-    { file: "apps/web/src/components/chat/ChangedFilesTree.tsx", hooks: ["review-action"] },
     { file: "apps/web/src/components/chat/ComposerCommandMenu.tsx", hooks: ["slash-groups"] },
     {
       file: "apps/web/src/components/settings/LabsSettingsPanel.tsx",
@@ -602,11 +601,33 @@ export default {
       hooks: ["mode-models-send"],
     },
     { file: "apps/mobile/src/features/threads/draft-thread-shell.ts", hooks: ["thread-mode-type"] },
-    { file: "apps/mobile/src/features/threads/resume-thread.test.ts", hooks: ["mode-preserve"] },
+    { file: "packages/client-runtime/src/state/resumeThread.test.ts", hooks: ["mode-preserve"] },
     {
-      file: "apps/mobile/src/features/threads/resume-thread.ts",
+      file: "packages/client-runtime/src/state/resumeThread.ts",
       hooks: ["thread-mode-type", "mode-preserve"],
     },
+    {
+      file: "packages/provider-pi/src/server/mcpBridge.testkit.ts",
+      hooks: ["mode-launch-restriction"],
+    },
+    { file: "apps/mobile-nitro/src/state/threadRun.ts", hooks: ["mode-preserve"] },
+    { file: "apps/server/src/project/AgentSessionImporter.ts", hooks: ["thread-mode-type"] },
+    {
+      file: "apps/server/src/orchestration-v2/ThreadImportService.ts",
+      hooks: ["thread-mode-type"],
+    },
+    { file: "apps/server/src/workflows/WorkflowAgentLinks.ts", hooks: ["loop-intercept"] },
+    { file: "apps/server/src/workflows/WorkflowAgentThreads.ts", hooks: ["mode-models-send"] },
+    { file: "apps/server/src/workspace/TaskFolders.ts", hooks: ["mode-rank"] },
+    {
+      file: "apps/web/src/components/chat/composerCommandKey.test.ts",
+      hooks: ["composer-mode-props"],
+    },
+    {
+      file: "apps/web/src/components/onboarding/WelcomePage.import.browser.test.tsx",
+      hooks: ["welcome-walkthrough", "agent-carousel"],
+    },
+    { file: "apps/web/src/branding.logic.ts", hooks: ["stable-build"] },
     {
       file: "apps/mobile/src/lib/projectThreadStartTurn.ts",
       hooks: ["thread-mode-type", "mode-models-send"],
@@ -846,7 +867,7 @@ export default {
     { file: "apps/web/src/components/GitHubStarPrompt.tsx", hooks: ["brand-star-repository"] },
     {
       file: "apps/web/src/components/Sidebar.logic.ts",
-      hooks: ["thread-mode-compare", "orchestrator-hidden"],
+      hooks: ["thread-mode-compare"],
     },
     {
       file: "apps/web/src/components/chat/MessagesTimeline.logic.ts",
@@ -1155,12 +1176,16 @@ export default {
     { file: "packages/client-runtime/src/state/threadShell.ts", hooks: ["orchestrator-hidden"] },
     { file: "apps/web/src/components/ThreadRouteView.tsx", hooks: ["orchestrator-hidden"] },
     {
-      file: "apps/web/src/components/chat/TimelinePendingApprovalRow.tsx",
-      hooks: ["approval-detail"],
+      file: "apps/server/src/orchestration-v2/ProviderTurnControlService.test.ts",
+      hooks: ["mode-instructions"],
     },
     {
-      file: "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
-      hooks: ["approval-detail-browser"],
+      file: "apps/server/src/mcp/toolkits/worktree/handlers.test.ts",
+      hooks: ["mode-read-only-tools"],
+    },
+    {
+      file: "apps/desktop/src/preview/BrowserSession.test.ts",
+      hooks: ["brand-desktop-test"],
     },
     {
       file: "packages/contracts/src/clientRpcPermissions.ts",
@@ -1606,8 +1631,9 @@ export default {
       "apps/web/src/kodo/shortcuts.logic.test.ts",
       "apps/web/src/keybindings.test.ts",
       "apps/web/src/components/settings/KeybindingsSettings.logic.test.ts",
+      "apps/web/src/components/chat/composerCommandKey.test.ts",
       "apps/desktop/src/wsl/DesktopWslBackend.test.ts",
-      "apps/mobile/src/features/threads/resume-thread.test.ts",
+      "packages/client-runtime/src/state/resumeThread.test.ts",
       "apps/mobile/src/state/thread-outbox.test.ts",
       "apps/server/src/kodo/enforcementTable.test.ts",
       "apps/server/src/kodo/interactionMode.test.ts",
@@ -1711,6 +1737,9 @@ export default {
       "packages/provider-opencode/src/server/adapter.test.ts",
       "packages/provider-pi/src/server/mcpExtensionSource.test.ts",
       "packages/provider-pi/src/server/mcpInjection.test.ts",
+      "apps/server/src/orchestration-v2/ProviderTurnControlService.test.ts",
+      "apps/server/src/mcp/toolkits/worktree/handlers.test.ts",
+      "apps/desktop/src/preview/BrowserSession.test.ts",
       "scripts/build-desktop-artifact.test.ts",
       "scripts/kodo/brandCodemod.test.ts",
       "scripts/kodo/conflicts.test.ts",
@@ -1723,10 +1752,6 @@ export default {
       "scripts/kodo/syncLog.test.ts",
     ],
     testExempt: [
-      {
-        file: "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
-        why: "The approval detail integration test needs Chromium and runs in the web browser suite.",
-      },
       {
         file: "apps/web/src/components/chat/composerCommandKey.shiftTab.browser.test.tsx",
         why: "Browser-project test: needs a Chromium build, so it is not in the sync's node run; the web package test script runs it (`vp test run --project browser` in apps/web).",

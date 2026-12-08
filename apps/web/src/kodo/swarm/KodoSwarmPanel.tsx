@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { serverEnvironment } from "~/state/server";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
 import { KodoSwarmPanelView, type KodoSwarmTab } from "./KodoSwarmPanelView";
+import { T } from "gt-react";
 
 export type { KodoSwarmTab };
 
@@ -55,14 +56,16 @@ export function KodoSwarmPanel(props: {
   if (AsyncResult.isFailure(result)) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-xs text-muted-foreground">
-        <p className="font-medium text-destructive">Failed to load Swarm</p>
+        <p className="font-medium text-destructive">
+          <T>Failed to load Swarm</T>
+        </p>
         <p className="max-w-xs break-words text-2xs">{String(result.cause)}</p>
         <button
           type="button"
           onClick={() => refresh()}
           className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground hover:bg-accent"
         >
-          Retry
+          <T>Retry</T>
         </button>
       </div>
     );
@@ -71,7 +74,7 @@ export function KodoSwarmPanel(props: {
   if (snapshot === null) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-xs text-muted-foreground">
-        Loading Swarm…
+        <T>Loading Swarm…</T>
       </div>
     );
   }

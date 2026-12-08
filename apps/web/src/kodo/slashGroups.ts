@@ -1,6 +1,10 @@
 // The slash menu's headings: Kodo's commands, the loop's, T3's own, the provider's, then skills. The
 // menu is one list the arrow keys walk, so the items are put in group order here and the menu only
 // draws a heading where the group changes.
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
+
 export type KodoSlashGroup = "Kodo" | "Loop" | "Built in" | "Provider commands" | "Skills";
 
 const ORDER: ReadonlyArray<KodoSlashGroup> = [
@@ -10,6 +14,19 @@ const ORDER: ReadonlyArray<KodoSlashGroup> = [
   "Provider commands",
   "Skills",
 ];
+
+const GROUP_LABELS: Readonly<Record<KodoSlashGroup, string>> = {
+  Kodo: msg("Kodo"),
+  Loop: msg("Loop"),
+  "Built in": msg("Built in"),
+  "Provider commands": msg("Provider commands"),
+  Skills: msg("Skills"),
+};
+
+/** The heading a group is drawn under, in the language on screen. */
+export function kodoSlashGroupLabel(group: KodoSlashGroup, resolve: MessageResolver = m): string {
+  return resolve(GROUP_LABELS[group]);
+}
 
 const MODE_COMMANDS = new Set(["ask", "plan", "code", "review", "usage"]);
 
@@ -29,6 +46,7 @@ const nameOf = (item: SlashGroupItem): string | undefined => {
   return typeof named === "string" ? named.toLowerCase() : undefined;
 };
 
+/* oxlint-disable t3code/no-untranslated-copy -- group ids, translated by kodoSlashGroupLabel */
 /** Which heading an item sits under; null for an item that is not a slash command or skill. */
 export function kodoSlashGroup(item: SlashGroupItem): KodoSlashGroup | null {
   if (item.type === "provider-slash-command") return "Provider commands";
@@ -37,6 +55,7 @@ export function kodoSlashGroup(item: SlashGroupItem): KodoSlashGroup | null {
   if (item.command === "loop") return "Loop";
   return typeof item.command === "string" && MODE_COMMANDS.has(item.command) ? "Kodo" : "Built in";
 }
+/* oxlint-enable t3code/no-untranslated-copy */
 
 /**
  * The items in group order, each group keeping the order the search gave it. Grouping never beats a

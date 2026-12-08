@@ -599,8 +599,11 @@ it.live("a default that cannot be switched to falls back to the thread's model w
         const threadId = ThreadId.make(`thread:${name}`);
         const ctx = { state, orchestrator, worker, name, threadId };
         yield* createThread(orchestrator, { name, threadId, cwd });
-        yield* runTurn(ctx, "first", selection("base-model"));
+        // Switched while the first turn runs, so its session stays for the switch to be planned in:
+        // with no session left, the next one simply starts on the default and nothing rejects it.
+        yield* startTurn(ctx, "first", selection("base-model"));
         yield* setMode(orchestrator, name, threadId, "ask", 4);
+        yield* finishTurn(ctx);
         yield* runTurn(ctx, "second", selection("base-model"));
         const run = (yield* orchestrator.getThreadProjection(threadId)).runs[1]!;
         assert.equal(run.modelSelection.model, "base-model");

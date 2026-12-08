@@ -1,3 +1,4 @@
+import { msg, useGT, useMessages } from "gt-react";
 import {
   DEFAULT_KODO_LOOP_SETTINGS,
   KODO_LOOP_MAX_ROUNDS,
@@ -7,7 +8,7 @@ import { useState } from "react";
 
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import {
   useScopedSettings,
@@ -15,7 +16,7 @@ import {
   useUpdateScopedSettings,
 } from "./useScopedSettings";
 
-const APPROVAL_LABEL = { auto: "Continue automatically", ask: "Ask me first" } as const;
+const APPROVAL_LABEL = { auto: msg("Continue automatically"), ask: msg("Ask me first") } as const;
 
 /** A number the person types; it is saved as soon as it is valid, and a blank clears an optional cap. */
 function NumberInput(props: {
@@ -71,6 +72,9 @@ function NumberInput(props: {
 
 /** What `/loop` does by default: how many rounds, whether the plan waits for you, and when to stop spending. */
 export function KodoLoopSettings() {
+  const gt = useGT();
+  const messages = useMessages();
+  const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const mixed = useScopedSettingsMixed(["loop"]);
@@ -80,30 +84,35 @@ export function KodoLoopSettings() {
   const allUnset = slots.plan === null && slots.code === null && slots.review === null;
   const patch = (next: KodoLoopSettingsPatch) => updateSettings({ loop: next });
   const reset = (label: string, changed: boolean, next: KodoLoopSettingsPatch) =>
-    mixed || changed ? <SettingResetButton label={label} onClick={() => patch(next)} /> : null;
+    mixed || changed ? (
+      <SettingResetButton
+        ariaLabel={gt`Reset ${{ label }} to default`}
+        onClick={() => patch(next)}
+      />
+    ) : null;
   const rowProps = { serverScoped: true, settingKeys: ["loop" as const], mixed };
   return (
-    <SettingsSection {...searchableSetting("loop-settings")}>
+    <SettingsSection {...setting("loop-settings")}>
       <SettingsRow
         {...rowProps}
-        title="Loop models"
+        title={gt`Loop models`}
         description={
           allUnset
-            ? "Design, Code and Review have no model set above, so a loop runs every stage on the thread's own model and saves nothing. Give Code a cheaper model to make it worth running."
-            : "A loop runs Design, Code, Review and Judge on the models set above. The Judge uses its own model, or the Review model when it has none, and also serves as the reference for the savings estimate."
+            ? gt`Design, Code and Review have no model set above, so a loop runs every stage on the thread's own model and saves nothing. Give Code a cheaper model to make it worth running.`
+            : gt`A loop runs Design, Code, Review and Judge on the models set above. The Judge uses its own model, or the Review model when it has none, and also serves as the reference for the savings estimate.`
         }
       />
       <SettingsRow
         {...rowProps}
-        title="Rounds"
-        description={`How many design, code, review and judge rounds a loop runs before it stops, 1 to ${KODO_LOOP_MAX_ROUNDS}. /loop 5 your request sets it for one loop.`}
+        title={gt`Rounds`}
+        description={gt`How many design, code, review and judge rounds a loop runs before it stops, 1 to ${{ maxRounds: KODO_LOOP_MAX_ROUNDS }}. ${{ command: "/loop 5 your request" }} sets it for one loop.`}
         resetAction={reset("rounds", loop.defaultMaxRounds !== defaults.defaultMaxRounds, {
           defaultMaxRounds: defaults.defaultMaxRounds,
         })}
         control={
           <NumberInput
             value={loop.defaultMaxRounds}
-            label="Default rounds"
+            label={gt`Default rounds`}
             min={1}
             max={KODO_LOOP_MAX_ROUNDS}
             integer
@@ -113,8 +122,8 @@ export function KodoLoopSettings() {
       />
       <SettingsRow
         {...rowProps}
-        title="Design approval"
-        description="Ask me first holds the loop after the Design stage so you can review the design and plan; approve it to start coding, or stop. Sending a message also stops the loop."
+        title={gt`Design approval`}
+        description={gt`Ask me first holds the loop after the Design stage so you can review the design and plan; approve it to start coding, or stop. Sending a message also stops the loop.`}
         resetAction={reset("design approval", loop.planApproval !== defaults.planApproval, {
           planApproval: defaults.planApproval,
         })}
@@ -125,13 +134,13 @@ export function KodoLoopSettings() {
               if (value === "auto" || value === "ask") patch({ planApproval: value });
             }}
           >
-            <SelectTrigger size="sm" className="w-full sm:w-52" aria-label="Design approval">
-              <SelectValue>{APPROVAL_LABEL[loop.planApproval]}</SelectValue>
+            <SelectTrigger size="sm" className="w-full sm:w-52" aria-label={gt`Design approval`}>
+              <SelectValue>{messages(APPROVAL_LABEL[loop.planApproval])}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
               {(["auto", "ask"] as const).map((value) => (
                 <SelectItem hideIndicator key={value} value={value}>
-                  {APPROVAL_LABEL[value]}
+                  {messages(APPROVAL_LABEL[value])}
                 </SelectItem>
               ))}
             </SelectPopup>
@@ -140,8 +149,8 @@ export function KodoLoopSettings() {
       />
       <SettingsRow
         {...rowProps}
-        title="Stop at usage limit"
-        description="Stops before a stage when any usage window of its provider is at or above this share. Needs a reading under two minutes old, else the loop goes on and says so. Fixed when a loop starts."
+        title={gt`Stop at usage limit`}
+        description={gt`Stops before a stage when any usage window of its provider is at or above this share. Needs a reading under two minutes old, else the loop goes on and says so. Fixed when a loop starts.`}
         resetAction={reset(
           "usage limit",
           loop.budget.stopAtLimitPercent !== defaults.budget.stopAtLimitPercent,
@@ -150,7 +159,7 @@ export function KodoLoopSettings() {
         control={
           <NumberInput
             value={loop.budget.stopAtLimitPercent}
-            label="Stop at usage limit percent"
+            label={gt`Stop at usage limit percent`}
             min={1}
             max={100}
             onCommit={(value) => value !== null && patch({ budget: { stopAtLimitPercent: value } })}
@@ -159,37 +168,37 @@ export function KodoLoopSettings() {
       />
       <SettingsRow
         {...rowProps}
-        title="Cost cap (USD)"
-        description="Stops between stages once priced cost reaches this. Stages without an API price are not counted. Fixed when a loop starts. Blank: no cap."
+        title={gt`Cost cap (USD)`}
+        description={gt`Stops between stages once priced cost reaches this. Stages without an API price are not counted. Fixed when a loop starts. Blank: no cap.`}
         resetAction={reset("cost cap", loop.budget.maxCostUsd !== null, {
           budget: { maxCostUsd: null },
         })}
         control={
           <NumberInput
             value={loop.budget.maxCostUsd}
-            label="Cost cap in US dollars"
+            label={gt`Cost cap in US dollars`}
             min={0}
             clearable
-            placeholder="No cap"
+            placeholder={gt`No cap`}
             onCommit={(value) => patch({ budget: { maxCostUsd: value } })}
           />
         }
       />
       <SettingsRow
         {...rowProps}
-        title="Token cap"
-        description="Stops between stages at this many tokens: input, cache writes, output and reported subagent tokens; cache reads excluded. Fixed when a loop starts. Blank: no cap."
+        title={gt`Token cap`}
+        description={gt`Stops between stages at this many tokens: input, cache writes, output and reported subagent tokens; cache reads excluded. Fixed when a loop starts. Blank: no cap.`}
         resetAction={reset("token cap", loop.budget.maxTokens !== null, {
           budget: { maxTokens: null },
         })}
         control={
           <NumberInput
             value={loop.budget.maxTokens}
-            label="Token cap"
+            label={gt`Token cap`}
             min={1}
             integer
             clearable
-            placeholder="No cap"
+            placeholder={gt`No cap`}
             onCommit={(value) => patch({ budget: { maxTokens: value } })}
           />
         }

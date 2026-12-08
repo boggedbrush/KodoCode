@@ -1,5 +1,394 @@
 # Upstream Sync Log
 
+## 2026-12-07
+
+- Result: **PASS**: `kodo:check` and all 10 verification commands passed at `bff6f166d2` (`kodo:verify`, `kodo:check --release`).
+- Fork branch: `sync/upstream-v0.1.14`
+- Fork base: `boggedbrush/KodoCode@a874ccbc22`
+- Upstream range: `pingdotgg/t3code@24e77473ec..c0eed7328d` (v0.1.14), 6741 commits
+- Tool: `kodo:sync` (scripts/kodo)
+
+### Auto-resolved conflicts
+
+- `.github/VOUCHED.td`: Kodo-owned path (.github/VOUCHED.td): upstream is not expected to ship it, ours wins
+- `apps/desktop/src/app/DesktopApp.ts`: codemod-owned: only the brand codemod differs from upstream, so upstream's version is taken and the codemod re-runs
+- `apps/desktop/src/backend/DesktopBackendPool.ts`: codemod-owned: only the brand codemod differs from upstream, so upstream's version is taken and the codemod re-runs
+- `apps/desktop/src/backend/DesktopLocalEnvironmentAuth.ts`: codemod-owned: only the brand codemod differs from upstream, so upstream's version is taken and the codemod re-runs
+- `apps/desktop/src/permissions/MacPermissionHelper.ts`: codemod-owned: only the brand codemod differs from upstream, so upstream's version is taken and the codemod re-runs
+- `apps/desktop/src/ssh/DesktopSshPasswordPrompts.ts`: codemod-owned: only the brand codemod differs from upstream, so upstream's version is taken and the codemod re-runs
+- `apps/marketing/package.json`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/public/robots.txt`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/assets/social-card.webp`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/de.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/en.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/es.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/fr.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/index.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/ja.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/ko.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/locales.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/pt-BR.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/ru.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/i18n/zh.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/layouts/Layout.astro`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/lib/releases.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/lib/seo.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/lib/site.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/pages/[...locale]/download.astro`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/pages/[...locale]/index.astro`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/pages/95.astro`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/pages/llms.txt.ts`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `apps/marketing/src/pages/privacy-policy.astro`: Kodo-owned path (apps/marketing/): upstream is not expected to ship it, ours wins
+- `pnpm-lock.yaml`: lockfile: take upstream's, then reinstall to re-resolve Kodo's dependency changes
+- `README.md`: Kodo-owned path (README.md): upstream is not expected to ship it, ours wins
+
+### Resolved by hand
+
+- `.github/workflows/ci.yml`
+- `.github/workflows/mobile-eas-preview-fork.yml`
+- `.github/workflows/mobile-eas-preview.yml`
+- `.github/workflows/mobile-fingerprint-check.yml`
+- `apps/desktop/gnome-extension/captureService.test.js`
+- `apps/desktop/resources/installer.nsh`
+- `apps/desktop/src/app/DesktopAppIdentity.test.ts`
+- `apps/desktop/src/app/DesktopClerk.test.ts`
+- `apps/desktop/src/app/DesktopPreReadyPlatform.test.ts`
+- `apps/desktop/src/app/DesktopStartupRecovery.ts`
+- `apps/desktop/src/app/DesktopUserData.test.ts`
+- `apps/desktop/src/snapShot/GnomeCaptureSetup.test.ts`
+- `apps/desktop/src/window/DesktopApplicationMenu.ts`
+- `apps/desktop/src/window/DesktopWindow.ts`
+- `apps/mobile/src/features/home/HomeScreen.tsx`
+- `apps/mobile/src/features/threads/draft-thread-shell.ts`
+- `apps/mobile/src/features/threads/ThreadFeed.tsx`
+- `apps/mobile/src/features/threads/ThreadRouteScreen.tsx`
+- `apps/mobile/src/features/threads/ThreadSettingsSheet.tsx`
+- `apps/mobile/src/state/thread-model-selection.ts`
+- `apps/mobile/src/state/thread-outbox-model.ts`
+- `apps/mobile/src/state/thread-outbox.test.ts`
+- `apps/mobile/src/state/threadOutboxDelivery.ts`
+- `apps/mobile/src/state/use-thread-composer-state.ts`
+- `apps/server/src/auth/RpcAuthorization.test.ts`
+- `apps/server/src/cli/thread.ts`
+- `apps/server/src/mcp/delegatedTaskModes.ts`
+- `apps/server/src/mcp/McpHttpServer.ts`
+- `apps/server/src/mcp/McpInvocationContext.ts`
+- `apps/server/src/mcp/McpSessionRegistry.ts`
+- `apps/server/src/mcp/McpToolAccess.test.ts`
+- `apps/server/src/mcp/McpToolAccess.ts`
+- `apps/server/src/mcp/OrchestratorMcpService.test.ts`
+- `apps/server/src/mcp/OrchestratorMcpService.ts`
+- `apps/server/src/mcp/threadAccess.test.ts`
+- `apps/server/src/mcp/threadAccess.ts`
+- `apps/server/src/mcp/toolkits/orchestrator/tools.ts`
+- `apps/server/src/mcp/toolkits/previewControls/tools.ts`
+- `apps/server/src/mcp/toolkits/project/handlers.test.ts`
+- `apps/server/src/mcp/toolkits/project/handlers.ts`
+- `apps/server/src/mcp/toolkits/thread/handlers.ts`
+- `apps/server/src/mcp/WorktreeMcpService.ts`
+- `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`
+- `apps/server/src/orchestration-v2/Orchestrator.ts`
+- `apps/server/src/orchestration-v2/ProjectionStore.ts`
+- `apps/server/src/orchestration-v2/ProviderSessionManager.test.ts`
+- `apps/server/src/orchestration-v2/ProviderSessionManager.ts`
+- `apps/server/src/orchestration-v2/ProviderTurnControlService.ts`
+- `apps/server/src/orchestration-v2/RunExecutionService.ts`
+- `apps/server/src/orchestration-v2/RuntimePolicy.test.ts`
+- `apps/server/src/orchestration-v2/RuntimePolicy.ts`
+- `apps/server/src/orchestration-v2/ShellStream.test.ts`
+- `apps/server/src/orchestration-v2/ShellStream.ts`
+- `apps/server/src/orchestration-v2/testkit/fixtures/plan_questions/codex_transcript.ndjson`
+- `apps/server/src/orchestration-v2/testkit/fixtures/plan_questions/grok_transcript.ndjson`
+- `apps/server/src/orchestration-v2/testkit/fixtures/proposed_plan/codex_transcript.ndjson`
+- `apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.ts`
+- `apps/server/src/orchestration-v2/testkit/ReplayRuntimeInstructions.ts`
+- `apps/server/src/orchestration-v2/ThreadForkService.test.ts`
+- `apps/server/src/orchestration-v2/ThreadLaunchService.test.ts`
+- `apps/server/src/orchestration-v2/ThreadLaunchService.ts`
+- `apps/server/src/orchestration-v2/ThreadManagementService.ts`
+- `apps/server/src/orchestration-v2/ThreadStop.test.ts`
+- `apps/server/src/orchestration-v2/ThreadTitleRegenerationService.ts`
+- `apps/server/src/peer/PeerForwarding.ts`
+- `apps/server/src/peer/PeerMcpClient.ts`
+- `apps/server/src/peer/RemoteDelegation.ts`
+- `apps/server/src/persistence/Sqlite.ts`
+- `apps/server/src/project/AgentSessionScanner.ts`
+- `apps/server/src/project/ProjectService.ts`
+- `apps/server/src/provider/agentContextBudget.json`
+- `apps/server/src/provider/AgentContextBudget.test.ts`
+- `apps/server/src/provider/ProviderRegistry.ts`
+- `apps/server/src/scheduledTasks/ScheduledTaskService.ts`
+- `apps/server/src/server.ts`
+- `apps/server/src/storageCleanup.ts`
+- `apps/server/src/telemetry/AnalyticsService.test.ts`
+- `apps/server/src/telemetry/AnalyticsService.ts`
+- `apps/server/src/usage/UsageService.test.ts`
+- `apps/server/src/usage/UsageService.ts`
+- `apps/server/src/ws.ts`
+- `apps/web/index.html`
+- `apps/web/src/appInit.tsx`
+- `apps/web/src/AppRoot.tsx`
+- `apps/web/src/branding.ts`
+- `apps/web/src/components/AppSidebarLayout.tsx`
+- `apps/web/src/components/chat/ChangedFilesTree.tsx`
+- `apps/web/src/components/chat/ChatComposer.tsx`
+- `apps/web/src/components/chat/CompactComposerControlsMenu.tsx`
+- `apps/web/src/components/chat/ComposerCommandMenu.tsx`
+- `apps/web/src/components/chat/ComposerControlsBar.tsx`
+- `apps/web/src/components/chat/ModelPickerSidebar.tsx`
+- `apps/web/src/components/chat/QueuedRunsControl.tsx`
+- `apps/web/src/components/chat/RightPanelSurfaceContent.tsx`
+- `apps/web/src/components/chat/TimelineAssistantRows.tsx`
+- `apps/web/src/components/chat/TimelinePendingApprovalRow.tsx`
+- `apps/web/src/components/chat/useComposerProviderModel.ts`
+- `apps/web/src/components/chat/useComposerSelection.ts`
+- `apps/web/src/components/chat/useComposerSend.ts`
+- `apps/web/src/components/ChatView.tsx`
+- `apps/web/src/components/CommandPalette.tsx`
+- `apps/web/src/components/CommandPaletteThemeItems.tsx`
+- `apps/web/src/components/desktopUpdate.logic.test.ts`
+- `apps/web/src/components/desktopUpdate.logic.ts`
+- `apps/web/src/components/GitHubStarPrompt.test.ts`
+- `apps/web/src/components/GitHubStarPrompt.tsx`
+- `apps/web/src/components/onboarding/WelcomePage.import.browser.test.tsx`
+- `apps/web/src/components/onboarding/WelcomePage.tsx`
+- `apps/web/src/components/RightPanelTabs.tsx`
+- `apps/web/src/components/settings/KeybindingsSettings.logic.test.ts`
+- `apps/web/src/components/settings/ProjectSettingsPanel.logic.test.ts`
+- `apps/web/src/components/settings/SettingsPanels.tsx`
+- `apps/web/src/components/settings/settingsSearch.ts`
+- `apps/web/src/components/Sidebar.logic.test.ts`
+- `apps/web/src/components/Sidebar.logic.ts`
+- `apps/web/src/components/Sidebar.tsx`
+- `apps/web/src/components/sidebar/SidebarChrome.tsx`
+- `apps/web/src/components/sidebar/updateEverything.logic.test.ts`
+- `apps/web/src/components/ThreadNotificationCoordinator.tsx`
+- `apps/web/src/components/ui/standalone-page.tsx`
+- `apps/web/src/composer-logic.ts`
+- `apps/web/src/composerDraftStore.ts`
+- `apps/web/src/hooks/useHandleNewThread.test.ts`
+- `apps/web/src/hooks/useHandleNewThread.ts`
+- `apps/web/src/keybindings.test.ts`
+- `apps/web/src/rightPanelStore.ts`
+- `apps/web/src/routes/welcome.tsx`
+- `apps/web/src/themePalette.test.ts`
+- `apps/web/vite.config.ts`
+- `docs/internals/linux-snap-shot.md`
+- `docs/internals/product-analytics.md`
+- `docs/README.md`
+- `docs/user/composer.md`
+- `docs/user/snap-shot.md`
+- `docs/user/telemetry.md`
+- `docs/user/thread-sidebar.md`
+- `evals/mcp-tool-use/run.ts`
+- `evals/README.md`
+- `knip.jsonc`
+- `package.json`
+- `packages/client-runtime/src/operations/commands.ts`
+- `packages/client-runtime/src/state/commandPermissions.test.ts`
+- `packages/client-runtime/src/state/resumeThread.test.ts`
+- `packages/client-runtime/src/state/threadCommands.ts`
+- `packages/client-runtime/src/state/threadShell.test.ts`
+- `packages/client-runtime/src/state/threadShell.ts`
+- `packages/contracts/src/clientRpcPermissions.ts`
+- `packages/contracts/src/environmentHttp.ts`
+- `packages/contracts/src/ipc.ts`
+- `packages/contracts/src/orchestrationV2.ts`
+- `packages/contracts/src/rpc.ts`
+- `packages/contracts/src/server.ts`
+- `packages/contracts/src/settings.ts`
+- `packages/provider-acp/src/server/adapter.ts`
+- `packages/provider-acp/src/server/clientPolicy.ts`
+- `packages/provider-core/src/server/ProviderAdapter.ts`
+- `packages/provider-cursor/src/server/adapter.test.ts`
+- `packages/provider-muse/src/server/adapter.test.ts`
+- `packages/provider-muse/src/server/sdk.test.ts`
+- `packages/provider-opencode/src/server/adapter.ts`
+- `packages/provider-opencode/src/server/v2/adapter.ts`
+- `packages/provider-pi/src/server/adapter.ts`
+- `packages/provider-pi/src/server/mcpExtensionSource.ts`
+- `packages/shared/package.json`
+- `packages/shared/src/keybindingMatching.ts`
+- `scripts/build-desktop-artifact.test.ts`
+- `scripts/build-desktop-artifact.ts`
+
+### Overlay re-applied
+
+- Entries: 42 already-applied (after updating `evals-readme-prompt-enhance-row` and `agent-context-budget-loop-tools` in `kodo/overlay.manifest.ts`).
+- Upgraded `scripts/kodo/brandCodemod.ts` for upstream `gt-i18n` `msg(...)` / `` msg`...` `` calls and wrapped all untranslated Kodo UI copy across `apps/web` and `apps/mobile` (`vp run i18n:check` pass, `vp run i18n:untranslated` = 0).
+
+### Hooks and leaks
+
+- Required hooks: 243/243 files intact.
+- Leak checks: 8/8 clean.
+
+### Checks
+
+- `kodo:check`: PASS (0 problems).
+- `vp test run` (all `verify.testFiles`): PASS
+- `typecheck @t3tools/contracts`: pass
+- `typecheck @t3tools/shared`: pass
+- `typecheck @t3tools/client-runtime`: pass
+- `typecheck @t3tools/provider-core`: pass
+- `typecheck t3`: pass
+- `typecheck @t3tools/web`: pass
+- `typecheck @t3tools/desktop`: pass
+- `typecheck @t3tools/mobile`: pass
+- `typecheck @t3tools/scripts`: pass
+- Audited all 26 new upstream MCP tools against `kodoReadOnlyGuard` / `McpToolAccess` (hardened `afterForwarding` and `assertBroadestAccess`; `t3_submit_output` already carries `Tool.Readonly = true`).
+
+### Needs a human look
+
+- new provider adapter or driver apps/server/src/orchestration-v2/testkit/CapturingCodexAdapter.ts added upstream. Check that it has a read-only enforcement entry (the server test over registered provider drivers fails if not).
+- MCP tool definition(s) added upstream: ci_logs, ci_rerun, comment_on_issue, create_issue, link_issue, list_issues, list_thread_issues, pull_request_create, pull_request_list, pull_request_merge, pull_request_read, pull_request_respond, pull_request_review, pull_request_update, read_issue, set_issue_state, t3_feedback, t3_mcp_server_update, t3_mcp_servers_read, t3_submit_output, t3_theme_read, t3_theme_set, t3_thread_handoff, t3_thread_import, t3_workflow, unlink_issue. Check each against the read-only guard (apps/server/src/mcp/kodoReadOnlyGuard.ts).
+- apps/mobile/src/features/home/HomeRouteScreen.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/home/HomeScreen.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/threads/ThreadDetailScreen.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/threads/ThreadFeed.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/threads/ThreadRouteScreen.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/threads/ThreadSettingsSheet.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/threads/draft-thread-shell.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/features/threads/new-task-flow-provider.tsx carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/lib/projectThreadStartTurn.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/state/thread-model-selection.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/state/thread-outbox-model.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/state/thread-outbox.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/state/threadOutboxDelivery.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/mobile/src/state/use-thread-composer-state.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/auth/RpcAuthorization.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/cli/thread.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpHttpServer.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpHttpServer.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpInvocationContext.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpInvocationContext.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpSessionRegistry.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpSessionRegistry.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpToolAccess.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/McpToolAccess.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/OrchestratorMcpService.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/OrchestratorMcpService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/WorktreeMcpService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/delegatedTaskModes.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/threadAccess.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/threadAccess.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/core.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/orchestrator/tools.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/preview/tools.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/previewControls/tools.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/project/handlers.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/project/handlers.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/project/tools.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/thread/handlers.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/mcp/toolkits/thread/tools.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/observability/RpcInstrumentation.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/Adapters/OpenCode2AdapterV2.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/DispatchModeLimit.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/OpenCode2OrchestratorV2.integration.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/Orchestrator.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProjectCommands.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProjectionStore.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProjectionStore.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProviderSessionManager.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProviderSessionManager.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProviderTurnControlService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ProviderTurnStartService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/RunExecutionService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/RuntimePolicy.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/RuntimePolicy.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ShellStream.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ShellStream.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadForkService.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadForkService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadImportService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadLaunchService.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadLaunchService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadManagementService.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadManagementService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadStop.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/ThreadTitleRegenerationService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/runtimeLayer.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/testkit/OrchestratorScenario.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/orchestration-v2/testkit/ReplayRuntimeInstructions.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/peer/PeerForwarding.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/peer/PeerForwarding.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/peer/PeerMcpClient.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/peer/RemoteDelegation.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/persistence/Sqlite.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/project/AgentSessionImporter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/project/AgentSessionScanner.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/project/AgentSessionScanner.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/project/ProjectService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/provider/AgentContextBudget.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/provider/ProviderRegistry.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/provider/ProviderRegistry.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/relay/AgentAwarenessRelay.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/scheduledTasks/ScheduledTaskService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/server.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/serverSettings.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/storageCleanup.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/telemetry/AnalyticsService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/usage/UsageService.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/usage/UsageService.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/workflows/WorkflowAgentLinks.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/workflows/WorkflowAgentThreads.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/workspace/TaskFolders.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/ws.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/src/ws.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- apps/server/vite.config.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/operations/commands.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/operations/commands.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/commandPermissions.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/models.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/projectEntities.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/resumeThread.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/resumeThread.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/server.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/threadCommands.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/threadShell.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/client-runtime/src/state/threadShell.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/clientRpcPermissions.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/environmentHttp.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/index.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/ipc.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/keybindings.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/orchestrationV2.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/orchestratorMcp.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/rpc.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/server.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/contracts/src/settings.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-acp/src/server/adapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-acp/src/server/clientPolicy.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-acp/src/server/clientPolicy.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-core/src/server/ProviderAdapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-core/src/server/orchestrationInstructions.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-core/src/server/subagentProjection.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-cursor/src/server/adapter.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-cursor/src/server/adapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-muse/src/server/adapter.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-muse/src/server/adapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-muse/src/server/sdk.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-muse/src/server/sdk.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-opencode/src/server/adapter.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-opencode/src/server/adapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-opencode/src/server/v2/adapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-pi/src/server/adapter.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-pi/src/server/mcpExtensionSource.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-pi/src/server/mcpExtensionSource.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-pi/src/server/mcpInjection.test.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/provider-pi/src/server/mcpInjection.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/shared/src/keybindingMatching.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/shared/src/keybindings.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+- packages/shared/src/serverSettings.ts carries Kodo hooks and changed upstream. Read the diff; the hook may no longer mean what it did.
+
+### Follow-ups
+
+- Dependencies or the lockfile changed upstream. Reinstall (`vp i`); this tool never runs the install.
+
 ## 2026-11-12
 
 - Fork branch: `release/kodo-0.0.2`; the layer was re-based on `rebase-v0.1.9`.

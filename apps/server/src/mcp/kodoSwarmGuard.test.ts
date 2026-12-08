@@ -1,3 +1,18 @@
+import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import * as HandoffTestkit from "../peer/handoff/ThreadHandoff.testkit.ts";
+import { GitManager } from "../git/GitManager.ts";
+import { HostResources } from "../resourceTelemetry/HostResources.ts";
+import { McpSignIn } from "../mcpApps/McpSignIn.ts";
+import { TaskFolders } from "../workspace/TaskFolders.ts";
+import { WorkspaceFolders } from "../workspace/WorkspaceFolders.ts";
+import { ThreadIssueService } from "../orchestration-v2/ThreadIssueService.ts";
+import { ThreadImportService } from "../orchestration-v2/ThreadImportService.ts";
+import { Workflows } from "../workflows/Workflows.ts";
+import { IssueService } from "../issue/IssueService.ts";
+import { PullRequestService } from "../pullRequest/PullRequestService.ts";
+import { FeedbackStore } from "../feedback/FeedbackStore.ts";
+import { EnvironmentThemeService } from "../environmentTheme.ts";
 // KODO: swarm-guard - the Orchestrator's tool allowlist, at the tool door, over every tool the server
 // really registers (not a list kept here), whatever a tool's failure type or arguments are.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -12,6 +27,7 @@ import {
 } from "@t3tools/contracts";
 import { McpProviderSessions } from "@t3tools/provider-core/server/McpProviderSessions";
 import { KODO_ORCHESTRATOR_PROJECT_ID } from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
@@ -45,7 +61,7 @@ import { ProviderRegistry } from "../provider/ProviderRegistry.ts";
 import { PullRequestReviewGuideService } from "../pullRequest/PullRequestReviewGuideService.ts";
 import { ScheduledTaskService } from "../scheduledTasks/ScheduledTaskService.ts";
 import { SecretRequests } from "../secrets/SecretRequests.ts";
-import { ServerSettingsService } from "../serverSettings.ts";
+import { layerTest as serverSettingsLayerTest } from "../serverSettings.ts";
 import { KodoLeadUsage } from "../kodo/delegation/leadUsage.ts";
 import { KodoSwarmBoard } from "../kodo/swarm/swarmBoardService.ts";
 import { SourceControlRepositoryService } from "../sourceControl/SourceControlRepositoryService.ts";
@@ -66,6 +82,21 @@ const handlerServices = (
   } = {},
 ) =>
   Layer.mergeAll(
+    ThreadViewers.layer,
+    NodeSqliteClient.layer({ filename: ":memory:" }),
+    HandoffTestkit.layerUnused,
+    Layer.mock(GitManager)({}),
+    Layer.mock(HostResources)({}),
+    Layer.mock(McpSignIn)({}),
+    Layer.mock(TaskFolders)({}),
+    Layer.mock(WorkspaceFolders)({}),
+    Layer.mock(ThreadIssueService)({}),
+    Layer.mock(ThreadImportService)({}),
+    Layer.mock(Workflows)({}),
+    Layer.mock(IssueService)({}),
+    Layer.mock(PullRequestService)({}),
+    Layer.mock(FeedbackStore)({}),
+    Layer.mock(EnvironmentThemeService)({}),
     Layer.mock(AssetSigner)({}),
     Layer.mock(DeviceService)({}),
     Layer.mock(DocumentText)({}),
@@ -74,7 +105,11 @@ const handlerServices = (
     Layer.mock(KodoLeadUsage)({}),
     Layer.mock(KodoSwarmBoard)({}),
     Layer.mock(ManagedProjectFolders)({ namedProjectsRoot: "" }),
-    Layer.mock(McpProviderSessions)({}),
+    Layer.mock(McpProviderSessions)({
+      toolResultEpoch: () => Effect.succeed(0),
+      areToolResultImagesRecovered: () => Effect.succeed(false),
+      recordToolResult: () => Effect.void,
+    }),
     Layer.mock(OrchestratorV2)({}),
     Layer.mock(PeerForwarding)({}),
     Layer.mock(PeerLinkRequests)({}),
@@ -94,7 +129,7 @@ const handlerServices = (
     ServerConfig.layerTest(process.cwd(), { prefix: "t3-swarm-guard-" }),
     Layer.mock(ServerEnvironment)({}),
     Layer.mock(ServerSecretStore)({}),
-    Layer.mock(ServerSettingsService)({}),
+    serverSettingsLayerTest(),
     Layer.mock(SourceControlRepositoryService)({}),
     Layer.mock(ThreadLaunchService)({}),
     Layer.mock(ThreadManagementService)(mocks.threads ?? {}),
@@ -157,6 +192,32 @@ const refused = (
     ),
   );
 
+/** Whether the call was blocked for the Orchestrator (allowlist refusal or hidden by MCP discovery). */
+const blockedForOrchestrator = (
+  server: McpServer.McpServer["Service"],
+  name: string,
+  caller: McpInvocationScope,
+) =>
+  server.callTool({ name, arguments: {} }).pipe(
+    Effect.provideService(McpInvocationContext, caller),
+    Effect.provideService(McpSchema.McpServerClient, mcpClient),
+    Effect.exit,
+    Effect.map((exit) => {
+      if (Exit.isSuccess(exit)) {
+        return exit.value.isError === true && JSON.stringify(exit.value.content).includes(REFUSAL);
+      }
+      const failure = Cause.squash(exit.cause);
+      return (
+        typeof failure === "object" &&
+        failure !== null &&
+        "_tag" in failure &&
+        failure._tag === "InvalidParams" &&
+        "message" in failure &&
+        failure.message === `Tool '${name}' not found`
+      );
+    }),
+  );
+
 it.effect(
   "refuses every real registered tool that is not on the allowlist, whatever its failure type, for the Orchestrator",
   () =>
@@ -167,7 +228,9 @@ it.effect(
       expect(names.length).toBeGreaterThan(40);
       const swarm = scope({ threadId: "any-thread", kodoSwarm: true });
       const verdicts = yield* Effect.forEach(names, (name) =>
-        refused(server, name, swarm).pipe(Effect.map((isRefused) => [name, isRefused] as const)),
+        blockedForOrchestrator(server, name, swarm).pipe(
+          Effect.map((isRefused) => [name, isRefused] as const),
+        ),
       );
       const wronglyPassed = verdicts
         .filter(([name, isRefused]) => !KODO_ORCHESTRATOR_TOOLS.has(name) && !isRefused)
@@ -269,6 +332,10 @@ const layerSeeingOrchestrator = McpHttpServer.layerTools.pipe(
       threads: {
         getThreadShell: (id) => Effect.succeed(shellOf(id) as never),
         getThreadRecords: (id) => Effect.succeed({ thread: shellOf(id), runs: [] } as never),
+        getShellSnapshot: (input) =>
+          Effect.succeed({
+            threads: (input?.threadIds ?? []).map((id) => shellOf(id)),
+          } as never),
         listProjectThreads: () =>
           Effect.succeed([
             shellOf(ordinaryThread),

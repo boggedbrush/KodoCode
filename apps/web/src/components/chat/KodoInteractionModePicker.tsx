@@ -1,3 +1,4 @@
+import { T, useGT } from "gt-react";
 import type { KodoInteractionMode, ThreadInteractionMode } from "@t3tools/contracts";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
@@ -48,11 +49,14 @@ export function KodoInteractionModeSection(props: {
   interactionMode: KodoInteractionMode;
   onInteractionModeChange: (mode: ThreadInteractionMode) => void;
 }) {
+  const gt = useGT();
   return (
     <div data-kodo-interaction-modes className="grid w-72 gap-1 px-2 py-1.5">
-      <div className="font-medium text-muted-foreground text-xs">Mode</div>
+      <div className="font-medium text-muted-foreground text-xs">
+        <T context="interaction mode">Mode</T>
+      </div>
       <MenuPrimitive.RadioGroup
-        aria-label="Mode"
+        aria-label={gt({ context: "interaction mode" })`Mode`}
         value={props.interactionMode}
         onValueChange={(value: KodoInteractionMode) => {
           if (value !== props.interactionMode) props.onInteractionModeChange(value);
@@ -103,6 +107,7 @@ export const KodoInteractionModeChip = memo(function KodoInteractionModeChip(pro
   hidden?: boolean;
   onInteractionModeChange: (mode: ThreadInteractionMode) => void;
 }) {
+  const gt = useGT();
   const size = props.size ?? "sm";
   const composerFloatingLayerProps = useComposerMenuProps();
   const [open, setOpen] = useComposerMenuState(props.hidden);
@@ -124,6 +129,7 @@ export const KodoInteractionModeChip = memo(function KodoInteractionModeChip(pro
       { duration: 160, easing: "ease-out" },
     );
   }, [props.interactionMode]);
+  const { label, description } = option;
   // KODO: orchestrator-lock - the Orchestrator's mode is the server's, so there is nothing to pick
   if (orchestrator) return null;
   return (
@@ -141,7 +147,11 @@ export const KodoInteractionModeChip = memo(function KodoInteractionModeChip(pro
                   data-kodo-mode-locked={locked ? "" : undefined}
                   className={cn("ps-1.5", MODE_CHIP_CLASS[props.interactionMode])}
                   data-kodo-mode-next-turn={appliesNextTurn ? "" : undefined}
-                  aria-label={`Mode: ${option.label}${appliesNextTurn ? ", applies from the next turn" : ""}`}
+                  aria-label={
+                    appliesNextTurn
+                      ? gt`Mode: ${{ label }}, applies from the next turn`
+                      : gt`Mode: ${{ label }}`
+                  }
                 />
               }
             />
@@ -155,18 +165,19 @@ export const KodoInteractionModeChip = memo(function KodoInteractionModeChip(pro
             <span data-composer-control-label>{option.label}</span>
             {appliesNextTurn ? (
               <span className="text-2xs opacity-70" data-kodo-mode-next-turn-label>
-                next turn
+                <T>next turn</T>
               </span>
             ) : null}
           </span>
         </TooltipTrigger>
         <TooltipPopup side="top">
           {locked
-            ? `Mode: ${option.label}. The loop sets the mode while it runs.`
-            : `Mode: ${option.label}. ${option.description}`}
-          {appliesNextTurn
-            ? " The running turn keeps its earlier mode; this applies from the next turn."
-            : ""}
+            ? appliesNextTurn
+              ? gt`Mode: ${{ label }}. The loop sets the mode while it runs. The running turn keeps its earlier mode; this applies from the next turn.`
+              : gt`Mode: ${{ label }}. The loop sets the mode while it runs.`
+            : appliesNextTurn
+              ? gt`Mode: ${{ label }}. ${{ description }} The running turn keeps its earlier mode; this applies from the next turn.`
+              : gt`Mode: ${{ label }}. ${{ description }}`}
         </TooltipPopup>
       </Tooltip>
       <MenuPopup align="start" {...composerFloatingLayerProps}>

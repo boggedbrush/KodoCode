@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vite-plus/test";
-
 import { selectEnvironmentAxis, selectProjectAxis } from "./settingsScopeAxis";
 
 describe("settings scope axes", () => {

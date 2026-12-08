@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   EventId,
   MessageId,
@@ -202,7 +203,7 @@ const layerTest = Layer.mergeAll(
       ProjectionStore.layer.pipe(Layer.provideMerge(SqlitePersistence.layerMemory)),
     ),
   ),
-);
+).pipe(Layer.provide(NodeCrypto.layer));
 
 let eventCount = 0;
 const at = (iso: string) => DateTime.makeUnsafe(iso);

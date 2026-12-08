@@ -6,16 +6,17 @@ import { Button } from "../components/ui/button";
 import { modeAccentColor } from "../lib/modeAccents";
 import { cn } from "../lib/utils";
 import { KODO_INTERACTION_MODE_OPTIONS } from "./interactionModes.logic";
+import { T, msg, useGT, useMessages } from "gt-react";
 
 // The website demo's pace: one mode every five seconds until the user picks one.
 const TOUR_INTERVAL_MS = 5000;
 
 // The composer's descriptions repeat "Read-only", which the panel already shows as a tag.
 const MODE_INTRO: Record<KodoInteractionMode, string> = {
-  ask: "Questions about your code. Nothing changes.",
-  plan: "Work out what to build, decisions, and criteria before any edit.",
-  code: "Makes the change in your workspace.",
-  review: "Checks your working changes.",
+  ask: msg("Questions about your code. Nothing changes."),
+  plan: msg("Work out what to build, decisions, and criteria before any edit."),
+  code: msg("Makes the change in your workspace."),
+  review: msg("Checks your working changes."),
 };
 
 const MODE_EXAMPLE: Record<KodoInteractionMode, string> = {
@@ -35,8 +36,8 @@ const MODE_EXAMPLE_ENHANCED: Record<KodoInteractionMode, string> = {
 };
 
 const MODE_HANDOFF_NOTE: Partial<Record<KodoInteractionMode, string>> = {
-  plan: "Approve a Design to hand its decisions and acceptance criteria straight into Code.",
-  review: "Review checks your diffs against the acceptance criteria carried down from Design.",
+  plan: msg("Approve a Design to hand its decisions and acceptance criteria straight into Code."),
+  review: msg("Review checks your diffs against the acceptance criteria carried down from Design."),
 };
 
 const MODE_TEXT: Record<KodoInteractionMode, string> = {
@@ -47,6 +48,8 @@ const MODE_TEXT: Record<KodoInteractionMode, string> = {
 };
 
 export function KodoModeTour() {
+  const gt = useGT();
+  const m = useMessages();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -76,14 +79,14 @@ export function KodoModeTour() {
       onBlur={() => setPaused(false)}
     >
       <h2 id="kodo-welcome-modes" className="text-base font-semibold text-foreground">
-        Four modes in every thread
+        <T>Four modes in every thread</T>
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Switch between Ask, Design, Code, and Review right inside the composer.
+        <T>Switch between Ask, Design, Code, and Review right inside the composer.</T>
       </p>
       <div
         role="group"
-        aria-label="Modes"
+        aria-label={gt`Modes`}
         data-kodo-mode-pill
         className="relative mt-4 grid grid-cols-4 rounded-full p-1"
         style={{ "--kodo-step": index } as CSSProperties}
@@ -101,7 +104,7 @@ export function KodoModeTour() {
               setIndex(optionIndex);
             }}
           >
-            {option.label}
+            {m(option.label)}
           </button>
         ))}
       </div>
@@ -110,13 +113,13 @@ export function KodoModeTour() {
         <div key={active.mode} data-kodo-mode-panel-body>
           <div className="flex items-baseline gap-2">
             <span className={`text-sm font-semibold ${MODE_TEXT[active.mode]}`}>
-              {active.label}
+              {m(active.label)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {active.readOnly ? "Read-only" : "Edits your files"}
+              {active.readOnly ? gt`Read-only` : gt`Edits your files`}
             </span>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">{MODE_INTRO[active.mode]}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{m(MODE_INTRO[active.mode])}</p>
           <div className="mt-3 flex items-center gap-2 rounded-xl bg-muted/60 py-2 pr-2 pl-3.5">
             <span
               key={enhanced ? "enhanced" : "draft"}
@@ -131,7 +134,7 @@ export function KodoModeTour() {
               variant="ghost"
               data-kodo-enhance={enhanced ? "enhanced" : "idle"}
               aria-pressed={enhanced}
-              aria-label={enhanced ? "Undo enhance" : "Enhance prompt"}
+              aria-label={enhanced ? gt`Undo enhance` : gt`Enhance prompt`}
               className="shrink-0 self-end"
               onClick={() => setEnhanced((current) => !current)}
             >
@@ -146,7 +149,7 @@ export function KodoModeTour() {
             </span>
           </div>
           {handoffNote ? (
-            <p className="mt-2.5 text-xs text-muted-foreground">{handoffNote}</p>
+            <p className="mt-2.5 text-xs text-muted-foreground">{m(handoffNote)}</p>
           ) : null}
         </div>
       </div>
