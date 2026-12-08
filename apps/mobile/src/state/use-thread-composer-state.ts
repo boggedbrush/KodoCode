@@ -936,7 +936,7 @@ export function useThreadComposerState(input: {
     // KODO: mode-models-send - in a mode with a default a pick is held for one message, not kept
     if (
       draft.modelSelection !== undefined &&
-      serverConfig != null &&
+      serverConfig?.settings != null &&
       kodoModeHasDefault(serverConfig.settings.modeModelSelections, thread.interactionMode)
     ) {
       releaseComposerDraftModelSelection(threadKey, draft.modelSelection);
