@@ -1180,6 +1180,10 @@ export default {
       hooks: ["mode-instructions"],
     },
     {
+      file: "apps/server/src/mcp/toolkits/worktree/handlers.test.ts",
+      hooks: ["mode-read-only-tools"],
+    },
+    {
       file: "apps/desktop/src/preview/BrowserSession.test.ts",
       hooks: ["brand-desktop-test"],
     },
@@ -1734,6 +1738,7 @@ export default {
       "packages/provider-pi/src/server/mcpExtensionSource.test.ts",
       "packages/provider-pi/src/server/mcpInjection.test.ts",
       "apps/server/src/orchestration-v2/ProviderTurnControlService.test.ts",
+      "apps/server/src/mcp/toolkits/worktree/handlers.test.ts",
       "apps/desktop/src/preview/BrowserSession.test.ts",
       "scripts/build-desktop-artifact.test.ts",
       "scripts/kodo/brandCodemod.test.ts",

@@ -233,7 +233,13 @@ it.live.each(belowFullAccess)(
 
         const result = yield* handoff;
 
-        assert.include(result.message, "only have run from a thread in Full access");
+        // KODO: mode-read-only-tools - read-only modes refuse t3_worktree_handoff before creating a worktree.
+        assert.include(
+          result.message,
+          modes.interactionMode === "plan"
+            ? "read-only mode"
+            : "only have run from a thread in Full access",
+        );
         assert.isUndefined(result.worktreePath);
         assert.isFalse(yield* layoutRan);
         assert.deepEqual(setupScriptRuns, []);
@@ -248,6 +254,13 @@ it.live.each(belowFullAccess)(
       Effect.gen(function* () {
         const result = yield* handoff;
 
+        if (modes.interactionMode === "plan") {
+          // KODO: mode-read-only-tools - read-only modes refuse t3_worktree_handoff before creating a worktree.
+          assert.include(result.message, "read-only mode");
+          assert.isUndefined(result.worktreePath);
+          assert.deepEqual(setupScriptRuns, []);
+          return;
+        }
         assert.isString(result.worktreePath);
         assert.deepEqual(result.setupScript, { status: "skipped" });
         assert.include(result.note, "Project setup scripts do not run");
