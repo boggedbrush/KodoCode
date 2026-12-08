@@ -101,10 +101,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: linux, arch: x64, runner: ubuntu-24.04, target: AppImage }
-          - { platform: mac, arch: arm64, runner: macos-15, target: dmg }
-          - { platform: mac, arch: x64, runner: macos-15-intel, target: dmg }
-          - { platform: win, arch: x64, runner: ubuntu-24.04, target: nsis }
+          - {
+              platform: linux,
+              arch: x64,
+              runner: ubuntu-24.04,
+              target: AppImage,
+              rust_target: x86_64-unknown-linux-gnu,
+            }
+          - {
+              platform: mac,
+              arch: arm64,
+              runner: macos-26,
+              target: dmg,
+              rust_target: aarch64-apple-darwin,
+            }
+          - {
+              platform: mac,
+              arch: x64,
+              runner: macos-26,
+              target: dmg,
+              rust_target: x86_64-apple-darwin,
+            }
+          - {
+              platform: win,
+              arch: x64,
+              runner: ubuntu-24.04,
+              target: nsis,
+              rust_target: x86_64-pc-windows-msvc,
+            }
     steps:
       - name: Checkout verified source
         shell: bash
@@ -119,8 +143,17 @@ jobs:
       - uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
+      - name: Ensure Rosetta for macOS x64 bytecode generation
+        if: matrix.platform == 'mac' && matrix.arch == 'x64'
+        shell: bash
+        run: |
+          if [[ "$(uname -m)" == "arm64" ]] && ! /usr/bin/arch -x86_64 /usr/bin/true; then
+            sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+          fi
       - uses: dtolnay/rust-toolchain@stable
         if: matrix.platform != 'win'
+        with:
+          targets: ${{ matrix.rust_target }}
       - name: Download native Windows resource monitor
         if: matrix.platform == 'win'
         uses: actions/download-artifact@v8
@@ -210,7 +243,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Launch the packaged Linux or macOS app
-        if: matrix.platform != 'win'
+        if: matrix.platform == 'linux' || (matrix.platform == 'mac' && matrix.arch == 'arm64')
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
