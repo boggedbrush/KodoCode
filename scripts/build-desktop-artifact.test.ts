@@ -24,6 +24,7 @@ import {
   createBuildConfig,
   DESKTOP_FILE_EXCLUSIONS,
   packWindowsServerAsar,
+  renderMacBaseEntitlements,
   renderMacPasskeyEntitlements,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
@@ -974,6 +975,38 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     assert.notInclude(entitlements, "keychain-access-groups");
     assert.notInclude(entitlements, "com.apple.developer.web-browser.public-key-credential");
   });
+
+  it.effect(
+    "renders base macOS hardened-runtime entitlements and configures signed builds without a provisioning profile",
+    () =>
+      Effect.gen(function* () {
+        const entitlements = renderMacBaseEntitlements();
+        assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");
+        assert.include(
+          entitlements,
+          "<key>com.apple.security.cs.allow-unsigned-executable-memory</key>",
+        );
+        assert.include(entitlements, "<key>com.apple.security.cs.disable-library-validation</key>");
+        assert.match(
+          entitlements,
+          /<key>com\.apple\.security\.automation\.apple-events<\/key>\s*<true\/>/u,
+        );
+        assert.match(entitlements, /<key>com\.apple\.security\.device\.camera<\/key>\s*<true\/>/u);
+        assert.match(
+          entitlements,
+          /<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\/>/u,
+        );
+        assert.notInclude(entitlements, "com.apple.application-identifier");
+        assert.notInclude(entitlements, "com.apple.developer.associated-domains");
+
+        const macConfig = (yield* createBuildConfig("mac", "dmg", "0.0.4", true, false, undefined, {
+          entitlementsPath: "/tmp/entitlements.mac.plist",
+        })).mac as Record<string, unknown>;
+        assert.equal(macConfig.entitlements, "/tmp/entitlements.mac.plist");
+        assert.notProperty(macConfig, "provisioningProfile");
+        assert.isString(macConfig.sign);
+      }),
+  );
 
   it("grants in-app browser passkey entitlements only when the provisioning profile does", () => {
     const configuration = { appId: APP_ID, teamId: "ABC1234567" };

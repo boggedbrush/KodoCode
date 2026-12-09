@@ -1101,6 +1101,7 @@ export default {
         "brand-metainfo-path",
         "brand-package-name",
         "brand-homepage-author",
+        "mac-signing-optional-passkey",
       ],
     },
     {

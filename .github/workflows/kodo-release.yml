@@ -95,6 +95,7 @@ jobs:
   build:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
     needs: [preflight, windows-helper]
+    environment: kodo-macos-signing
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
@@ -206,14 +207,22 @@ jobs:
           if [[ "$PLATFORM" == win ]]; then args+=(--keep-stage); fi
           if [[ "$PLATFORM" == mac && -n "$CSC_LINK" ]]; then
             : "${CSC_KEY_PASSWORD:?}" "${APPLE_API_KEY:?}" "${APPLE_API_KEY_ID:?}" "${APPLE_API_ISSUER:?}"
-            : "${APPLE_TEAM_ID:?}" "${MACOS_PROVISIONING_PROFILE:?}" "${T3CODE_CLERK_PASSKEY_RP_DOMAINS:?}"
             umask 077
-            key="$RUNNER_TEMP/kodo-notarization.p8"
+            key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
             profile="$RUNNER_TEMP/kodo.provisionprofile"
             trap 'rm -f -- "$key" "$profile"' EXIT
-            printf '%s' "$APPLE_API_KEY" > "$key"
-            printf '%s' "$MACOS_PROVISIONING_PROFILE" | base64 -D > "$profile"
-            export APPLE_API_KEY="$key" T3CODE_APPLE_TEAM_ID="$APPLE_TEAM_ID" T3CODE_MACOS_PROVISIONING_PROFILE="$profile"
+            if [[ "$APPLE_API_KEY" == *"-----BEGIN"* ]]; then
+              printf '%s\n' "$APPLE_API_KEY" > "$key"
+            else
+              printf '%s' "$APPLE_API_KEY" | tr -d '[:space:]' | base64 -D > "$key"
+            fi
+            export APPLE_API_KEY="$key"
+            if [[ -n "$MACOS_PROVISIONING_PROFILE" ]]; then
+              : "${APPLE_TEAM_ID:?}" "${T3CODE_CLERK_PASSKEY_RP_DOMAINS:?}"
+              printf '%s' "$MACOS_PROVISIONING_PROFILE" | base64 -D > "$profile"
+              export T3CODE_APPLE_TEAM_ID="$APPLE_TEAM_ID" T3CODE_MACOS_PROVISIONING_PROFILE="$profile"
+            fi
+            echo "macOS signing enabled."
             args+=(--signed)
           elif [[ "$PLATFORM" == win && -n "$AZURE_TENANT_ID" ]]; then
             : "${AZURE_CLIENT_ID:?}" "${AZURE_CLIENT_SECRET:?}" "${AZURE_TRUSTED_SIGNING_ENDPOINT:?}"
@@ -242,6 +251,24 @@ jobs:
           path: verify/
           if-no-files-found: error
           retention-days: 1
+      - name: Verify macOS code signature and notarization
+        if: matrix.platform == 'mac'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CSC_LINK" ]]; then
+            echo "macOS signing disabled (missing CSC_LINK); skipping signature verification."
+            exit 0
+          fi
+          dmg=(release/*.dmg)
+          mount="$RUNNER_TEMP/kodo-verify-dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "${dmg[0]}"
+          trap 'hdiutil detach "$mount" -force >/dev/null || true' EXIT
+          app=("$mount"/*.app)
+          codesign --verify --deep --strict --verbose=2 "${app[0]}"
+          xcrun stapler validate "${app[0]}"
       - name: Launch the packaged Linux or macOS app
         if: matrix.platform == 'linux' || (matrix.platform == 'mac' && matrix.arch == 'arm64')
         shell: bash
